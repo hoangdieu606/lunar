@@ -1,0 +1,14 @@
+{
+  "name": "lich-viet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --outfile=web/app.js",
+    "test": "node --test",
+    "start": "python3 -m http.server 3000 -d web"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "lunar-date-vn": "^1.0.6"
+  }
+}

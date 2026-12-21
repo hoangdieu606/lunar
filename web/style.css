@@ -1,0 +1,226 @@
+@font-face {
+  font-family: Viet;
+  src: url(be-vietnam-pro-latin-600-normal.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #e6ede9;
+  color: #143f39;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 490px;
+  background: #faf9f4;
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+header,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  padding: 16px 5%;
+}
+strong {
+  font: bold 25px Georgia;
+}
+i {
+  font: 27px Arial;
+  background: #c2482e;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 11px;
+  vertical-align: middle;
+}
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  min-height: 42px;
+}
+button:hover {
+  background: #14584410;
+}
+button {
+  border-radius: 14px;
+  font-weight: 600;
+}
+#today,
+.tag {
+  border-radius: 30px;
+  background: #e3eee5;
+  font-size: 14px;
+  padding: 6px 16px;
+}
+section {
+  flex: 1;
+  padding: 0 5% 18px;
+  text-align: center;
+  touch-action: pan-y;
+}
+nav {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  border-top: 1px solid #e3e7df;
+  padding: 9px 1% max(10px, env(safe-area-inset-bottom));
+}
+nav button {
+  font-size: 12px;
+  width: 20%;
+  padding: 6px 0;
+  color: #657873;
+}
+svg {
+  display: block;
+  width: 23px;
+  margin: auto auto 5px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.active,
+.red,
+.grid span {
+  color: #bd4028;
+}
+.paper,
+article {
+  background: white;
+  border: 1px solid #e6e6db;
+  box-shadow: 0 5px 18px #23483306;
+  border-radius: 24px;
+  padding: 18px 5%;
+  margin: 8px 0 14px;
+}
+.num {
+  font: clamp(105px, min(42vw, 19svh), 174px)/1.15 Viet;
+  letter-spacing: -0.075em;
+  padding-right: 0.075em;
+}
+.arrow {
+  border: 1px solid #dfe6dd;
+  border-radius: 50%;
+  font: 26px Georgia;
+  width: 42px;
+}
+.week,
+small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+h2,
+h3,
+p {
+  margin: 10px 0;
+}
+p,
+label {
+  font-size: 14px;
+  color: #526962;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #ebe8df;
+  margin: 18px 0;
+}
+.action {
+  background: #155747;
+  color: white;
+  padding: 12px;
+  width: 100%;
+  margin: 10px 0;
+}
+blockquote {
+  font: italic 19px/1.55 Georgia;
+  margin: 14px 0 8px;
+  white-space: pre-line;
+}
+small {
+  color: #99632d;
+  font-size: 10px;
+}
+.grid,
+.hours {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px 0;
+  margin: 18px 0;
+}
+.grid button {
+  padding: 5px 0;
+  font: 18px Viet;
+}
+.grid span {
+  display: block;
+  font: 12px system-ui;
+}
+.grid .selected {
+  background: #155747;
+  color: white;
+}
+.selected span {
+  color: white;
+}
+.hours {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.hours div {
+  background: #eef5ed;
+  padding: 8px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #d8e0d6;
+  border-radius: 12px;
+  padding: 10px;
+  margin: 5px 0 12px;
+}
+label,
+article {
+  text-align: left;
+  display: block;
+}
+.result {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid #dfe6dd;
+}
+@media (max-width: 360px) {
+  nav button {
+    font-size: 11px;
+  }
+  .arrow {
+    width: 35px;
+    min-height: 35px;
+  }
+}
+article[hidden] {
+  display: none;
+}
