@@ -1,4 +1,13 @@
-import { SolarDate } from "lunar-date-vn";
+import {
+  toLunar,
+  toJd,
+  format,
+  solarTerm,
+  luckyHours,
+  dayStar,
+  dayCanChi,
+} from "@pockrew/vannien";
+import { dayOfficer, travelDirections } from "@pockrew/vannien/almanac";
 export const min = "1900-01-01",
   max = "2099-12-31";
 export const iso = (d) => d.toISOString().slice(0, 10);
@@ -16,67 +25,40 @@ export const jobs = {
   "Ký hợp đồng": ["Định", "Thành", "Thu"],
   "Mở hàng": ["Khai", "Mãn", "Thành"],
 };
-const gods =
-  "Thanh Long|Minh Đường|Thiên Hình|Chu Tước|Kim Quỹ|Kim Đường|Bạch Hổ|Ngọc Đường|Thiên Lao|Huyền Vũ|Tư Mệnh|Câu Trần".split(
-    "|",
-  );
-const starts =
-  "Tiểu hàn|Lập xuân|Kinh trập|Thanh minh|Lập hạ|Mang chủng|Tiểu thử|Lập thu|Bạch lộ|Hàn lộ|Lập đông|Đại tuyết".split(
-    "|",
-  );
 const elements =
   "Hải Trung Kim|Lư Trung Hỏa|Đại Lâm Mộc|Lộ Bàng Thổ|Kiếm Phong Kim|Sơn Đầu Hỏa|Giản Hạ Thủy|Thành Đầu Thổ|Bạch Lạp Kim|Dương Liễu Mộc|Tuyền Trung Thủy|Ốc Thượng Thổ|Tích Lịch Hỏa|Tùng Bách Mộc|Trường Lưu Thủy|Sa Trung Kim|Sơn Hạ Hỏa|Bình Địa Mộc|Bích Thượng Thổ|Kim Bạch Kim|Phú Đăng Hỏa|Thiên Hà Thủy|Đại Trạch Thổ|Thoa Xuyến Kim|Tang Đố Mộc|Đại Khê Thủy|Sa Trung Thổ|Thiên Thượng Hỏa|Thạch Lựu Mộc|Đại Hải Thủy".split(
     "|",
   );
 export function lunar(s) {
-  const [year, month, day] = s.split("-").map(Number);
-  return new SolarDate({ year, month, day }).toLunarDate();
+  const d = toLunar(s);
+  return {
+    ...d,
+    leap_month: d.leap,
+    jd: toJd(s),
+    getDayName: () => dayCanChi(s).name,
+    getMonthName: () => format(d, "CM"),
+    getYearName: () => format(d, "CY"),
+    getLuckyHours: () =>
+      luckyHours(s).map((h) => ({
+        name: branches[h.chi],
+        time: [h.start, h.end],
+      })),
+  };
 }
 export function info(s) {
   const l = lunar(s),
-    stem = (l.jd + 9) % 10,
-    branch = (l.jd + 1) % 12;
-  const g = (branch + 12 - 2 * ((l.month - 1) % 6)) % 12;
-  const good = [0, 1, 4, 5, 7, 10].includes(g);
-  const term = l.getSolarTerm();
-  let solarMonth = Number(s.slice(5, 7));
-  if (!starts.includes(term) && Number(s.slice(8)) < 12) solarMonth--;
-  const officer =
-    "Kiến Trừ Mãn Bình Định Chấp Phá Nguy Thành Thu Khai Bế".split(" ")[
-      (branch + 12 - solarMonth) % 12
-    ];
-  const conflict = (branch + 6) % 12;
-  const joy = ["Đông Bắc", "Tây Bắc", "Tây Nam", "Chính Nam", "Đông Nam"][
-    stem % 5
-  ];
-  const wealth = [
-    "Đông Nam",
-    "Đông Nam",
-    "Chính Đông",
-    "Chính Đông",
-    "Chính Bắc",
-    "Chính Nam",
-    "Tây Nam",
-    "Tây Nam",
-    "Tây Bắc",
-    "Tây Bắc",
-  ][stem];
+    star = dayStar(s),
+    { joy, wealth } = travelDirections(s);
   return {
+    s,
     l,
-    good,
-    god: gods[g],
-    term,
-    officer,
-    conflict,
+    good: star.lucky,
+    god: star.name,
+    term: solarTerm(s).name,
+    officer: dayOfficer(s).name,
+    conflict: (dayCanChi(s).chi + 6) % 12,
     joy,
     wealth,
     element: elements[Math.floor(((l.jd + 49) % 60) / 2)],
   };
-}
-export function matches(i, job, year) {
-  return (
-    i.good &&
-    jobs[job].includes(i.officer) &&
-    (!year || (+year + 8) % 12 !== i.conflict)
-  );
 }

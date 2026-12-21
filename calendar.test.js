@@ -1,6 +1,7 @@
+import { rules, judge } from "./src/almanac.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { info, add, min, max, matches } from "./src/calendar.js";
+import { info, add, min, max } from "./src/calendar.js";
 test("Tết, tháng nhuận, Tết tương lai", () => {
   for (const [date, month, leap] of [
     ["2024-02-10", 1, false],
@@ -14,8 +15,12 @@ test("Tết, tháng nhuận, Tết tương lai", () => {
 });
 test("Lọc tuổi xung ngày Tuất", () => {
   const i = info("2026-02-17");
-  assert.ok(matches(i, "Làm nhà, động thổ", ""));
-  assert.ok(!matches(i, "Làm nhà, động thổ", "1988"));
+  assert.ok(judge(rules(i), "Làm nhà, động thổ", "").pass);
+  assert.ok(
+    judge(rules(i), "Làm nhà, động thổ", "1988").no.some((x) =>
+      x.includes("Lục xung"),
+    ),
+  );
 });
 test("Ngày âm liên tục và đủ sáu giờ hoàng đạo từ 1900 đến 2099", () => {
   let last;

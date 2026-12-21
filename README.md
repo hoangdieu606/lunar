@@ -11,11 +11,18 @@ npm start
 
 Sau khi sửa JS cần build lại. Có thể phục vụ riêng thư mục web sau khi build. Không cần API. Font số Be Vietnam Pro (OFL.txt).
 
-## Dữ liệu và giới hạn
+## Dữ liệu và kiểm tra
 
-- [lunar-date-vn](https://www.npmjs.com/package/lunar-date-vn) tính âm lịch, can chi, tiết khí và giờ hoàng đạo. Ngày hiện tại dùng UTC+7. Kiểm thử tính liên tục không thay thế đối chiếu lịch chính thức.
-- src/calendar.js tính vị trí Thanh Long từ chi Tý cho tháng Giêng rồi tiến hai chi mỗi tháng âm. Tháng nhuận dùng cùng số tháng. Trực Kiến bắt đầu ở chi tháng theo tiết khí, tính theo ngày. Xung theo cặp chi cách nhau 6 vị trí.
-- Bảng jobs là quy ước gợi ý của ứng dụng, chưa thẩm định theo sách cổ. Với việc làm nhà và năm sinh âm lịch, bộ lọc chỉ giữ ngày thuộc năm không phạm Kim Lâu, Hoang Ốc hoặc Tam Tai. Quy tắc trong src/house.js chỉ để tham khảo theo dân gian. Chưa tính nhị thập bát tú hoặc hệ sao tốt xấu mở rộng.
-- 31 câu luân phiên. Lời nhắc một lần theo ngày dương hiển thị trong ứng dụng. Không gửi thông báo nền. Dữ liệu lưu trong localStorage của trình duyệt.
+- [Vạn Niên 0.2.0](https://www.npmjs.com/package/@pockrew/vannien/v/0.2.0) dùng bảng Astronomy Engine, UTC+7 kể cả trước 1968. Thay lunar-date-vn để đồng nhất chuyển đổi, can chi, tiết khí và giờ. Ngày hoàng đạo và trực dùng tháng tiết khí thay cho cách tính tháng âm trước đây. Không tái hiện lịch sử thay đổi múi giờ.
+- Chạy `node audit.js > AUDIT.md` để tái tạo [báo cáo](AUDIT.md). Thêm `--full` để chạy đánh giá 8 việc trên 73.049 ngày. Kiểm tra này xác nhận bộ quy tắc chạy được, không chứng minh tác động tốt xấu hay tính đúng của mọi bảng.
+- Kiểm tra độc lập bằng `python -m pip install pysweph==2.10.3.6` rồi `python verify_moons.py` từ thư mục gốc. Script tìm thời điểm Mặt Trăng và Mặt Trời đồng kinh độ trong cửa sổ ±2 ngày quanh mỗi mùng một bằng Swiss Ephemeris, mô hình Moshier. 2.473/2.474 mốc cùng ngày. Mốc 21/6/1944 theo app rơi vào 23:59:32 ngày 20/6 theo mô hình đối chiếu. Kiểm tra này không xác nhận tên tháng nhuận.
+- Với ba khoảng khác Nhật Nguyệt, mô hình trên cho Thu phân 23/9/1938 khoảng 23:59:28, trước sóc 24/9. Hai sóc sau vào 9/12/2072 khoảng 23:59:43 và 19/10/2085 khoảng 00:00:58. Khác biệt rất nhỏ gần nửa đêm có thể đổi ngày. Các giờ tương lai phụ thuộc ước lượng ΔT. Giữ nguyên một bảng xuyên suốt, không vá từng ngày.
 
-- Khi gia chủ phạm hạn, cả báo cáo xem tuổi và kết quả tìm ngày động thổ gợi ý người từ 21 đến 90 tuổi mụ không phạm cả ba hạn trong năm âm lịch tương ứng. Khoảng tuổi này là giới hạn hiển thị của ứng dụng. Gợi ý không thay đổi năm sinh gia chủ hoặc bộ lọc ngày.
+## Chọn ngày
+
+- Trực, 28 tú, sao, việc và hướng theo phiên bản [Vạn Niên](https://pockrew.github.io/vannien/). Thư viện diễn giải [Hiệp Kỷ Biện Phương Thư](https://ctext.org/wiki.pl?if=gb&res=455082) quyển 10–11. Chưa kiểm chứng trực tiếp từng điều trong nguyên bản. Tên hoạt động tương ứng nằm ở src/almanac.js. Không kết luận chỉ từ tổng số sao cát/hung.
+- Đối chiếu [17/2/2026](https://www.xemlicham.com/am-lich/nam/2026/thang/2/ngay/17) và [18/2/2026](https://www.xemlicham.com/am-lich/nam/2026/thang/2/ngay/18). Ngọc Hạp có sao Thụ Tử ngày 17 trong khi bảng Thọ Tử v1 của bộ lọc không đánh dấu ngày đó. Không gộp dị bản. Mọi ngày đều có bảng Ngọc Hạp 11 sao theo [dị bản Lịch Việt Nam](https://github.com/bangluutru/lichvietnam/blob/8e639533194f6a8c7796e7977d13e6376701487e/src/lib/almanac.ts#L565-L587). Bỏ hai giá trị mặc định khi không có quy tắc khớp. Đây là nguồn thứ cấp, không phải toàn văn Ngọc Hạp. Đường dẫn tra XemLichAm theo ngày cần mạng.
+- [Bảng VN v1](https://github.com/mnoyd/amlich/blob/4023aeb46123201defbe7a3abf0f938ca3e3918c/docs/almanac/taboo-v1-table-freeze.md) cho Sát Chủ, Thọ Tử, Tam Nương, Nguyệt Kỵ. Tháng nhuận dùng cùng số tháng. Dương Công theo Vạn Niên 0.2.0, gồm 8 và 29 tháng 7. Khác một số dị bản.
+- Bộ lọc riêng yêu cầu hoàng đạo, trực trong bảng jobs, không kiêng theo Hiệp Kỷ, không vướng ngày kỵ (kể cả Thọ Tử vốn là cảnh báo ở VN v1), không trực xung với tuổi nhập. Lục hợp và tam hợp không xóa điều kỵ. Quan hệ hai tuổi và tú chỉ tham khảo. Không có phần trăm dự đoán.
+- [Quy tắc tuổi](https://github.com/mnoyd/amlich/tree/4023aeb46123201defbe7a3abf0f938ca3e3918c/docs/reference) cho Kim Lâu cô dâu, Tam Tai, Cửu Diệu và tên sáu cung Hoang Ốc. App đếm từ mốc chục cho Hoang Ốc thay vì rút gọn chữ số. Mượn tuổi gợi ý 21–90 tuổi mụ. [Bát Trạch](https://www.npmjs.com/package/@nhatnguyet/fengshui/v/0.4.0) theo năm sinh âm lịch, tra từ 1900. Các tập tục này chỉ để tham khảo.
+- 31 câu luân phiên. Nhắc lịch một lần khi mở ứng dụng, lưu trong localStorage.

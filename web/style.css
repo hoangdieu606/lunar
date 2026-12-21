@@ -244,3 +244,50 @@ article[hidden] {
 .borrow details[open] summary {
   color: #a33e27;
 }
+details {
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.65;
+  border-top: 1px solid #d5e3da;
+  padding: 4px 0;
+}
+summary {
+  padding: 11px 0;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: 650;
+}
+details ul {
+  padding-left: 19px;
+  margin: 5px 0 12px;
+}
+details li {
+  margin-bottom: 6px;
+}
+details details {
+  margin: 0 10px;
+}
+details[open] > summary,
+a {
+  color: #166253;
+}
+summary span {
+  font-size: 13px;
+  font-weight: 400;
+}
+.sources,
+.reject,
+.picks:not(:empty) {
+  margin: 14px 0;
+  padding: 5px 15px;
+  background: white;
+  border: 1px solid #dfe6dd;
+  border-radius: 18px;
+}
+#tools,
+#house {
+  margin: 5px 2px 12px;
+}
+.reject > summary {
+  color: #9c3927;
+}

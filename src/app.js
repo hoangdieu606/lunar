@@ -1,3 +1,6 @@
+import { toSolar } from "@pockrew/vannien";
+import { personal } from "./personal.js";
+import { dayPanel, rules, judge, reasons, sources } from "./almanac.js";
 import { assess, report } from "./house.js";
 import {
   today,
@@ -6,7 +9,6 @@ import {
   add,
   lunar,
   info,
-  matches,
   jobs,
   branches,
 } from "./calendar.js";
@@ -106,7 +108,7 @@ function day() {
   const [y, m, d] = date.split("-"),
     q = l.jd % sayings.length;
   const liked = data.marks.includes(q);
-  const allowed = Object.keys(jobs).filter((j) => matches(infoForJob, j, ""));
+
   const hours = l
     .getLuckyHours()
     .map((h) => `<div><b>${h.name}</b><br>${h.time.join("–")}h</div>`)
@@ -124,10 +126,7 @@ ${arrows('<div class="num red">' + +d + "</div>")}
 <button class="action" id="more">Xem chi tiết ngày &nbsp; ↓</button>
 <article hidden><h3>Giờ hoàng đạo</h3><div class="hours">${hours}</div>
 <h3>Trực ${officer} · ${god}</h3><p>Nạp âm ${element} · Xung tuổi ${branches[conflict]}</p>
-<b>Gợi ý theo ngày</b><p>${allowed.join(" · ") || "Không có việc phù hợp bộ lọc."}</p>
-<b>Việc chưa phù hợp theo bộ lọc</b><p>${Object.keys(jobs)
-    .filter((j) => !allowed.includes(j))
-    .join(" · ")}</p>
+${dayPanel(rules(infoForJob))}
 <b>Hướng xuất hành</b><p>Hỷ thần · ${joy}<br>Tài thần · ${wealth}</p>${note}</article>`;
   data.events
     .filter((e) => e.date === date)
@@ -171,6 +170,41 @@ function calendar() {
     field("Đến ngày", "pick", date);
   $("input").onchange = (e) => {
     if (e.target.validity.valid) go(0, e.target.value);
+  };
+  const current = lunar(date);
+  view.insertAdjacentHTML(
+    "beforeend",
+    `<details><summary>Đổi ngày âm sang dương</summary><form>
+${field("Ngày âm", "day", current.day, "number", 'required min="1" max="30"')}
+${field("Tháng âm", "month", current.month, "number", 'required min="1" max="12"')}
+<label>Loại tháng<select name="leap"><option value="0">Tháng thường</option><option value="1" ${current.leap ? "selected" : ""}>Tháng nhuận</option></select></label>
+${field("Năm âm", "year", current.year, "number", 'required min="1899" max="2099"')}
+<button class="action">Đổi sang dương lịch</button><div id="solar"></div></form></details>`,
+  );
+  $("form").oninput = () => $("#solar").replaceChildren();
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target));
+    try {
+      const d = toSolar({
+        year: +v.year,
+        month: +v.month,
+        day: +v.day,
+        leap: v.leap === "1",
+      });
+      const s = [
+        d.year,
+        String(d.month).padStart(2, "0"),
+        String(d.day).padStart(2, "0"),
+      ].join("-");
+      $("#solar").innerHTML =
+        s < min || s > max
+          ? "Ngoài khoảng 1900–2099."
+          : `<button type="button" class="result" data-day="${s}">${fmt(s)} · Mở lịch ngày ›</button>`;
+    } catch {
+      $("#solar").textContent =
+        "Ngày âm không tồn tại. Kiểm tra ngày và tháng nhuận.";
+    }
   };
 }
 function houseView(birthYear, year) {
@@ -221,14 +255,42 @@ ${field("Năm làm nhà âm lịch", "build", year, "number", 'required min="190
   };
   scrollTo(0, 0);
 }
+function toolsView() {
+  view.innerHTML = `<button id="back">‹ Ngày tốt</button><h2>Hướng nhà và sao hạn</h2>
+<form>${field("Năm sinh âm lịch", "owner", +query.year >= 1900 ? query.year : "", "number", 'required min="1900" max="2099"')}
+<label>Bảng tra<select name="gender"><option value="male">Nam</option><option value="female">Nữ</option></select></label>
+${field("Năm xem âm lịch", "target", Math.max(1900, lunar(date).year), "number", 'required min="1900" max="2099"')}
+<button class="action">Tra cứu</button></form><div id="answer"></div>${sources}`;
+  $("#back").onclick = () => go(2);
+  $("form").oninput = () => $("#answer").replaceChildren();
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target));
+    $("#answer").innerHTML = personal(+v.owner, +v.target, v.gender);
+    $("#answer").scrollIntoView();
+  };
+  scrollTo(0, 0);
+}
+function renderDates(items) {
+  return items
+    .map(
+      ({
+        s,
+        i,
+        a,
+      }) => `<details><summary>${fmt(s)} · ${i.l.day}/${i.l.month}${i.l.leap_month ? " nhuận" : ""} âm<br><span>${i.god} · Trực ${i.officer}</span></summary>
+${reasons(a)}<button class="result" data-day="${s}">Mở lịch ngày ›</button></details>`,
+    )
+    .join("");
+}
 function search() {
-  view.innerHTML = `<h2>Tìm ngày tốt</h2><button id="house" class="tag">Xem tuổi làm nhà ›</button><p>Kim Lâu · Hoang Ốc · Tam Tai</p><form><label>Việc dự định<select name="job">${Object.keys(
+  view.innerHTML = `<h2>Tìm ngày tốt</h2><button id="house" class="tag">Xem tuổi làm nhà ›</button><button class="tag" id="tools">Hướng nhà và sao hạn ›</button><form><label>Việc dự định<select name="job">${Object.keys(
     jobs,
   )
     .map((j) => "<option>" + j + "</option>")
     .join(
       "",
-    )}</select></label>${birth(query.year)}${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${note}`;
+    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}${note}`;
   $("#house").onclick = () => {
     const f = $("form");
     if (!f.elements.year.reportValidity()) return;
@@ -238,49 +300,68 @@ function search() {
       Math.max(1900, lunar(start.validity.valid ? start.value : today()).year),
     );
   };
+  $("#tools").onclick = toolsView;
   $("select").value = query.job;
+  $("select").onchange = () => {
+    const wedding = $("select").value === "Cưới hỏi";
+    $("#first label").firstChild.nodeValue = wedding
+      ? "Năm sinh âm lịch chú rể (tuỳ chọn)"
+      : "Năm sinh âm lịch (tuỳ chọn)";
+    $("#second").hidden = $("#second input").disabled = !wedding;
+  };
+  $("select").onchange();
   $("form").oninput = () => $("#results").replaceChildren();
   $("form").onsubmit = (e) => {
     e.preventDefault();
     query = Object.fromEntries(new FormData(e.target));
     const { from, to, year, job } = query;
+    if (job === "Cưới hỏi" && year && query.partner && from <= to) {
+      const bride = +query.partner;
+      if (bride > lunar(to).year || +year > lunar(to).year) {
+        $("#results").textContent =
+          "Năm sinh phải từ năm âm lịch đang xét trở về trước.";
+        return;
+      }
+    }
     let out = $("#results");
     if (to < from || to > add(from, 365)) {
       out.textContent = "Chọn khoảng từ 1 đến 366 ngày.";
       return;
     }
-    const byYear = new Map();
+    const byYear = new Set();
     const house = job === "Làm nhà, động thổ" && year;
-    let list = [];
+    const selected = [],
+      rejected = [],
+      alternatives = [];
     for (let s = from; s <= to; s = add(s, 1)) {
       const i = info(s);
-      if (house) {
-        const y = i.l.year;
-        if (!byYear.has(y)) byYear.set(y, assess(+year, y));
-        const result = byYear.get(y);
-        if (!result || result.failed.length) continue;
-      }
-      if (matches(i, job, year))
-        list.push(
-          `<button class="result" data-day="${s}">${fmt(s)} · ${i.l.day}/${i.l.month}${i.l.leap_month ? " nhuận" : ""} âm<p>${i.god} hoàng đạo · Trực ${i.officer}</p></button>`,
-        );
+      if (house) byYear.add(i.l.year);
+      const a = judge(rules(i), job, year, query.partner);
+      (a.pass ? selected : rejected).push({ s, i, a });
     }
-    out.innerHTML =
-      "<h3>" +
-      list.length +
-      " ngày phù hợp</h3><p>" +
-      job +
-      " · Trực " +
-      jobs[job].join(", ") +
-      (year ? " · Không xung chi " + branches[(+year + 8) % 12] : "") +
-      "</p>" +
-      (house
-        ? "<p>Chỉ giữ ngày thuộc năm âm lịch không phạm cả ba hạn. Xem giải thích bên dưới.</p>"
-        : job === "Làm nhà, động thổ"
-          ? "<p>Chưa xét ba hạn vì chưa nhập năm sinh.</p>"
-          : "") +
-      list.join("") +
-      [...byYear.keys()].map((y) => report(+year, y)).join("");
+    if (!selected.length) {
+      for (
+        let s = add(to, 1);
+        s <= max && s <= add(to, 365) && alternatives.length < 3;
+        s = add(s, 1)
+      ) {
+        const i = info(s),
+          a = judge(rules(i), job, year, query.partner);
+        if (a.pass) alternatives.push({ s, i, a });
+      }
+    }
+    out.innerHTML = `<h3>${selected.length} ngày phù hợp</h3><p>${job} · Chạm vào ngày để xem lý do.</p>
+    ${!year || (job === "Cưới hỏi" && !query.partner) ? "<p>Chưa xét đủ tuổi. Kết quả chỉ áp dụng cho dữ liệu đã nhập.</p>" : ""}
+    ${selected.length ? "" : "<p>Thử mở rộng khoảng ngày hoặc chọn năm khác.</p>"}
+    <div class="picks">${renderDates(selected)}</div>
+    ${alternatives.length ? "<h3>Gợi ý ngoài khoảng đã chọn</h3><p>Ngày phù hợp trong 365 ngày kế tiếp.</p>" + renderDates(alternatives) : ""}
+    <details class="reject"><summary>${rejected.length} ngày bị loại · Xem lý do</summary></details>
+    ${[...byYear.keys()].map((y) => report(+year, y)).join("")}`;
+    const reject = $(".reject");
+    reject.ontoggle = () => {
+      if (reject.open && reject.children.length === 1)
+        reject.insertAdjacentHTML("beforeend", renderDates(rejected));
+    };
     out.scrollIntoView();
   };
 }
@@ -333,7 +414,9 @@ function profile() {
   view.innerHTML =
     "<h2>Cá nhân</h2><form>" +
     birth(data.year) +
-    '<button class="action">Lưu năm sinh</button></form><h3>Câu đã lưu</h3><div id="marks"></div><article><b>Cách tính</b><p>Âm lịch Việt Nam theo lunar-date-vn, múi giờ UTC+7. Ngày hoàng đạo theo 12 thần, trực theo tháng tiết khí. Bộ lọc của ứng dụng chọn ngày hoàng đạo có trực phù hợp công việc và loại chi xung với năm sinh nếu đã nhập. Khi chọn làm nhà và nhập năm sinh, ứng dụng loại năm phạm Kim Lâu, Hoang Ốc hoặc Tam Tai. Tuổi mụ bằng năm làm nhà trừ năm sinh cộng một. Cả hai năm đều tính theo âm lịch.</p><p>Chỉ tham khảo theo phong tục. Dữ liệu cá nhân lưu trên trình duyệt này.</p></article>';
+    '<button class="action">Lưu năm sinh</button></form><h3>Câu đã lưu</h3><div id="marks"></div>' +
+    sources +
+    "<p>Dữ liệu cá nhân được lưu trên trình duyệt này.</p>";
   $("form").onsubmit = (e) => {
     e.preventDefault();
     data.year = query.year = $("input").value;
