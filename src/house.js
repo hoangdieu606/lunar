@@ -70,5 +70,38 @@ export function report(birth, year) {
 <p>${failed.length ? "Phạm " + failed.join(", ") : "Không phạm cả ba hạn"} theo cách tính dân gian.</p>
 <b>Gia chủ ${yearName(birth)} · ${age} tuổi mụ</b>
 <p>${year} − ${birth} + 1 = ${age} tuổi mụ</p>
-${checks.map(([name, bad, why]) => `<hr><div class="row"><b>${name}</b><span class="tag ${bad ? "red" : ""}">${bad ? "Phạm" : "Không phạm"}</span></div><p>${why}</p>`).join("")}</article>`;
+${checks.map(([name, bad, why]) => `<hr><div class="row"><b>${name}</b><span class="tag ${bad ? "red" : ""}">${bad ? "Phạm" : "Không phạm"}</span></div><p>${why}</p>`).join("")}</article>${failed.length ? borrowingReport(year) : ""}`;
+}
+
+const youngest = 21,
+  oldest = 90;
+export function borrowingOptions(year) {
+  const options = [];
+  for (let age = oldest; age >= youngest; age--) {
+    const birth = year - age + 1;
+    const result = assess(birth, year);
+    if (result && !result.failed.length) options.push({ birth, ...result });
+  }
+  return options;
+}
+
+function borrowingReport(year) {
+  const options = borrowingOptions(year);
+  return `<article class="borrow">
+    <small>Năm ${year} · ${yearName(year)}</small>
+    <h3>Gợi ý mượn tuổi làm nhà</h3>
+    <p>Có ${options.length} tuổi không phạm Kim Lâu, Hoang Ốc hay Tam Tai trong năm này. Danh sách xét từ ${youngest} đến ${oldest} tuổi mụ, xếp theo năm sinh âm lịch.</p>
+    <b>Chọn năm sinh để xem lý do</b>
+    ${options
+      .map(
+        ({ birth, age, checks }) => `
+      <details>
+        <summary>${birth} · ${yearName(birth)} <span>${age} tuổi mụ</span></summary>
+        <p>${year} − ${birth} + 1 = ${age} tuổi mụ</p>
+        ${checks.map(([name, , why]) => `<b>${name} · Không phạm</b><p>${why}</p>`).join("")}
+      </details>`,
+      )
+      .join("")}
+    <p>Gợi ý theo phong tục, chỉ xét ba hạn theo năm sinh. Hãy trao đổi trước với người bạn muốn mượn tuổi và tôn trọng quyết định của họ.</p>
+  </article>`;
 }

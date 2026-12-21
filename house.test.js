@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assess } from "./src/house.js";
+import { assess, borrowingOptions, report } from "./src/house.js";
 test("Tuổi mụ và kết luận cả ba hạn", () => {
   assert.equal(assess(1984, 2026).age, 43);
   assert.deepEqual(assess(1984, 2026).failed, []);
@@ -40,4 +40,26 @@ test("Tam Tai theo bốn nhóm tam hợp", () => {
         assess(birth, start + offset).checks[2][1],
         offset >= 0 && offset < 3,
       );
+});
+
+test("Gợi ý mượn tuổi chỉ xuất hiện khi gia chủ phạm hạn", () => {
+  assert.doesNotMatch(report(1984, 2026), /Gợi ý mượn tuổi/);
+  assert.doesNotMatch(report(2027, 2026), /Gợi ý mượn tuổi/);
+  const html = report(1990, 2026);
+  assert.match(html, /1984 · Giáp Tý/);
+  assert.match(html, /43 chia 9 dư 7/);
+  assert.doesNotMatch(html, /<summary>1990/);
+});
+test("Mỗi tuổi gợi ý đều vượt qua ba kiểm tra trong đúng năm âm lịch", () => {
+  for (let year = 1900; year <= 2099; year++) {
+    const options = borrowingOptions(year);
+    assert.ok(options.length);
+    assert.equal(new Set(options.map((o) => o.birth)).size, options.length);
+    for (const o of options) {
+      assert.equal(o.age, year - o.birth + 1);
+      assert.ok(o.age >= 21 && o.age <= 90);
+      assert.equal(o.checks.length, 3);
+      assert.ok(o.checks.every(([, bad, why]) => !bad && why));
+    }
+  }
 });

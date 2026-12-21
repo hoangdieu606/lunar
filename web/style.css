@@ -224,3 +224,23 @@ article {
 article[hidden] {
   display: none;
 }
+.borrow {
+  background: #f1f7ef;
+  border-color: #d3e4d6;
+}
+.borrow details {
+  border-bottom: 1px solid #d3e4d6;
+  font-size: 14px;
+}
+.borrow summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 650;
+}
+.borrow summary span {
+  float: right;
+  font-weight: 400;
+}
+.borrow details[open] summary {
+  color: #a33e27;
+}
