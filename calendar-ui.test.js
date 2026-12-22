@@ -4,31 +4,83 @@ import { add, info, lunar, min, max } from "./src/calendar.js";
 import { dayContent, dayNotices, weekday } from "./src/day-view.js";
 import { changeMonth, convertDate, monthContent } from "./src/month-view.js";
 import { quoteForDay, sayings } from "./src/quotes.js";
+import { famousQuotes, maxims, proverbs } from "./src/world-quotes.js";
 
-test("Mỗi ngày có một câu trong tờ lịch, nhãn ngắn và không có nút lưu", () => {
-  const kinds = new Set();
+test("327 câu quốc tế có nguồn và 39 câu cũ luân phiên đủ 366 ngày", () => {
+  const groups = [famousQuotes, maxims, proverbs];
+  const expected = new Map();
+  for (const [i, group] of groups.entries()) {
+    assert.equal(group.length, 109);
+    for (const [text, source] of group) {
+      assert.ok(text.trim() && source.trim());
+      expected.set(text, {
+        kind: ["Danh ngôn", "Châm ngôn", "Ngạn ngữ"][i],
+        source,
+      });
+    }
+  }
+
   const quotes = new Set();
+  const start = lunar("2028-01-01").jd;
+  for (let i = 0; i < 366; i++) {
+    const quote = quoteForDay(start + i);
+    const { text, kind, source } = quote;
+    const key = text
+      .normalize("NFC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, "");
+    assert.ok(key && !quotes.has(key), text);
+    quotes.add(key);
+    if (expected.has(text)) {
+      assert.deepEqual({ kind, source }, expected.get(text));
+      expected.delete(text);
+    }
+    if (!source) assert.ok(sayings.includes(text.replace("\n", "|")));
+    else assert.doesNotMatch(source, /["<>]/);
+    assert.doesNotMatch(text, /[<>|]/);
+    assert.deepEqual(quoteForDay(start + i + 366), quote);
+  }
+  assert.equal(expected.size, 0);
+  assert.equal(quotes.size, 366);
+});
+
+test("Không lặp trong 366 ngày bất kỳ, kể cả qua giao thừa và 29/2", () => {
+  const seen = new Map();
+  const last = lunar(max).jd;
+  for (let jd = lunar(min).jd; jd <= last; jd++) {
+    const { text } = quoteForDay(jd);
+    if (seen.has(text)) assert.equal(jd - seen.get(text), 366);
+    seen.set(text, jd);
+  }
+  assert.equal(seen.size, 366);
+});
+
+test("Mỗi tờ lịch chỉ có một câu, nhãn ngắn và không có nút lưu", () => {
+  const kinds = new Set();
   const start = "2026-12-22";
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 366; i++) {
     const data = info(add(start, i));
     const { text, kind, source } = quoteForDay(data.l.jd);
-    if (kind === "Danh ngôn") assert.ok(source);
     kinds.add(kind);
-    quotes.add(text);
     const html = dayContent(data);
     assert.equal(html.match(/<blockquote/g)?.length, 1);
     assert.ok(
       html.indexOf("<blockquote") < html.indexOf('class="lunar-footer"'),
     );
     assert.ok(html.includes(">" + text + "</blockquote>"));
-    assert.ok(html.includes("<figcaption>" + kind + "</figcaption>"));
+    if (source) {
+      assert.ok(html.includes('title="' + source + '"'));
+      assert.ok(html.includes(">" + kind + "</button></figcaption>"));
+    } else assert.ok(html.includes("<figcaption>" + kind + "</figcaption>"));
     assert.doesNotMatch(
       html,
       /[♥♡❤]|id="like"|data-week-day|Quyết đoán|Vững vàng|Ca dao Việt Nam/,
     );
   }
-  assert.deepEqual(kinds, new Set(["Ca dao", "Danh ngôn", "Tục ngữ"]));
-  assert.equal(quotes.size, sayings.length + 8);
+  assert.deepEqual(
+    kinds,
+    new Set(["Ca dao", "Danh ngôn", "Tục ngữ", "Ngạn ngữ", "Châm ngôn"]),
+  );
 });
 
 test("Đổi ngày đổi màu theo thứ, kể cả khi sang năm khác", () => {

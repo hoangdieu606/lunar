@@ -399,6 +399,25 @@ body[data-calendar] button:disabled {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+.quote-kind {
+  padding: 0;
+  min-height: 0;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.day-quote:has(.quote-kind) {
+  cursor: pointer;
+}
+.quote-kind[aria-pressed="true"] {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+}
+.quote-kind:hover {
+  background: transparent;
+}
 .day-quote figcaption::before,
 .day-quote figcaption::after {
   content: "";

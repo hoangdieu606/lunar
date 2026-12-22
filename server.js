@@ -71,16 +71,19 @@ export function app(options = {}) {
   server.on("close", reader.dispose);
   return server;
 }
+export function appFromEnv() {
+  return app({
+    key: process.env.OPENAI_API_KEY,
+    database: process.env.READING_DB_PATH || undefined,
+    model: process.env.OPENAI_MODEL || undefined,
+  });
+}
 if (
   process.argv[1] &&
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
   const port = Number(process.env.PORT || 3000);
-  app({
-    key: process.env.OPENAI_API_KEY,
-    database: process.env.READING_DB_PATH || undefined,
-    model: process.env.OPENAI_MODEL || undefined,
-  }).listen(port, "0.0.0.0", () =>
+  appFromEnv().listen(port, "0.0.0.0", () =>
     console.log("Lịch Việt · http://localhost:" + port),
   );
 }

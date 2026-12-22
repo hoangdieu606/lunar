@@ -5,7 +5,8 @@
   "scripts": {
     "build": "esbuild src/app.js --bundle --outfile=web/app.js",
     "test": "node --test",
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "expo": "npm run build && node --env-file-if-exists=.env scripts/expo.js"
   },
   "dependencies": {
     "@nhatnguyet/am-lich": "0.4.0",

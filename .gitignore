@@ -7,3 +7,6 @@ web/app.js
 /data/
 *.sqlite
 *.sqlite-*
+
+mobile/.expo/
+mobile/dist/

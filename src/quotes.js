@@ -1,3 +1,5 @@
+import { famousQuotes, maxims, proverbs } from "./world-quotes.js";
+
 export const sayings =
   `Bầu ơi thương lấy bí cùng,|Tuy rằng khác giống nhưng chung một giàn.
 Có công mài sắt, có ngày nên kim.
@@ -58,14 +60,27 @@ const quotations = [
   ],
 ];
 
-export function quoteForDay(jd) {
-  if (jd % 5 === 0) {
-    const [text, source] = quotations[Math.floor(jd / 5) % quotations.length];
-    return { text: text.replace("|", "\n"), kind: "Danh ngôn", source };
-  }
-  const text = sayings[jd % sayings.length];
-  return {
+function entries(kind, pairs) {
+  return pairs.map(([text, source]) => ({
+    kind,
     text: text.replace("|", "\n"),
-    kind: text.includes("|") ? "Ca dao" : "Tục ngữ",
-  };
+    source,
+  }));
+}
+
+const cycle = [
+  ...entries("Châm ngôn", maxims),
+  ...entries("Ngạn ngữ", proverbs),
+  ...entries("Danh ngôn", famousQuotes),
+  ...entries("Danh ngôn", quotations),
+  ...sayings.map((line) => ({
+    kind: line.includes("|") ? "Ca dao" : "Tục ngữ",
+    text: line.replace("|", "\n"),
+  })),
+];
+
+// 131 và 366 nguyên tố cùng nhau. Mỗi bước đổi nhóm, đi đủ 366 câu
+// mới trở về câu đầu. Dùng số ngày liên tục để không lặp khi qua Tết hay 1/1.
+export function quoteForDay(jd) {
+  return cycle[(jd * 131) % cycle.length];
 }

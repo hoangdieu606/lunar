@@ -1,15 +1,44 @@
 # Lịch Việt
 
-Web di động, dùng Node 22.13+ (khuyến nghị Node 24). Chạy tại http://localhost:3000 sau các lệnh sau.
+Dùng **Node.js 24 LTS** phiên bản 24.3 trở lên và npm. Nếu chưa có mã nguồn, chạy `git clone https://github.com/hoangdieu606/lunar.git` rồi vào thư mục `lunar`. Nếu đã có, mở terminal trong thư mục gốc của repo và cập nhật nhánh `main`.
 
 ```sh
+git switch main
+git pull --ff-only origin main
 npm ci
 npm test
+```
+
+`npm test` chạy kiểm thử tự động. Để mở giao diện, chọn một trong hai cách dưới đây. Phần lịch và kho câu chạy được khi chưa cấu hình khóa AI.
+
+## Thử trên điện thoại bằng Expo Go
+
+Cài **Expo Go** tương thích Expo SDK 58 trên điện thoại. Kết nối máy tính và điện thoại vào cùng mạng Wi-Fi riêng có cho phép các thiết bị liên lạc với nhau. Tại thư mục gốc, chạy hai lệnh sau.
+
+```sh
+npm ci --prefix mobile
+npm run expo
+```
+
+- Quét mã QR trong terminal bằng Expo Go trên Android hoặc Camera trên iPhone. Cho phép truy cập mạng cục bộ nếu điện thoại hỏi. Giữ terminal mở trong lúc thử và nhấn Ctrl+C khi xong.
+- Lần sau chỉ cần `npm run expo` nếu các gói phụ thuộc chưa đổi. Lệnh này tự build giao diện và chạy cả máy chủ lịch lẫn Expo Metro. Không cần chạy thêm `npm start`.
+- Đây là bản thử dùng WebView trong Expo Go. Điện thoại lấy địa chỉ máy tính từ mã QR và tải lịch qua mạng nội bộ. Cổng mặc định của Metro là 8081 và của lịch là 3001. Nếu máy báo lỗi kết nối, thử địa chỉ hiện trên màn hình lỗi bằng trình duyệt điện thoại, kiểm tra Wi-Fi, VPN và quyền truy cập mạng riêng của Node.js trên máy tính. Nếu cổng 3001 đã được dùng, đặt `CALENDAR_PORT=3002` trong `.env` ở thư mục gốc và chạy lại.
+- Dữ liệu cục bộ như lời nhắc phụ thuộc vào thiết bị, trình duyệt và địa chỉ máy chủ. Dùng mạng tin cậy, nhất là nếu đã bật tính năng AI. Chỉ cấu hình khóa AI ở máy chủ.
+
+## Thử trên web
+
+```sh
 npm run build
 npm start
 ```
 
-Sau khi sửa mã giao diện cần build lại. Có thể phục vụ riêng thư mục web sau khi build để dùng lịch, lập lá số và đọc luận giải sẵn có. Chức năng AI sử dụng máy chủ Node trong `server.js`.
+Mở [http://localhost:3000](http://localhost:3000). Sau khi sửa mã giao diện, build lại rồi tải lại trang. Có thể phục vụ riêng thư mục `web` sau khi build để dùng lịch, lập lá số và đọc luận giải sẵn có. Chức năng AI sử dụng máy chủ Node trong `server.js`.
+
+## Câu mỗi ngày
+
+- Kho có **366 câu** gồm 117 danh ngôn, 109 châm ngôn, 109 ngạn ngữ, 16 câu ca dao và 15 câu tục ngữ. Các câu cũ được giữ nguyên thứ tự lưu. Bản mới bổ sung 327 câu trong `src/world-quotes.js`.
+- Lật từng ngày hoặc vuốt ngang. Chạm câu danh ngôn, châm ngôn hoặc ngạn ngữ để xem nguồn, chạm lại để thu gọn. Các câu quốc tế là bản dịch ý ngắn. Địa danh hoặc ngôn ngữ của ngạn ngữ chỉ truyền thống lưu truyền, nhiều câu có dị bản ở nhiều nơi.
+- Lịch luân phiên theo số ngày liên tục, cùng một ngày luôn hiện cùng một câu. Chu kỳ dài 366 ngày, đi qua ngày 29/2, Tết và đầu năm dương lịch mà không quay về câu đầu. Không gọi API để lấy câu.
 
 ## Dữ liệu và kiểm tra
 
@@ -25,7 +54,7 @@ Sau khi sửa mã giao diện cần build lại. Có thể phục vụ riêng th
 - [Bảng VN v1](https://github.com/mnoyd/amlich/blob/4023aeb46123201defbe7a3abf0f938ca3e3918c/docs/almanac/taboo-v1-table-freeze.md) cho Sát Chủ, Thọ Tử, Tam Nương, Nguyệt Kỵ. Tháng nhuận dùng cùng số tháng. Dương Công theo Vạn Niên 0.2.0, gồm 8 và 29 tháng 7. Khác một số dị bản.
 - Bộ lọc riêng yêu cầu hoàng đạo, trực trong bảng jobs, không kiêng theo Hiệp Kỷ, không vướng ngày kỵ (kể cả Thọ Tử vốn là cảnh báo ở VN v1), không trực xung với tuổi nhập. Lục hợp và tam hợp không xóa điều kỵ. Quan hệ hai tuổi và tú chỉ tham khảo. Không có phần trăm dự đoán.
 - [Quy tắc tuổi](https://github.com/mnoyd/amlich/tree/4023aeb46123201defbe7a3abf0f938ca3e3918c/docs/reference) cho Kim Lâu cô dâu, Tam Tai, Cửu Diệu và tên sáu cung Hoang Ốc. App đếm từ mốc chục cho Hoang Ốc thay vì rút gọn chữ số. Mượn tuổi gợi ý 21–90 tuổi mụ. [Bát Trạch](https://www.npmjs.com/package/@nhatnguyet/fengshui/v/0.4.0) theo năm sinh âm lịch, tra từ 1900. Các tập tục này chỉ để tham khảo.
-- Tờ lịch đổi màu theo thứ, có chế độ sáng và tối. Mỗi ngày hiển thị một câu trong 31 câu ca dao, tục ngữ và 8 danh ngôn. Các câu đã lưu từ phiên bản cũ vẫn nằm trong mục Cá nhân.
+- Tờ lịch đổi màu theo thứ, có chế độ sáng và tối. Các câu đã lưu từ phiên bản cũ vẫn nằm trong mục Cá nhân.
 - Nhắc lịch một lần hoặc ngày giỗ âm lịch hằng năm, lưu trong localStorage. Tờ lịch nhắc giỗ trước 7 ngày, 1 ngày và đúng ngày. Chọn tháng thường hoặc ưu tiên tháng nhuận, ngày 30 chuyển về 29 khi thiếu. Tệp .ics xuất từng ngày đến hết 2099, kèm báo lúc 9 giờ sáng hôm trước theo giờ địa phương nếu ứng dụng lịch hỗ trợ. Sau khi xoá lời nhắc trên web cần xoá riêng các mục đã nhập vào lịch thiết bị.
 - Chạm một ô trong lịch tháng để chọn ngày, sau đó bấm Xem ngày hoặc chạm lại ô đã chọn để mở tờ lịch. Lịch tháng có đổi lịch hai chiều, danh sách ngày lễ và lịch nghỉ Tết công chức, viên chức 2025–2027. Liên kết Báo Chính phủ từng năm trong src/planner.js. Các năm khác chỉ tính ngày lễ, không suy diễn ngày nghỉ bù. Các mốc kỷ niệm lặp hằng năm theo lịch hiện đại, không tái hiện quy định lịch sử.
 
