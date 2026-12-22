@@ -1,6 +1,6 @@
 # Lịch Việt
 
-Web di động, dùng Node 22+ và Python 3. Chạy tại http://localhost:3000 sau các lệnh sau.
+Web di động, dùng Node 22.9+. Chạy tại http://localhost:3000 sau các lệnh sau.
 
 ```sh
 npm ci
@@ -9,7 +9,7 @@ npm run build
 npm start
 ```
 
-Sau khi sửa JS cần build lại. Có thể phục vụ riêng thư mục web sau khi build. Không cần API. Font số Be Vietnam Pro (OFL.txt).
+Sau khi sửa mã giao diện cần build lại. Có thể phục vụ riêng thư mục web sau khi build để dùng lịch, lập lá số và đọc luận giải sẵn có. Chức năng AI sử dụng máy chủ Node trong `server.js`.
 
 ## Dữ liệu và kiểm tra
 
@@ -36,12 +36,12 @@ Sau khi sửa JS cần build lại. Có thể phục vụ riêng thư mục web 
 
 Lá số tương tác hiển thị 12 cung, các vòng sao, đại vận và dấu Tuần, Triệt theo Nhật Nguyệt. Chạm vào ô giữa, kể cả dòng họ tên, để mở tổng quan Mệnh, Thân, Mệnh–Cục, Thiên Di, công việc, tài chính, tình cảm và Tứ Hóa năm sinh. Chạm nền hoặc tiêu đề từng cung để xem luận giải, chọn tên sao để tra cứu. Nút Quay lại giữ vị trí đang đọc. Bản phóng to dùng cùng dữ liệu và thao tác. Màu chữ hỗ trợ phân biệt tên sao. Phần giải nghĩa ngắn trong src/stars.js do ứng dụng biên soạn, không phải nguyên văn sách cổ.
 
-Lá số dùng Inter Variable có hỗ trợ tiếng Việt, kèm giấy phép trong web/Inter-LICENSE.txt. Cột trái xếp cát tinh rồi đến sao trung tính, cột phải là hung tinh. Ưu tiên nhóm auspicious/malefic của Nhật Nguyệt, sau đó tra bảng bổ sung trong src/tuvi.js. Hóa Kỵ nằm bên phải, ba hóa còn lại bên trái. Chính tinh ở đầu cung và vòng Tràng Sinh ở chân cung. Đây là quy ước trình bày để tra cứu.
+Giao diện Thiên Bàn dùng Be Vietnam Pro và Noto Serif, có bộ ký tự tiếng Việt lưu tại máy. Xem giấy phép trong OFL.txt, web/NotoSerif-LICENSE.txt và web/Inter-LICENSE.txt. Cột trái xếp cát tinh rồi đến sao trung tính, cột phải là hung tinh. Ưu tiên nhóm auspicious/malefic của Nhật Nguyệt, sau đó tra bảng bổ sung trong src/tuvi.js. Hóa Kỵ nằm bên phải, ba hóa còn lại bên trái. Chính tinh ở đầu cung và vòng Tràng Sinh ở chân cung. Đây là quy ước trình bày để tra cứu.
 
 ### Cách luận và nguồn tham khảo
 
 - `src/palace-text.js` chứa lời giải riêng theo cung cho 14 chính tinh và 4 hóa, cùng nhận xét cho 24 cặp chính tinh và 39 kết hợp giữa Tứ Hóa với sao mang hóa theo bảng năm sinh của Nhật Nguyệt. `src/tuvi-reading.js` chọn lời giải dựa trên dữ liệu lá số, độ sáng, một số phụ tinh và bộ sao đồng cung, Tuần, Triệt. Phần Mệnh–Cục so hành cuối của nạp âm năm sinh với hành đầu của tên cục theo vòng Kim → Thủy → Mộc → Hỏa → Thổ → Kim.
-- Mỗi cung được đọc cùng hai cung tam hợp và cung xung chiếu (cách 4, 8, 6 vị trí trên vòng 12 địa chi). Khi cung vô chính diệu, chỉ tham khảo chính tinh từ đối cung, giữ nguyên phụ tinh, độ sáng gốc và vị trí Tứ Hóa. Bản tổng quan và lời giải lá số gốc được tạo tại máy, không gửi dữ liệu sinh tới các trang tham khảo.
+- Mỗi cung được đọc cùng hai cung tam hợp và cung xung chiếu (cách 4, 8, 6 vị trí trên vòng 12 địa chi). Khi cung vô chính diệu, chỉ tham khảo chính tinh từ đối cung, giữ nguyên phụ tinh, độ sáng gốc và vị trí Tứ Hóa. Bản tổng quan và lời giải lá số gốc được tạo trên thiết bị. Chỉ khi người dùng yêu cầu AI, cấu trúc lá số mới được gửi đi như mô tả bên dưới.
 - Tham khảo biểu tượng sao trong [Tử Vi Đẩu Số Toàn Thư, quyển I](https://zh.wikisource.org/wiki/紫微斗數全書/卷一), khái niệm [cung Thân](https://tracuutuvi.com/cung-than-trong-tu-vi.html), [tam phương tứ chính](https://tracuutuvi.com/tam-phuong-tu-chinh.html), [Mệnh vô chính diệu](https://tracuutuvi.com/menh-vo-chinh-dieu.html) và [Tuần, Triệt](https://tracuutuvi.com/tuan-triet.html) trên Tra Cứu Tử Vi. Ví dụ đời sống và lời gợi ý là phần biên soạn của ứng dụng. Kiểm thử xác nhận việc ghép dữ liệu và hiển thị, không xác nhận khả năng dự báo của tử vi.
 
 ### Màu sao và trường hợp Hóa Khoa
@@ -49,3 +49,23 @@ Lá số dùng Inter Variable có hỗ trợ tiếng Việt, kèm giấy phép t
 Màu của 109 tên sao và mục Tứ Hóa dựa trên [bảng ngũ hành của doanguyen/lasotuvi](https://github.com/doanguyen/lasotuvi/blob/ace8379a3ea033674e8a9096f5b98a9e2041eace/lasotuvi/Sao.py#L69) (MIT, xem web/THIRD-PARTY.txt). Kim dùng xám bạc, Mộc xanh lá, Thủy xanh đen, Hỏa đỏ và Thổ vàng đất. Tên sao được chuẩn hóa trong `src/star-elements.js` để khớp dữ liệu Nhật Nguyệt.
 
 Riêng Hóa Khoa, [Sao.py dòng 192](https://github.com/doanguyen/lasotuvi/blob/ace8379a3ea033674e8a9096f5b98a9e2041eace/lasotuvi/Sao.py#L192) và [Tra Cứu Tử Vi](https://tracuutuvi.com/sao-hoa-khoa.html) xếp Thủy. [Tử Vi Việt Nam](https://tuvivietnam.vn/sao-hoa-khoa-de-nhat-giai-than-tuvivietnam/) ghi “Mộc đới Thủy” và nhắc đến cách xếp Dương Thủy. Ứng dụng dùng Mộc làm hành chính khi hiển thị Hóa Khoa. Quy ước này chỉ ảnh hưởng đến tên hành và màu chữ, không đổi hành của sao mang Hóa Khoa, cách an sao hay phân loại cát, hung.
+
+## Giao diện Thiên Bàn
+
+Trong thẻ **Tử vi**, nhập dữ liệu rồi chọn **Xem lá số**. Chuyển giữa Huyền Mực và Cổ Thư, bật hoặc tắt đường tam hợp và xung chiếu, thu gọn phụ tinh, chọn dạng thẻ, phóng to hoặc in một trang A4. Giao diện ghi nhớ lựa chọn sáng, tối trong trình duyệt. Nút **Sửa thông tin** giữ các ô đã nhập.
+
+- Bấm ô giữa để đọc tổng quan. Chọn cung, mốc đại vận hoặc nút chọn nhanh để xem điểm sáng, điều cần lưu ý và lời khuyên. Trên điện thoại, phần đọc mở trong hộp thoại.
+- Chọn một hành để làm nổi các sao tương ứng, chọn lại để bỏ lọc. Tỷ lệ đếm số sao trên cả 12 cung, gồm Tứ Hóa, trừ vòng Tràng Sinh. Đây là thống kê số lượng, không phải thước đo vận may.
+- Phần trình bày dựa trên mẫu HTML người dùng cung cấp. Dữ liệu mẫu và 12 bài viết cố định của file không được đưa vào ứng dụng.
+
+## Luận giải AI tùy chọn
+
+Mặc định máy chủ chạy được khi chưa có khóa. Để bật AI, đặt `OPENAI_API_KEY` trong môi trường của tiến trình Node hoặc file `.env` tại gốc dự án, sau đó khởi động lại bằng `npm start`. Có thể đặt `OPENAI_MODEL` cho mô hình hỗ trợ Responses API và Structured Outputs. Mặc định là `gpt-4.1-mini`. Khóa chỉ được dùng phía máy chủ. Không đặt khóa vào thư mục `web`, mã trình duyệt hay Git. Cuộc gọi thật có thể phát sinh phí.
+
+1. Trình duyệt an sao bằng Nhật Nguyệt. Mở mục **Luận giải thêm bằng AI** chỉ kiểm tra trạng thái qua `GET /api/reading`. Khi người dùng bấm **Xem luận giải AI**, ứng dụng gửi JSON đến `POST /api/reading` trên cùng máy chủ.
+2. `src/ai-contract.js` chỉ trích xuất mục cần đọc, hành Mệnh và Cục, dữ liệu 12 cung, chính tinh và độ sáng, phụ tinh, vòng Tràng Sinh, Tứ Hóa, Tuần, Triệt và vị trí Thân. Dữ liệu không kèm họ tên, ngày giờ sinh hay giới tính, nhưng cấu trúc lá số vẫn có thể tiết lộ thông tin cá nhân.
+3. Máy chủ kiểm tra trường dữ liệu, tên cung, sao và các giá trị cho phép. `server/reading.js` gọi OpenAI Responses API với `store: false`, yêu cầu JSON đúng cấu trúc `tag, overview, strength, caution, advice`. Ứng dụng kiểm tra kiểu, độ dài và trường bắt buộc trước khi lưu, hiển thị dưới dạng văn bản thuần. Cấu trúc đúng không đảm bảo diễn giải chính xác. Xem thêm [chính sách xử lý dữ liệu API](https://platform.openai.com/docs/guides/your-data).
+4. Bộ nhớ đệm của tiến trình giữ tối đa 256 kết quả hợp lệ trong 24 giờ. Khóa băm gồm mô hình, cấu trúc lá số và mục luận giải. Các yêu cầu trùng khi đang xử lý dùng chung một cuộc gọi. Khởi động lại máy chủ sẽ xóa cache. Trình duyệt giữ kết quả trong bộ nhớ của lần xem lá số hiện tại. Không lưu lỗi, phản hồi thiếu hoặc bị từ chối.
+5. Khi chưa cấu hình AI, hết hạn mức, mất kết nối hoặc lỗi mô hình, phần đọc sẵn trên máy vẫn hoạt động. Chạy `npm test` để kiểm tra hợp đồng dữ liệu, API và cache bằng phản hồi giả lập, không cần khóa.
+
+Máy chủ mẫu phù hợp để thử riêng, giới hạn toàn tiến trình tối đa 3 cuộc gọi đồng thời và 30 cuộc gọi mới mỗi giờ. Nếu mở ra Internet cần bổ sung xác thực, hạn mức theo tài khoản và kiểm soát chi phí tại nhà cung cấp trước khi bật khóa. Cache hiện chỉ dùng chung trong một tiến trình.

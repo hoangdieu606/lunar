@@ -1,4 +1,17 @@
-import { elements, elementOf, khoaNote } from "./star-elements.js";
+import {
+  chartControls,
+  chartStats,
+  quickMenu,
+  gridOrder,
+  themeButton,
+  applyTheme,
+  chartHeader,
+  emblem,
+  compass,
+  filters,
+} from "./tuvi-ui.js";
+import { createAIReader } from "./ai-reader.js";
+import { elementOf, khoaNote } from "./star-elements.js";
 import { glossary } from "./stars.js";
 import { castZiWei, decadeLuck } from "@nhatnguyet/tu-vi";
 import {
@@ -167,15 +180,12 @@ function starButton(p, s, change = false) {
   ]
     .filter(Boolean)
     .join(" · ");
-  return `<button class="astroStar" data-element="${element}" title="${label}" aria-label="${label}" data-star="${j}" data-k="${p.index}" data-change="${change}">${name}${!change && s.brightness ? " (" + s.brightness[0] + ")" : ""}</button>`;
-}
-function legend() {
-  return `<div class="elementKey" role="group" aria-label="Màu theo ngũ hành">${elements.map((el) => `<span data-element="${el}">${el}</span>`).join("")}</div>`;
+  return `<button class="astroStar" data-element="${element}" title="${label}" aria-label="${label}" data-star="${j}" data-k="${p.index}" data-change="${change}">${name}${!change && s.brightness ? ` <span class="level">${s.brightness[0]}</span>` : ""}</button>`;
 }
 export function board(c, date) {
   const l = c.lunar;
   const ages = new Map(decadeLuck(c).map((d) => [d.palaceIndex, d.fromAge]));
-  const cells = [5, 6, 7, 8, 4, 9, 3, 10, 2, 1, 0, 11]
+  const cells = gridOrder
     .map((k) => {
       const p = c.palaces[k];
       const growth = p.stars.find((s) => s.kind === "growth");
@@ -199,31 +209,55 @@ export function board(c, date) {
     ["Giờ sinh", c.time + " · " + c.hour.name],
     ["Năm sinh", c.yearPillar],
     ["Âm dương", c.yinYang],
-    ["Bản mệnh", c.naYin],
-    ["Cục", c.bureau.name],
+    ["Bản mệnh", c.naYin, c.naYin.split(" ").at(-1)],
+    ["Cục", c.bureau.name, c.bureau.name.split(" ")[0]],
     ["Mệnh tại", branches[c.lifePalace]],
     ["Thân cư", c.palaces[c.bodyPalace].name],
   ];
-  return `<div class="paperChart"><div class="sky" data-overview><h3>LÁ SỐ TỬ VI</h3><div class="identity"></div><dl>${entries.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${legend()}<button class="summaryButton" type="button" aria-label="Đọc tổng quan lá số">Đọc tổng quan ›</button></div>${cells}</div>`;
+  return `<div class="paperChart"><div class="sky" data-overview>
+    ${compass}<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="aspects" aria-hidden="true"></svg>
+    <div class="centerCard">
+    <button class="summaryButton" type="button" aria-label="Đọc tổng quan lá số">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8Z"/></svg>
+      <span class="skyTitle">LÁ SỐ TỬ VI</span>
+      <span class="nameLine"><span class="identity"></span><span class="seal">TỬ<br>VI</span></span>
+    </button>
+    <dl>${entries.map(([a, b, el]) => `<dt>${a}</dt><dd${el ? ` data-element="${el}"` : ""}>${b}</dd>`).join("")}</dl>
+    ${filters()}</div></div>${cells}</div>`;
 }
+
 function result({ c, date, different }) {
-  return `<div class="chartTools row"><b>← Cát và trung tính</b><b>Hung →</b><button id="expand" class="tag">Phóng to ⤢</button></div><div class="viewport"><div class="frame">${board(c, date)}</div></div>
-${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
-<p>Chạm ô giữa để đọc tổng quan, chọn cung để xem luận giải hoặc chạm tên sao để tra cứu.</p>
-<p class="key">Số góc phải là tuổi bắt đầu đại vận.<br>M · Miếu　V · Vượng　Đ · Đắc　B · Bình　H · Hãm</p>
-<button class="tag" data-overview>Tổng quan lá số</button>
-<dialog id="map"><div class="row"><button id="close">Đóng ×</button><button id="minus">−</button><button id="fit">Vừa màn hình</button><button id="plus">+</button></div><div class="pan"></div></dialog>
-<dialog id="explain">
-<div class="readerBar"><button id="previous">‹ Quay lại</button><button data-overview>Tổng quan</button><button id="dismiss" autofocus>Đóng ×</button></div>
-<div id="interpret"></div>
-${sources()}<p>Luận giải theo quan niệm Tử Vi để tham khảo và tự suy ngẫm.</p></dialog>
-<button id="edit" class="tag">Sửa thông tin sinh</button>`;
+  return `${chartHeader(c)}
+  ${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
+  <div class="chartWorkspace">
+    <div class="boardArea">
+      <div class="viewport"><div class="frame">${board(c, date)}</div></div>
+      ${chartStats(c)}
+      <p class="instructions">Chạm ô giữa để đọc tổng quan, chọn cung để xem luận giải hoặc chạm tên sao để tra cứu.</p>
+    </div>
+    <aside>${quickMenu(c)}
+      <div id="readerHost">
+        <div class="readingCard panel">
+          <div class="readerBar"><button id="previous">‹ Quay lại</button><button data-overview>Tổng quan</button><button id="dismiss" autofocus>Đóng ×</button></div>
+          <div id="interpret"></div>
+          ${sources()}<p class="readingNote">Luận giải theo quan niệm Tử Vi để tham khảo và tự suy ngẫm.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <dialog id="map" aria-label="Phóng to lá số"><div class="row"><button id="close">Đóng ×</button><button id="minus" aria-label="Thu nhỏ">−</button><button id="fit">Vừa màn hình</button><button id="plus" aria-label="Phóng to">+</button></div><div class="pan"></div></dialog>
+  <dialog id="explain"></dialog>`;
 }
+
 let draft = {};
 export function showChart(view) {
   const $ = (selector) => view.querySelector(selector);
-  view.innerHTML = `<h2>Tử Vi Đẩu Số</h2><p>Lập lá số 12 cung theo giờ Việt Nam</p>
-<form class="birth"><label>Họ tên (tuỳ chọn)<input name="fullName" maxlength="48" autocomplete="off"></label>
+  view.innerHTML = `<div class="birthPage">
+    <div class="formHeader"><span>${emblem}Lịch Việt</span>${themeButton}</div>
+    <div class="birthPanel panel">
+      <div class="birthIntro">${compass}<div class="birthMark">✧</div>
+      <h1>Lá số Tử Vi</h1><p>Nhập thông tin sinh theo giờ Việt Nam</p></div>
+<form class="birth"><label>Họ tên (tuỳ chọn)<input placeholder="Nhập họ tên" name="fullName" maxlength="48" autocomplete="off"></label>
 <label>Loại lịch<select name="calendar"><option value="solar">Dương lịch</option><option value="lunar">Âm lịch</option></select></label>
 <div class="triple">${[
     ["Ngày", "day", 1, 31],
@@ -238,14 +272,18 @@ export function showChart(view) {
 <label id="leap" hidden>Loại tháng<select name="leap"><option value="no">Tháng thường</option><option value="yes">Tháng nhuận</option></select></label>
 <div class="pair"><label>Giờ sinh<input type="time" name="time" required></label><label>Giới tính<select name="gender" required><option value="">Chọn</option><option value="male">Nam</option><option value="female">Nữ</option></select></label></div>
 <p>Giờ Tý từ 23:00 đến 00:59. Lá số giữ ngày sinh đã nhập sau 23 giờ.</p>
-<button class="action" type="submit">Xem</button><div role="alert" class="red"></div></form>
-<div id="chart"></div><p>Lập lá số bằng <a href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a> (UTC+7). Cách chia cát và hung tinh dùng nhóm của thư viện và bảng bổ sung của ứng dụng, có thể khác theo trường phái. Luận giải dựa trên biểu tượng chính tinh để tham khảo và tự suy ngẫm, không dự báo tương lai. Dữ liệu sinh chỉ giữ trong bộ nhớ khi mở trang.</p>`;
+<button class="action" type="submit">Xem lá số</button><div role="alert" class="red"></div></form>
+</div><details class="birthSource"><summary>Dữ liệu sinh và cách lập lá số</summary><p>Lập lá số bằng <a href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a> (UTC+7). Cách chia cát và hung tinh dùng nhóm của thư viện và bảng bổ sung của ứng dụng, có thể khác theo trường phái. Luận giải dựa trên biểu tượng chính tinh để tham khảo và tự suy ngẫm, không dự báo tương lai. Thông tin sinh chỉ giữ trong bộ nhớ khi mở trang. Nếu chủ động yêu cầu luận giải AI, ứng dụng gửi cấu trúc lá số, không gửi họ tên, ngày hay giờ sinh.</p></details></div>
+<div id="chart" hidden></div>`;
+  applyTheme(view);
   const form = $("form"),
     out = $("#chart");
   for (const [k, v] of Object.entries(draft)) form.elements[k].value = v;
   let observer;
   function reset() {
     observer?.disconnect();
+    $(".birthPage").hidden = false;
+    out.hidden = true;
     const am = form.elements.calendar.value === "lunar";
     $("#leap").hidden = !am;
     form.elements.day.max = am ? 30 : 31;
@@ -262,31 +300,31 @@ export function showChart(view) {
       const model = birthChart(draft);
       out.innerHTML = result(model);
       const { c } = model;
-      $(".identity").textContent = draft.fullName.trim();
-      const dialog = $("#explain");
+      const name = draft.fullName.trim();
+      $(".identity").textContent = name || "Tổng quan";
+      $(".owner").textContent = name ? " · " + name : "";
+      $(".birthPage").hidden = true;
+      out.hidden = false;
+      applyTheme(view);
+      const dialog = $("#explain"),
+        card = $(".readingCard"),
+        host = $("#readerHost");
+      const controls = chartControls(out, c.lifePalace);
+      const ai = createAIReader(c);
       const content = $("#interpret");
       const previous = $("#previous");
       const trail = [];
-      const sourcePanel = $(".readingSources");
-      function show({
-        k = null,
-        star,
-        scroll = 0,
-        changes = false,
-        references = false,
-      }) {
+      let current;
+      function show(page) {
+        current = page;
+        const { k = null, star, scroll = 0, opened = [] } = page;
         const p = c.palaces[k];
-        out
-          .querySelectorAll("[data-cell]")
-          .forEach((cell) =>
-            cell.classList.toggle("focus", +cell.dataset.cell === k),
-          );
+        controls.select(k === null ? c.lifePalace : k);
         previous.hidden = !trail.length;
         $(".readerBar [data-overview]").hidden = k === null;
         if (k === null) {
           content.innerHTML = overview(c);
-          $(".readerName").textContent =
-            draft.fullName.trim() || "Lá số của bạn";
+          $(".readerName").textContent = name || "Lá số của bạn";
         } else if (star) {
           content.innerHTML = starInfo(
             c,
@@ -297,55 +335,81 @@ export function showChart(view) {
         } else {
           content.innerHTML =
             reading(c, k) +
-            `<h3>Tra sao trong cung</h3><div class="chips">${p.stars.map((s) => starButton(p, s) + (s.transformation ? starButton(p, s, true) : "")).join("")}</div>`;
+            `<details class="starList"><summary>Tra sao trong cung</summary><div class="chips">${p.stars.map((s) => starButton(p, s) + (s.transformation ? starButton(p, s, true) : "")).join("")}</div></details>`;
         }
-        if (changes) $(".changes").open = true;
-        sourcePanel.open = references;
+        if (!star) {
+          const slot = document.createElement("div");
+          content.querySelector(".subtitle").after(slot);
+          ai(slot, k);
+        }
+        card
+          .querySelectorAll("details")
+          .forEach((el, i) => (el.open = opened.includes(i)));
         dialog.setAttribute(
           "aria-label",
           k === null
             ? "Tổng quan lá số"
             : content.querySelector("h2").textContent,
         );
-        if (!dialog.open) dialog.showModal();
-        $("#dismiss").focus({ preventScroll: true });
-        dialog.scrollTop = scroll;
-      }
-      let current;
-      function navigate(page) {
         if (dialog.open) {
+          $("#dismiss").focus({ preventScroll: true });
+          dialog.scrollTop = scroll;
+        } else if (page.top != null) window.scrollTo(0, page.top);
+        else if (host.getBoundingClientRect().top < 0)
+          host.scrollIntoView({ block: "start" });
+      }
+      function navigate(page) {
+        if (
+          !dialog.open &&
+          (window.matchMedia("(max-width: 1000px)").matches || $("#map").open)
+        ) {
+          trail.length = 0;
+          dialog.append(card);
+          dialog.showModal();
+        } else if (current) {
           trail.push({
             ...current,
+            top: window.scrollY,
             scroll: dialog.scrollTop,
-            changes: $(".changes")?.open,
-            references: sourcePanel.open,
+            opened: Array.from(card.querySelectorAll("details"), (el, i) =>
+              el.open ? i : -1,
+            ).filter((i) => i >= 0),
           });
-        } else {
-          trail.length = 0;
         }
-        current = page;
         show(page);
       }
-      previous.onclick = () => {
-        current = trail.pop();
-        show(current);
+      dialog.onclose = () => {
+        if (dialog.open) return;
+        trail.length = 0;
+        previous.hidden = true;
+        host.append(card);
       };
+      previous.onclick = () => show(trail.pop());
+      $("#dismiss").onclick = () => dialog.close();
       out.onclick = (e) => {
+        const filter = e.target.closest("[data-filter]");
         const star = e.target.closest("[data-star]");
         const cell = e.target.closest("[data-cell]");
         const read = e.target.closest("[data-read]");
-        if (star) navigate({ k: +star.dataset.k, star: { ...star.dataset } });
+        if (filter) controls.setFilter(filter.dataset.filter);
+        else if (star)
+          navigate({ k: +star.dataset.k, star: { ...star.dataset } });
         else if (cell) navigate({ k: +cell.dataset.cell });
         else if (read) navigate({ k: +read.dataset.read });
         else if (e.target.closest("[data-overview]")) navigate({});
       };
-      $("#dismiss").onclick = () => dialog.close();
+      show({ k: c.lifePalace });
       const container = $(".viewport"),
         pan = $(".pan");
       let factor = 1;
       function fit(host, multiplier) {
         const frame = host.querySelector(".frame");
-        if (!frame || !host.clientWidth) return;
+        if (
+          !frame ||
+          !host.clientWidth ||
+          (host === container && out.classList.contains("listed"))
+        )
+          return;
         if (host === container)
           host.style.setProperty(
             "--ratio",
@@ -368,12 +432,21 @@ export function showChart(view) {
             Math.max(0, (host.clientWidth - frame.offsetWidth * ratio) / 2) +
             "px";
       }
+      const navHeight = document.querySelector("main > nav");
       function layout() {
+        const reserved =
+          container.getBoundingClientRect().top +
+          window.scrollY +
+          navHeight.offsetHeight +
+          10;
+        container.style.setProperty("--reserved", Math.ceil(reserved) + "px");
         fit(container, 1);
         fit(pan, factor);
       }
       observer = new ResizeObserver(layout);
       observer.observe(container);
+      observer.observe(navHeight);
+      observer.observe($(".chartHeader"));
       observer.observe(container.firstElementChild);
       observer.observe(pan);
       layout();
@@ -396,11 +469,19 @@ export function showChart(view) {
       $("#minus").onclick = () => zoom(factor / 1.4);
       $("#plus").onclick = () => zoom(factor * 1.4);
       $("#close").onclick = () => $("#map").close();
-      $("#edit").onclick = () => form.scrollIntoView();
-      out.scrollIntoView();
+      $("#edit").onclick = () => {
+        reset();
+        window.scrollTo(0, 0);
+        form.elements.fullName.focus({ preventScroll: true });
+      };
+      window.scrollTo(0, 0);
     } catch (err) {
-      out.replaceChildren();
+      reset();
       $("[role=alert]").textContent = err.message;
     }
+  };
+  return () => {
+    observer?.disconnect();
+    delete document.body.dataset.theme;
   };
 }

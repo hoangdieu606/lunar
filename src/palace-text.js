@@ -699,3 +699,29 @@ export const changeNuance = {
       "Nhu cầu trải nghiệm điều mới có thể va vào những cam kết đã có, nhất là khi ranh giới chưa rõ.",
   },
 };
+
+export const advice = {
+  Mệnh: "Trước một lời nhờ vả khó từ chối, hãy nói rõ bạn có thể giúp phần nào và đến khi nào.",
+  "Phụ Mẫu":
+    "Hãy hỏi cha mẹ về một lần họ phải tự quyết việc khó. Câu chuyện ấy có thể giúp hai thế hệ hiểu lựa chọn của nhau.",
+  "Phúc Đức":
+    "Chọn một việc nhỏ bạn muốn giữ từ nếp nhà và dành thời gian thực hiện cùng người thân.",
+  "Điền Trạch":
+    "Trước khi sửa sang, thử cùng cả nhà ghi lại ba bất tiện trong một ngày sinh hoạt bình thường.",
+  "Quan Lộc":
+    "Nhìn lại một lần bạn làm việc hiệu quả nhất. Vai trò, mức tự chủ và đồng đội khi ấy có điểm gì đáng tìm ở công việc tiếp theo?",
+  "Nô Bộc":
+    "Trước khi hợp tác lâu dài, thử làm chung một việc nhỏ có thời hạn, chia vai và cách góp ý rõ ràng.",
+  "Thiên Di":
+    "Khi tới nơi mới, hãy tìm một người hiểu môi trường đó và hỏi điều họ ước mình biết từ ngày đầu.",
+  "Tật Ách":
+    "Thử dành một khoảng nghỉ cố định trong tuần. Quan sát xem lúc nào bạn thực sự thấy thư thái.",
+  "Tài Bạch":
+    "Xem lại ba khoản chi gần nhất khiến bạn thấy đáng tiền. Chúng nói gì về ưu tiên thật sự của bạn?",
+  "Tử Tức":
+    "Khi trẻ kể về một khó khăn, thử hỏi con muốn tự tìm cách, cùng làm hay chỉ cần được lắng nghe.",
+  "Phu Thê":
+    "Mỗi tuần, hãy dành một cuộc trò chuyện ngắn cho hai điều, một việc bạn biết ơn và một điều bạn mong hai người cùng thay đổi.",
+  "Huynh Đệ":
+    "Khi phân chia việc chung, hỏi từng người về phần họ có thể đảm nhận đều đặn, kể cả khi ở xa.",
+};

@@ -2,6 +2,7 @@ import { decadeLuck } from "@nhatnguyet/tu-vi";
 import { elementOf, elementSource, khoaNote } from "./star-elements.js";
 import { glossary } from "./stars.js";
 import {
+  advice,
   palaceText,
   pairText,
   bodyText,
@@ -158,42 +159,71 @@ const emphasis = [
   ],
 ];
 
-function influences(p) {
+function influences(p, stars) {
+  const positive = [],
+    caution = [];
+  for (const { name, brightness } of stars) {
+    const [strength, risk] = traits[name];
+    if (brightness === "Hãm") {
+      caution.push(
+        `${name} ở thế hãm, nên lưu ý xu hướng ${risk} khi chịu áp lực.`,
+      );
+    } else if (brightness === "Bình") {
+      positive.push(
+        `${name} gợi khả năng ${strength}. Ở mức bình, cần xét thêm các sao đi cùng.`,
+      );
+    } else {
+      positive.push(
+        `${name} ở thế ${brightness.toLowerCase()}, thuận cho việc phát huy khả năng ${strength}.`,
+      );
+    }
+  }
   const local = new Set(
     p.stars
       .filter((s) => s.kind !== "major" && s.kind !== "growth")
       .map((s) => s.name),
   );
-  const notes = [];
-  // Only call a pair đồng cung if both stars are actually in this palace.
+  for (const s of p.stars.filter((s) => s.transformation)) {
+    (s.transformation === "Hóa Kỵ" ? caution : positive).push(changeText(p, s));
+  }
+  // Only call a pair đồng cung if both stars are in this palace.
+  let count = 0;
   for (const [a, b, text] of pairs) {
     if (local.has(a) && local.has(b)) {
-      notes.push(`<b>${a} và ${b} đồng cung.</b> ${text}`);
+      const group = emphasis[1].includes(b) ? caution : positive;
+      group.push(`<b>${a} và ${b} đồng cung.</b> ${text}`);
       local.delete(a);
       local.delete(b);
+      count++;
     }
   }
-  for (const names of emphasis) {
-    if (notes.length >= 2) break;
+  for (const [i, names] of emphasis.entries()) {
+    if (count >= 2) break;
     const name = names.find((n) => local.has(n));
-    if (name) notes.push(`${color(name)} gợi ${glossary[name]}.`);
+    if (name) {
+      (i === 0 ? positive : caution).push(
+        `${color(name)} gợi ${glossary[name]}.`,
+      );
+      count++;
+    }
   }
-  if (!notes.length && local.size) {
-    const name = local.values().next().value;
-    notes.push(`${color(name)} gợi ${glossary[name]}.`);
-  }
-  const changes = p.stars
-    .filter((s) => s.transformation)
-    .map((s) => changeText(p, s));
   if (p.tuan || p.triet) {
     const mark = [p.tuan && "Tuần", p.triet && "Triệt"]
       .filter(Boolean)
       .join(" và ");
-    notes.push(
-      `<b>${mark} án ngữ.</b> Theo cách luận này, cả thuận lợi lẫn trở ngại kể trên có thể bộc lộ khác đi. ${p.triet ? "Khi một hướng đi bị ngắt, nên xem lại giả định ban đầu trước khi tiếp tục." : "Điều cần quan sát là những việc phải chờ đủ điều kiện hoặc qua vài lần thử mới thành hình."}`,
+    caution.push(
+      `<b>${mark} án ngữ.</b> ${p.triet ? "Khi một hướng đi bị ngắt, nên xem lại giả định ban đầu trước khi tiếp tục." : "Một số việc cần chờ đủ điều kiện hoặc qua vài lần thử mới thành hình."}`,
     );
   }
-  return [...changes, ...notes].map((text) => `<p>${text}</p>`).join("");
+  if (!positive.length)
+    positive.push(
+      `Bạn có thể rèn khả năng ${traits[stars[0].name][0]} mà ${stars[0].name} gợi ra.`,
+    );
+  if (!caution.length)
+    caution.push(
+      `Khi chịu áp lực, mặt cần để ý của ${stars[0].name} là xu hướng ${traits[stars[0].name][1]}.`,
+    );
+  return { positive, caution };
 }
 
 function link(p, label, text) {
@@ -208,48 +238,35 @@ function crossLink(p, kind) {
   const changes = p.stars
     .filter((s) => s.transformation)
     .map((s) => s.transformation);
-  return link(
-    p,
-    `${kind} · ${p.name}`,
-    [principalNames, ...changes].join(" · "),
-  );
+  const label = `${kind} · ${p.name}`;
+  return `<button data-read="${p.index}" title="${label} · ${[principalNames, ...changes].join(" · ")}">${label}</button>`;
 }
 
-function brightness(stars) {
-  return stars
-    .map(({ name, brightness }) => {
-      const [strength, risk] = traits[name];
-      if (brightness === "Hãm")
-        return `${name} ở thế hãm, nên lưu ý xu hướng ${risk} khi chịu áp lực.`;
-      if (brightness === "Bình")
-        return `${name} ở mức bình, nên xét thêm các sao đi cùng để hiểu khả năng ${strength} bộc lộ ra sao.`;
-      return `${name} ở thế ${brightness.toLowerCase()}, thuận cho việc phát huy khả năng ${strength}.`;
-    })
-    .join(" ");
+function block(kind, label, lines) {
+  return `<div class="readingBlock ${kind}"><div class="readLabel">${label}</div><p>${lines.join(" ")}</p></div>`;
 }
-
 export function reading(c, index) {
-  const p = c.palaces[index];
+  const p = c.palaces[index],
+    house = palaceText[p.name];
   const { source, stars, title, pair, text } = principal(c, p);
-  const house = palaceText[p.name];
   const d = decadeLuck(c).find((d) => d.palaceIndex === index);
-  return `<small>${p.stemBranch} · Đại vận ${d.fromAge}–${d.toAge} tuổi mụ</small>
+  const { positive, caution } = influences(p, stars);
+  return `<div class="readBadges">${p.isBody ? '<span class="stamp">Thân</span>' : ""}${p.tuan ? '<span class="ink">Tuần</span>' : ""}${p.triet ? '<span class="ink">Triệt</span>' : ""}</div>
+  <small>Luận giải · ${p.stemBranch}</small> <span class="ageLabel">· Đại vận ${d.fromAge}–${d.toAge} tuổi mụ</span>
   <h2>Cung ${p.name}</h2><p class="subtitle">${house.title}</p>
-  <div class="insight">
-  ${source !== p ? `<p><b>Vô chính diệu.</b> Cung này không có chính tinh. Phần dưới tham khảo chính tinh ở cung ${source.name} đối diện. Phụ tinh và Tứ Hóa vẫn xét tại ${p.name}.</p>` : ""}
-  <div>${title}</div>
-  ${pair ? `<p>${pair}</p>` : ""}<p>${text}</p>
+  <div class="relationChips" role="group" aria-label="Tam phương tứ chính">
+  ${crossLink(other(c, p, 4), "Tam hợp")}${crossLink(other(c, p, 8), "Tam hợp")}${crossLink(other(c, p, 6), "Xung chiếu")}
   </div>
-  ${p.isBody ? `<p><b>Thân cư ${p.name}.</b> ${bodyText[p.name]}</p>` : ""}
+  <div class="readLabel">Tổng quan</div>
+  ${source !== p ? `<p><b>Vô chính diệu.</b> Tham khảo chính tinh ở cung ${source.name} đối diện. Phụ tinh và Tứ Hóa vẫn xét tại ${p.name}.</p>` : ""}
+  <p>${title}${p.isBody ? ` · <b>Thân cư ${p.name}</b>` : ""}</p>
+  ${pair ? `<p>${pair}</p>` : ""}<p>${text}</p>
+  ${block("positive", "Điểm sáng &amp; thế mạnh", positive)}
+  ${block("caution", "Điểm cần lưu ý", caution)}
+  ${block("advice", "Lời khuyên ứng dụng", [advice[p.name]])}
   ${p.name === "Tật Ách" ? "<p>Không dùng cung này để suy đoán bệnh tật hoặc thay thế tư vấn y tế.</p>" : ""}
-  <h3>Điều gì ảnh hưởng đến cung này?</h3>
-  <p>${brightness(stars)}</p>
-  ${influences(p)}
-  <h3>Tam phương tứ chính</h3>
-  <p>${house.links}</p>
-  ${crossLink(other(c, p, 4), "Tam hợp")}
-  ${crossLink(other(c, p, 8), "Tam hợp")}
-  ${crossLink(other(c, p, 6), "Xung chiếu")}`;
+  <details><summary>Liên hệ giữa các cung</summary><p>${house.links}</p>
+  ${p.isBody ? `<p><b>Thân cư ${p.name}.</b> ${bodyText[p.name]}</p>` : ""}</details>`;
 }
 
 // Read Mệnh against Thiên Di only when the two sides have their own stars.

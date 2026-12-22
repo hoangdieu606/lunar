@@ -59,8 +59,11 @@ let query = {
 };
 const note =
   "<p>Thông tin dân gian chỉ để tham khảo. Quy tắc của ứng dụng nằm trong mục Cá nhân.</p>";
+let disposeChart;
 function go(n, s = date) {
   if (s < min || s > max) return;
+  disposeChart?.();
+  disposeChart = undefined;
   date = s;
   page = n;
   if (n === 1) month = date.slice(0, 7);
@@ -70,7 +73,16 @@ function go(n, s = date) {
         `<button data-tab="${i}" class="${(n === 5 ? 0 : n) === i ? "active" : ""}"><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${t}</button>`,
     )
     .join("");
-  [day, calendar, () => showChart(view), events, profile, search][page]();
+  [
+    day,
+    calendar,
+    () => {
+      disposeChart = showChart(view);
+    },
+    events,
+    profile,
+    search,
+  ][page]();
   scrollTo(0, 0);
 }
 $("#today").onclick = () => go(0, today());
