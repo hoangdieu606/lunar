@@ -36,10 +36,6 @@
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
     U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: Viet;
-  src: url(be-vietnam-pro-latin-600-normal.woff2);
-}
 * {
   box-sizing: border-box;
 }
@@ -66,20 +62,6 @@ nav,
   align-items: center;
   justify-content: space-between;
 }
-header {
-  padding: 16px 5%;
-}
-strong {
-  font: bold 25px "Inter Variable";
-}
-i {
-  font: 27px "Inter Variable";
-  background: #c2482e;
-  color: white;
-  padding: 2px 6px;
-  border-radius: 11px;
-  vertical-align: middle;
-}
 button,
 input,
 select {
@@ -97,7 +79,6 @@ button {
   border-radius: 14px;
   font-weight: 600;
 }
-#today,
 .tag {
   border-radius: 30px;
   background: #e3eee5;
@@ -134,11 +115,9 @@ nav svg {
   stroke-linejoin: round;
 }
 .active,
-.red,
-.grid span {
+.red {
   color: #bd4028;
 }
-.paper,
 article {
   background: white;
   border: 1px solid #e6e6db;
@@ -147,18 +126,12 @@ article {
   padding: 18px 5%;
   margin: 8px 0 14px;
 }
-.num {
-  font: clamp(105px, min(42vw, 19svh), 174px)/1.15 Viet;
-  letter-spacing: -0.075em;
-  padding-right: 0.075em;
-}
 .arrow {
   border: 1px solid #dfe6dd;
   border-radius: 50%;
   font: 26px "Inter Variable";
   width: 42px;
 }
-.week,
 small {
   font-size: 12px;
   font-weight: 700;
@@ -187,38 +160,13 @@ hr {
   width: 100%;
   margin: 10px 0;
 }
-blockquote {
-  font: italic 19px/1.55 "Inter Variable";
-  margin: 14px 0 8px;
-  white-space: pre-line;
-}
 small {
   color: #99632d;
   font-size: 10px;
 }
-.grid,
 .hours {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px 0;
   margin: 18px 0;
-}
-.grid button {
-  padding: 5px 0;
-  font: 18px Viet;
-}
-.grid span {
-  display: block;
-  font: 12px "Inter Variable";
-}
-.grid .selected {
-  background: #155747;
-  color: white;
-}
-.selected span {
-  color: white;
-}
-.hours {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
@@ -328,24 +276,6 @@ summary span {
 }
 .reject > summary {
   color: #9c3927;
-}
-.grid button[data-mark="true"] {
-  position: relative;
-}
-.grid button[data-mark="true"]::after {
-  content: "";
-  position: absolute;
-  right: 3%;
-  top: 3px;
-  width: 6px;
-  height: 6px;
-  background: #cc702c;
-  border-radius: 50%;
-}
-#due p {
-  color: #9c3927;
-  font-weight: 600;
-  margin: 4px;
 }
 #items .tag {
   margin-top: 12px;
