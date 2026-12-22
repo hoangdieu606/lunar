@@ -90,7 +90,29 @@ Trong thẻ **Tử vi**, nhập dữ liệu rồi chọn **Xem lá số**. Chuy�
 
 ## Luận giải AI tùy chọn
 
-Mặc định máy chủ chạy được khi chưa có khóa. Để bật AI, đặt `OPENAI_API_KEY` trong môi trường của tiến trình Node hoặc file `.env` tại gốc dự án, sau đó khởi động lại bằng `npm start`. Có thể đặt `OPENAI_MODEL` cho mô hình hỗ trợ Responses API và Structured Outputs. Mặc định là `gpt-4.1-mini`. Khóa chỉ được dùng phía máy chủ. Không đặt khóa vào thư mục `web`, mã trình duyệt hay Git. Cuộc gọi thật có thể phát sinh phí.
+### Nhập khóa trên Windows
+
+Các lệnh sau dùng PowerShell tại thư mục chứa `package.json` và `server.js`. Cả `npm test` lẫn việc lập lá số đều chạy được khi chưa có khóa. Bài kiểm thử dùng phản hồi giả lập và cơ sở dữ liệu tạm.
+
+1. Vào [OpenAI API Platform](https://platform.openai.com/), chọn đúng tổ chức và dự án. Kiểm tra [thanh toán API](https://platform.openai.com/settings/organization/billing/overview). Thuê bao ChatGPT và phí API được tính riêng.
+2. Trong [API keys](https://platform.openai.com/api-keys), tạo khóa bí mật riêng cho dự án Lịch Việt. Nếu giới hạn quyền, cần cho phép gửi yêu cầu tới Responses API và dùng mô hình đã chọn. Giữ khóa kín.
+3. Tạo tệp `.env` ở gốc repo nếu chưa có. Các lệnh này giữ nguyên tệp có sẵn.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+4. Ở dòng `OPENAI_API_KEY=`, dán khóa ngay sau dấu bằng, lưu tệp rồi đóng Notepad. Kiểm tra tên tệp là `.env`, tránh đuôi `.txt`. Chỉ sửa bản `.env` trên máy. Đừng nhập khóa vào tệp mẫu, thư mục `web`, `mobile`, biến `EXPO_PUBLIC_*`, dòng lệnh, Git hay tin nhắn. Nếu đã lộ, thu hồi khóa và tạo khóa khác.
+5. Dừng tiến trình cũ bằng Ctrl+C. Chạy `npm run expo` hoặc chạy `npm run build` rồi `npm start`. Máy chủ đọc `.env` khi khởi động. Nếu Windows đã có biến môi trường cùng tên, giá trị của biến đó được ưu tiên. Mặc định dùng `gpt-4.1-mini`. Tùy chọn `OPENAI_MODEL` cần mô hình hỗ trợ Responses API và Structured Outputs.
+6. Mở [trạng thái Expo](http://localhost:3001/api/reading) hoặc [trạng thái web](http://localhost:3000/api/reading) trên máy tính. `enabled: true` nghĩa là đã đọc được giá trị khóa. Việc này chưa xác nhận quyền, số dư hoặc mô hình. `hasSaved: true` nghĩa là SQLite có ít nhất một bản ghi.
+7. Muốn thử thật, vào **Tử vi → Xem lá số → ô giữa → Luận giải thêm bằng AI → Xem luận giải AI**. Lần tạo mới có thể tốn phí. Xem [Usage](https://platform.openai.com/usage) để kiểm soát chi phí. Để thử chỉ đọc cache, bỏ chọn **Lưu thêm trên thiết bị này** trước lần tạo, sau đó xóa giá trị khóa trong `.env`, khởi động lại cùng máy chủ và mở lại đúng mục. Chọn **Tìm bản đã lưu** nếu được hỏi.
+
+### Dùng thêm Gemini
+
+Bản hiện tại chỉ gọi OpenAI. Việc thêm `GEMINI_API_KEY` vào tệp sẽ không bật thêm nhà cung cấp. Khuyến nghị dùng một nhà cung cấp trước và giữ lại phần luận giải sẵn nếu máy chủ không tạo được nội dung mới. Khi có nhà cung cấp dự phòng, cần thông báo rõ dữ liệu được gửi đi đâu, có sự đồng ý của người dùng và giới hạn chi phí chung. Chỉ cân nhắc chuyển khi có sự cố tạm thời. Không tự chuyển để vượt ngân sách, hạn mức, lỗi xác thực hoặc từ chối an toàn.
+
+### Luồng xử lý
 
 1. Trình duyệt an sao bằng Nhật Nguyệt. Mở **Luận giải thêm bằng AI** sẽ tìm bản lưu trên thiết bị trước. Nếu đã có bản hợp lệ, không phát sinh yêu cầu mạng cho mục đó. Nếu chưa có, ứng dụng kiểm tra trạng thái qua `GET /api/reading`. Chỉ khi người dùng bấm **Xem luận giải AI** hoặc **Tìm bản đã lưu**, ứng dụng mới gửi JSON đến `POST /api/reading` trên cùng máy chủ.
 2. `src/ai-contract.js` chỉ trích xuất mục cần đọc, hành Mệnh và Cục, dữ liệu 12 cung, chính tinh và độ sáng, phụ tinh, vòng Tràng Sinh, Tứ Hóa, Tuần, Triệt và vị trí Thân. Dữ liệu không kèm họ tên, ngày giờ sinh hay giới tính, nhưng cấu trúc lá số vẫn có thể tiết lộ thông tin cá nhân.
@@ -104,3 +126,18 @@ Mặc định máy chủ chạy được khi chưa có khóa. Để bật AI, đ
 - Trình duyệt lưu thêm bản sao trong `localStorage` khi người dùng giữ lựa chọn **Lưu thêm trên thiết bị này**. Trên máy dùng chung nên bỏ chọn. Nút **Xóa bản trên thiết bị** chỉ xóa bản cục bộ của mục đó. Nếu trình duyệt chặn lưu trữ hoặc không hỗ trợ Web Crypto, ứng dụng vẫn tra cứu trên máy chủ.
 - Máy chủ lưu mã băm và nội dung JSON trong `data/readings.sqlite`, bên ngoài thư mục web và không đưa vào Git. Không lưu biểu mẫu sinh hoặc JSON đầu vào. Trên máy chủ triển khai, gắn ổ đĩa bền vào thư mục `data` hoặc đặt `READING_DB_PATH` đến tệp trên ổ đĩa đó. Nếu mất tệp và không còn bản cục bộ thì cần tạo lại. Quản trị viên có thể sao lưu và dọn tệp SQLite khi máy chủ dừng. Không đưa dữ liệu riêng của người dùng vào nội dung dùng chung.
 - Máy chủ mẫu phù hợp để thử riêng, giới hạn toàn tiến trình tối đa 3 cuộc gọi đồng thời và 30 cuộc gọi mới mỗi giờ. Việc đọc bản lưu không trừ hạn mức. Nếu mở ra Internet cần bổ sung xác thực, hạn mức theo tài khoản và kiểm soát chi phí tại nhà cung cấp trước khi bật khóa. Khi chạy nhiều máy chủ, cần dùng kho lưu trữ chung và phối hợp các yêu cầu đang chờ giữa các máy.
+
+### Có bao nhiêu lá số để lưu?
+
+Một ngày dương có 12 khung giờ địa chi và 2 lựa chọn giới tính. Cùng giờ địa chi, phút sinh khác nhau cho cùng cách an sao. Ngày âm và ngày dương tương ứng chỉ tính một lần. Tên và ngày sinh khác nhau cũng có thể cho cùng cấu trúc mà AI nhận.
+
+| Từ 01/01/1900 đến | Tổ hợp ngày, giờ, giới tính | Cấu trúc khác nhau theo khóa lưu | Số bản nếu tạo đủ 13 mục |
+| --- | ---: | ---: | ---: |
+| 22/12/2026 | 1.113.048 | 454.372 | 5.906.836 |
+| 31/12/2099 | 1.753.176 | 455.376 | 5.919.888 |
+
+Mẫu nhập chỉ nhận ngày sinh đến hôm nay. Dòng cuối là phép đếm mở rộng đến hết phạm vi lịch. Chạy `node scripts/count-charts.js` để đếm toàn bộ hoặc `node scripts/count-charts.js 2026-12-22` để giới hạn ngày cuối. Lệnh có thể mất vài phút. Lệnh này dùng Nhật Nguyệt 0.4.0 và khóa `reading-v1` của ứng dụng, không đọc dữ liệu cá nhân, không gọi AI và không tạo nội dung trong SQLite.
+
+Mỗi cấu trúc có 1 tổng quan và 12 cung. Mở một mục chỉ tạo bản cho mục đó. Nếu đã có đủ các bản hợp lệ, máy chủ có thể trả toàn bộ từ SQLite mà không gọi AI. Điều này chỉ đúng khi giữ nguyên quy tắc và phiên bản khóa, giữ được tệp dữ liệu và mọi người dùng truy cập cùng kho lưu trữ. Bản lưu trong SQLite của máy cá nhân không đi theo `git pull`.
+
+Với giới hạn mặc định 30 lượt tạo mới mỗi giờ, một tiến trình chạy liên tục cần khoảng 22,5 năm để tạo trước 5.919.888 mục nếu mọi lần gọi đều thành công. Nên tạo theo nhu cầu và theo dõi số lần dùng lại. Có thể tắt tạo mới bằng cách bỏ khóa và khởi động lại, đồng thời giữ nguyên SQLite để đọc các mục đã có.

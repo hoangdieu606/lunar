@@ -154,52 +154,79 @@ test("Hạn mức chỉ tính cuộc gọi mới, không chặn bản đã lưu"
   assert.equal((await read(chart)).status, 200);
 });
 
-test("API không có khóa, sai nguồn hoặc JSON không hợp lệ đều dừng trước khi gọi AI", async (t) => {
-  const server = app({ database: ":memory:" }).listen(0, "127.0.0.1");
-  t.after(() => server.close());
-  await once(server, "listening");
-  const base = "http://127.0.0.1:" + server.address().port;
-  const api = base + "/api/reading";
-  const post = (body, headers = {}) =>
-    fetch(api, {
-      method: "POST",
-      headers: { "content-type": "application/json", ...headers },
-      body,
-    });
-  assert.equal((await (await fetch(api)).json()).enabled, false);
-  assert.equal((await post(JSON.stringify(chart))).status, 503);
-  assert.equal(
-    (await post(JSON.stringify(chart), { origin: "https://example.org" }))
-      .status,
-    403,
-  );
-  assert.equal((await post("{")).status, 400);
-  assert.equal((await post("x".repeat(17000))).status, 413);
-  assert.equal((await fetch(base + "/.env")).status, 404);
-  assert.equal((await fetch(base + "/server.js")).status, 404);
-  assert.equal((await fetch(base + "/")).status, 200);
+// Windows refuses to remove a directory while SQLite still holds a file open.
+// Release each reader and await the HTTP server's close event before t.after runs.
+function temporaryDatabase(t) {
+  const dir = mkdtempSync(join(tmpdir(), "lunar-ai-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  return join(dir, "test.sqlite");
+}
+
+async function withReader(options, run) {
+  const reader = createReader(options);
+  try {
+    await run(reader);
+  } finally {
+    reader.dispose();
+  }
+}
+
+async function withServer(database, run) {
+  const server = app({ database });
+  try {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    await run("http://127.0.0.1:" + server.address().port);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test("API không có khóa, sai nguồn hoặc JSON không hợp lệ đều dừng trước khi gọi AI", async () => {
+  await withServer(":memory:", async (base) => {
+    const api = base + "/api/reading";
+    const post = (body, headers = {}) =>
+      fetch(api, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body,
+      });
+    assert.equal((await (await fetch(api)).json()).enabled, false);
+    assert.equal((await post(JSON.stringify(chart))).status, 503);
+    assert.equal(
+      (await post(JSON.stringify(chart), { origin: "https://example.org" }))
+        .status,
+      403,
+    );
+    assert.equal((await post("{")).status, 400);
+    assert.equal((await post("x".repeat(17000))).status, 413);
+    assert.equal((await fetch(base + "/.env")).status, 404);
+    assert.equal((await fetch(base + "/server.js")).status, 404);
+    assert.equal((await fetch(base + "/")).status, 200);
+  });
 });
 
 test("SQLite giữ kết quả qua khởi động lại, kể cả khi đổi tên, lịch, mô hình hoặc thiếu khóa", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "lunar-ai-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const database = join(dir, "test.sqlite");
+  const database = temporaryDatabase(t);
   let calls = 0;
   const transport = async () => {
     calls++;
     return output(answer);
   };
-  const first = createReader({ database, key: "fake", transport });
-  assert.equal(first.hasSaved(), false);
-  assert.equal((await first.read(chart)).cached, false);
-  assert.equal(first.hasSaved(), true);
-  first.dispose();
+  await withReader({ database, key: "fake", transport }, async (first) => {
+    assert.equal(first.hasSaved(), false);
+    assert.equal((await first.read(chart)).cached, false);
+    assert.equal(first.hasSaved(), true);
+  });
   const db = new DatabaseSync(database);
-  const rows = db.prepare("SELECT * FROM readings").all();
-  assert.equal(rows.length, 1);
-  assert.match(rows[0].id, /^[0-9a-f]{64}$/);
-  assert.deepEqual(JSON.parse(rows[0].content), answer);
-  db.close();
+  try {
+    const rows = db.prepare("SELECT * FROM readings").all();
+    assert.equal(rows.length, 1);
+    assert.match(rows[0].id, /^[0-9a-f]{64}$/);
+    assert.deepEqual(JSON.parse(rows[0].content), answer);
+  } finally {
+    db.close();
+  }
   const fromLunar = birthChart({
     ...input,
     fullName: "Tên khác",
@@ -210,46 +237,49 @@ test("SQLite giữ kết quả qua khởi động lại, kể cả khi đổi t�
   const same = chartRequest(fromLunar.c, 11);
   same.palaces[11].minor.reverse();
   same.palaces[8].major.reverse();
-  const second = createReader({ database, model: "new-model", transport });
-  assert.deepEqual(await second.read(same), {
-    status: 200,
-    cached: true,
-    reading: answer,
+  await withReader(
+    { database, model: "new-model", transport },
+    async (second) => {
+      assert.deepEqual(await second.read(same), {
+        status: 200,
+        cached: true,
+        reading: answer,
+      });
+      assert.equal((await second.read(chartRequest(c, null))).status, 503);
+    },
+  );
+  await withReader({ database, key: "fake", transport }, async ({ read }) => {
+    assert.equal((await read(chart)).cached, true);
+    assert.equal(calls, 1);
+    assert.equal((await read(chartRequest(c, null))).cached, false);
+    assert.equal(calls, 2);
   });
-  assert.equal((await second.read(chartRequest(c, null))).status, 503);
-  second.dispose();
-  const afterRestart = fixture(t, { database, transport });
-  assert.equal((await afterRestart(chart)).cached, true);
-  assert.equal(calls, 1);
-  assert.equal((await afterRestart(chartRequest(c, null))).cached, false);
-  assert.equal(calls, 2);
 });
 
 test("Máy chủ dùng lại bản SQLite mà không gọi dịch vụ AI khi thiếu khóa", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "lunar-api-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const database = join(dir, "private.sqlite");
-  const first = createReader({
-    key: "fake",
-    database,
-    transport: async () => output(answer),
+  const database = temporaryDatabase(t);
+  await withReader(
+    {
+      key: "fake",
+      database,
+      transport: async () => output(answer),
+    },
+    async (first) => {
+      await first.read(chart);
+    },
+  );
+  await withServer(database, async (base) => {
+    const uri = base + "/api/reading";
+    assert.deepEqual(await (await fetch(uri)).json(), {
+      enabled: false,
+      hasSaved: true,
+    });
+    const res = await fetch(uri, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(chart),
+    });
+    assert.deepEqual(await res.json(), { cached: true, reading: answer });
+    assert.equal((await fetch(base + "/data/readings.sqlite")).status, 404);
   });
-  await first.read(chart);
-  first.dispose();
-  const server = app({ database }).listen(0, "127.0.0.1");
-  t.after(() => server.close());
-  await once(server, "listening");
-  const base = "http://127.0.0.1:" + server.address().port;
-  const uri = base + "/api/reading";
-  assert.deepEqual(await (await fetch(uri)).json(), {
-    enabled: false,
-    hasSaved: true,
-  });
-  const res = await fetch(uri, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(chart),
-  });
-  assert.deepEqual(await res.json(), { cached: true, reading: answer });
-  assert.equal((await fetch(base + "/data/readings.sqlite")).status, 404);
 });
