@@ -85,7 +85,7 @@ nav button {
   padding: 6px 0;
   color: #657873;
 }
-svg {
+nav svg {
   display: block;
   width: 23px;
   margin: auto auto 5px;
@@ -315,4 +315,98 @@ summary span {
 .result span {
   font-size: 13px;
   font-weight: 400;
+}
+.birth {
+  padding: 18px;
+  background: white;
+  border: 1px solid #e6e6db;
+  border-radius: 20px;
+}
+.birth [hidden] {
+  display: none;
+}
+.triple,
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 9px;
+}
+.pair {
+  grid-template-columns: 1fr 1fr;
+}
+.birth label {
+  min-width: 0;
+}
+.birth input,
+.birth select {
+  font-size: 16px;
+  min-height: 48px;
+}
+.wheel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 -4%;
+  gap: 3px;
+  background: #e5ded0;
+  border: 3px solid #e5ded0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.wheel button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 87px;
+  padding: 6px 0;
+  border-radius: 3px;
+  background: #fffdf6;
+  font-size: clamp(10px, 3vw, 13px);
+  font-weight: 400;
+}
+.wheel b {
+  margin: 2px 0;
+  color: #a33e27;
+}
+.wheel button[aria-pressed="true"] {
+  background: #155747;
+  color: white;
+}
+.wheel button[aria-pressed="true"] b {
+  color: #ffdda7;
+}
+.core {
+  grid-area: 2/2/4/4;
+  align-content: center;
+  font-size: 14px;
+  background: #f3f5ec;
+}
+.core hr {
+  margin: 8px auto;
+  width: 50%;
+}
+#map {
+  padding: 0;
+  width: min(98vw, 950px);
+  max-width: 98vw;
+  border: none;
+  border-radius: 14px;
+}
+#map::backdrop {
+  background: #143f39aa;
+}
+.pan {
+  overflow: auto;
+  max-height: 78svh;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.pan svg {
+  width: 960px;
+  height: auto;
+  display: block;
+}
+#interpret em {
+  font: italic 18px/1.45 Georgia;
+}
+#chart {
+  scroll-margin-top: 10px;
 }

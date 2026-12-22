@@ -8,12 +8,13 @@
     "start": "python3 -m http.server 3000 -d web"
   },
   "dependencies": {
+    "@nhatnguyet/am-lich": "0.4.0",
     "@nhatnguyet/fengshui": "0.4.0",
+    "@nhatnguyet/tu-vi": "0.4.0",
     "@pockrew/vannien": "0.2.0",
     "esbuild": "^0.28.2"
   },
   "devDependencies": {
-    "@nhatnguyet/am-lich": "0.4.0",
     "lunar-date-vn": "1.0.6"
   }
 }

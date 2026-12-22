@@ -27,3 +27,9 @@ Sau khi sửa JS cần build lại. Có thể phục vụ riêng thư mục web 
 - [Quy tắc tuổi](https://github.com/mnoyd/amlich/tree/4023aeb46123201defbe7a3abf0f938ca3e3918c/docs/reference) cho Kim Lâu cô dâu, Tam Tai, Cửu Diệu và tên sáu cung Hoang Ốc. App đếm từ mốc chục cho Hoang Ốc thay vì rút gọn chữ số. Mượn tuổi gợi ý 21–90 tuổi mụ. [Bát Trạch](https://www.npmjs.com/package/@nhatnguyet/fengshui/v/0.4.0) theo năm sinh âm lịch, tra từ 1900. Các tập tục này chỉ để tham khảo.
 - 31 câu luân phiên. Nhắc lịch một lần hoặc ngày giỗ âm lịch hằng năm, lưu trong localStorage. Tờ lịch nhắc giỗ trước 7 ngày, 1 ngày và đúng ngày. Chọn tháng thường hoặc ưu tiên tháng nhuận, ngày 30 chuyển về 29 khi thiếu. Tệp .ics xuất từng ngày đến hết 2099, kèm báo lúc 9 giờ sáng hôm trước theo giờ địa phương nếu ứng dụng lịch hỗ trợ. Sau khi xoá lời nhắc trên web cần xoá riêng các mục đã nhập vào lịch thiết bị.
 - Lịch tháng có đổi lịch hai chiều, danh sách ngày lễ và lịch nghỉ Tết công chức, viên chức 2025–2027. Liên kết Báo Chính phủ từng năm trong src/planner.js. Các năm khác chỉ tính ngày lễ, không suy diễn ngày nghỉ bù. Các mốc kỷ niệm lặp hằng năm theo lịch hiện đại, không tái hiện quy định lịch sử.
+
+## Tử vi và tra ngày
+
+- Lịch ngày → Chi tiết ngày & tìm ngày tốt mở chung một màn hình, mặc định xét ngày đang hiển thị. Chọn khoảng ngày để so sánh hoặc vuốt sang ngày bên cạnh.
+- Tử vi dùng [Nhật Nguyệt 0.4.0](https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0), UTC+7, giữ ngày sinh lúc 23 giờ. Khi nhập ngày âm, chuyển sang dương theo cùng hệ rồi kiểm tra ngược cả cờ nhuận. Nếu bảng lịch chính khác với ngày âm dùng để an sao, ứng dụng hiển thị cảnh báo.
+- Phần đọc Mệnh, Thân, chính tinh và Tứ Hóa là diễn giải biểu tượng do ứng dụng biên soạn. Không dùng để dự báo hay quyết định y tế, tài chính. Biểu mẫu sinh chỉ nằm trong bộ nhớ của trang.

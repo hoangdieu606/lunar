@@ -1,3 +1,4 @@
+import { showChart } from "./tuvi.js";
 import { holidays, tet, occurs, upcoming, ics, solar } from "./planner.js";
 
 import { personal } from "./personal.js";
@@ -16,7 +17,7 @@ import {
 import { sayings } from "./quotes.js";
 const $ = (s) => document.querySelector(s),
   view = $("section");
-const labels = ["Lịch ngày", "Lịch tháng", "Ngày tốt", "Nhắc lịch", "Cá nhân"];
+const labels = ["Lịch ngày", "Lịch tháng", "Tử vi", "Nhắc lịch", "Cá nhân"];
 const icons = [
   "M3 6H21V21H3Z M7 3V8M17 3V8M3 11H21M10 15H12V18",
   "M3 3H9V9H3ZM15 3H21V9H15ZM3 15H9V21H3ZM15 15H21V21H15Z",
@@ -66,10 +67,10 @@ function go(n, s = date) {
   $("nav").innerHTML = labels
     .map(
       (t, i) =>
-        `<button data-tab="${i}" class="${n === i ? "active" : ""}"><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${t}</button>`,
+        `<button data-tab="${i}" class="${(n === 5 ? 0 : n) === i ? "active" : ""}"><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${t}</button>`,
     )
     .join("");
-  [day, calendar, search, events, profile][page]();
+  [day, calendar, () => showChart(view), events, profile, search][page]();
   scrollTo(0, 0);
 }
 $("#today").onclick = () => go(0, today());
@@ -81,6 +82,12 @@ const arrows = (html) =>
   `<div class="row"><button class="arrow" aria-label="Trước" data-step="-1">‹</button>${html}<button class="arrow" aria-label="Sau" data-step="1">›</button></div>`;
 function move(n) {
   if (page === 0) go(0, add(date, n));
+  if (page === 5 && $("#results")) {
+    const next = add(date, n);
+    if (next < min || next > max) return;
+    query.from = query.to = next;
+    go(5, next);
+  }
   if (page === 1) {
     let next = add(month + "-01", n < 0 ? -1 : 31);
     if (next.slice(0, 7) > max.slice(0, 7) || next < min) return;
@@ -110,10 +117,6 @@ function day() {
     q = l.jd % sayings.length;
   const liked = data.marks.includes(q);
 
-  const hours = l
-    .getLuckyHours()
-    .map((h) => `<div><b>${h.name}</b><br>${h.time.join("–")}h</div>`)
-    .join("");
   view.innerHTML = `<div class="paper"><button id="month">Tháng ${+m} năm ${y} ﹀</button>
 ${arrows('<div class="num red">' + +d + "</div>")}
 <div class="week">${new Date(date).toLocaleDateString("vi-VN", { weekday: "long", timeZone: "UTC" })}</div>
@@ -124,14 +127,7 @@ ${arrows('<div class="num red">' + +d + "</div>")}
 <div id="due"></div>
 <blockquote>${sayings[q].replace("|", "\n")}</blockquote><small>${sayings[q].includes("|") ? "Ca dao" : "Tục ngữ"} Việt Nam</small>
 <button id="like" aria-label="Yêu thích" class="red" style="font-size:24px;vertical-align:middle">${liked ? "♥" : "♡"}</button>
-<button class="action" id="more">Xem chi tiết ngày &nbsp; ↓</button>
-<article hidden><h3>Giờ hoàng đạo</h3><div class="hours">${hours}</div>
-<h3>Trực ${officer} · ${god}</h3><p>Nạp âm ${element} · Xung tuổi ${branches[conflict]}</p>
-<b>Hướng xuất hành</b><p>Hỷ thần · ${joy}<br>Tài thần · ${wealth}</p><button id="consult" class="tag">Xem ngày theo việc ›</button></article>`;
-  $("#consult").onclick = () => {
-    query.from = query.to = date;
-    go(2);
-  };
+<button class="action" id="more">Chi tiết ngày & tìm ngày tốt &nbsp; ›</button>`;
   function notice(text) {
     const p = document.createElement("p");
     p.textContent = text;
@@ -154,10 +150,8 @@ ${arrows('<div class="num red">' + +d + "</div>")}
     day();
   };
   $("#detail").onclick = $("#more").onclick = () => {
-    let a = $("article");
-    a.hidden = !a.hidden;
-    $("#more").textContent = a.hidden ? "Xem chi tiết ngày ↓" : "Thu gọn ↑";
-    if (!a.hidden) a.scrollIntoView({ behavior: "smooth" });
+    query.from = query.to = date;
+    go(5);
   };
 }
 function lunarText(l) {
@@ -252,7 +246,7 @@ function houseView(birthYear, year) {
 ${field("Năm làm nhà âm lịch", "build", year, "number", 'required min="1900" max="2099"')}
 <button class="action">Xem tuổi làm nhà</button></form>
 <div id="analysis" aria-live="polite"></div>${note}`;
-  $("#back").onclick = () => go(2);
+  $("#back").onclick = () => go(5);
   const form = $("form"),
     out = $("#analysis");
   form.oninput = () => out.replaceChildren();
@@ -299,7 +293,7 @@ function toolsView() {
 <label>Bảng tra<select name="gender"><option value="male">Nam</option><option value="female">Nữ</option></select></label>
 ${field("Năm xem âm lịch", "target", Math.max(1900, lunar(date).year), "number", 'required min="1900" max="2099"')}
 <button class="action">Tra cứu</button></form><div id="answer"></div>${sources}`;
-  $("#back").onclick = () => go(2);
+  $("#back").onclick = () => go(5);
   $("form").oninput = () => $("#answer").replaceChildren();
   $("form").onsubmit = (e) => {
     e.preventDefault();
@@ -322,13 +316,29 @@ ${reasons(a)}<button class="result" data-day="${s}">Mở lịch ngày ›</butto
     .join("");
 }
 function search() {
-  view.innerHTML = `<h2>Tìm ngày tốt</h2><button id="house" class="tag">Xem tuổi làm nhà ›</button><button class="tag" id="tools">Hướng nhà và sao hạn ›</button><form><label>Việc dự định<select name="job">${Object.keys(
+  const selectedInfo = info(date);
+  const { l, good, god, term, officer, joy, wealth, conflict, element } =
+    selectedInfo;
+  const hours = l
+    .getLuckyHours()
+    .map((h) => `<div><b>${h.name}</b><br>${h.time.join("–")}h</div>`)
+    .join("");
+
+  view.innerHTML = `<button data-day="${date}" class="red">‹ Lịch ngày</button>
+${arrows("<h2>" + fmt(date) + "</h2>")}
+<p>${lunarText(l)} âm · ${l.getDayName()} · ${term}</p>
+<article><b>${god} · ${good ? "Hoàng đạo" : "Hắc đạo"} · Trực ${officer}</b>
+<p>${element} · Xung tuổi ${branches[conflict]}</p>
+<h3>Giờ hoàng đạo</h3><div class="hours">${hours}</div>
+<b>Hướng xuất hành</b><p>Hỷ thần · ${joy}<br>Tài thần · ${wealth}</p>
+<details><summary>Tra sao và ngày kỵ</summary>${dayPanel(rules(selectedInfo))}</details></article>
+<h2>Tìm ngày tốt</h2><p>Chọn việc để xem ngày này hoặc mở rộng khoảng ngày.</p><button id="house" class="tag">Xem tuổi làm nhà ›</button><button class="tag" id="tools">Hướng nhà và sao hạn ›</button><form><label>Việc dự định<select name="job">${Object.keys(
     jobs,
   )
     .map((j) => "<option>" + j + "</option>")
     .join(
       "",
-    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div><details><summary>Tra sao và ngày kỵ · ${fmt(date)}</summary>${dayPanel(rules(info(date)))}</details>${sources}${note}`;
+    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}${note}`;
   $("#house").onclick = () => {
     const f = $("form");
     if (!f.elements.year.reportValidity()) return;
@@ -400,6 +410,12 @@ function search() {
       if (reject.open && reject.children.length === 1)
         reject.insertAdjacentHTML("beforeend", renderDates(rejected));
     };
+    if (from === to && rejected.length) {
+      reject.open = true;
+      reject.insertAdjacentHTML("beforeend", renderDates(rejected));
+      reject.querySelector("details").open = true;
+      out.prepend(reject);
+    }
     out.scrollIntoView();
   };
 }
