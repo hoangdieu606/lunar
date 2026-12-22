@@ -33,3 +33,5 @@ Sau khi sửa JS cần build lại. Có thể phục vụ riêng thư mục web 
 - Lịch ngày → Chi tiết ngày & tìm ngày tốt mở chung một màn hình, mặc định xét ngày đang hiển thị. Chọn khoảng ngày để so sánh hoặc vuốt sang ngày bên cạnh.
 - Tử vi dùng [Nhật Nguyệt 0.4.0](https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0), UTC+7, giữ ngày sinh lúc 23 giờ. Khi nhập ngày âm, chuyển sang dương theo cùng hệ rồi kiểm tra ngược cả cờ nhuận. Nếu bảng lịch chính khác với ngày âm dùng để an sao, ứng dụng hiển thị cảnh báo.
 - Phần đọc Mệnh, Thân, chính tinh và Tứ Hóa là diễn giải biểu tượng do ứng dụng biên soạn. Không dùng để dự báo hay quyết định y tế, tài chính. Biểu mẫu sinh chỉ nằm trong bộ nhớ của trang.
+
+Lá số tương tác hiển thị 12 cung, các vòng sao, đại vận và dấu Tuần, Triệt theo Nhật Nguyệt. Chạm vào nền hoặc tiêu đề cung để xem luận giải, chọn tên sao để xem ý nghĩa. Bản phóng to dùng cùng dữ liệu và thao tác. Màu chữ hỗ trợ phân biệt tên sao. Phần giải nghĩa ngắn trong src/stars.js do ứng dụng biên soạn, không phải nguyên văn sách cổ.

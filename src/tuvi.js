@@ -1,3 +1,5 @@
+import { glossary } from "./stars.js";
+import { decadeLuck } from "@nhatnguyet/tu-vi";
 import { castZiWei } from "@nhatnguyet/tu-vi";
 import { lunarToSolar } from "@nhatnguyet/am-lich";
 import { lunar, min, max, today, branches } from "./calendar.js";
@@ -88,7 +90,8 @@ export function reading(c, index) {
   const own = major(p),
     stars = own.length ? own : major(opposite);
   return `<small>${p.stemBranch} ${index === c.bodyPalace ? " · Thân cư" : ""}</small>
-<h3>Cung ${p.name}</h3><em>${topics[p.name]}</em>
+<h3>Cung ${p.name}</h3>
+<p>Đại vận ${decadeLuck(c).find((d) => d.palaceIndex === index).fromAge}–${decadeLuck(c).find((d) => d.palaceIndex === index).toAge} tuổi mụ${p.tuan ? " · Tuần" : ""}${p.triet ? " · Triệt" : ""}</p><em>${topics[p.name]}</em>
 ${own.length ? "" : `<p>Vô chính diệu. Cung này không có chính tinh nên phần đọc tham khảo cung ${opposite.name} đối diện.</p>`}
 ${stars
   .map(
@@ -99,7 +102,7 @@ ${stars
         .join("")}<br>Trong Tử vi, sao này gợi đến ${symbols[s.name]}.</p>`,
   )
   .join("")}
-<details><summary>Các sao tại cung ${p.name}</summary>${p.stars.map((s) => `<p>${[s.name, s.brightness, s.transformation].filter(Boolean).join(" · ")}</p>`).join("")}</details>`;
+`;
 }
 const transformations = {
   "Hóa Lộc": "nơi dễ nhận ra cơ hội và điều mình trân trọng",
@@ -118,33 +121,116 @@ function overview(c) {
 <p>${stars.length ? "Cung Mệnh có " + stars.join(" và ") + "." : "Mệnh vô chính diệu, tham khảo thêm cung Thiên Di."} ${life === body ? "Thân và Mệnh cùng cung. Theo cách đọc này, tính cách và cách hành động được xem xét cùng nhau." : "Thân cư " + body.name + ". Theo cách đọc này, đây là chủ đề dễ thể hiện qua hành động và lựa chọn hằng ngày."}</p>
 ${changes.map(({ k, s, p }) => `<button class="result" data-read="${k}">${s.name} · ${s.transformation} ›</button><p>Cung ${p.name} được xem là ${transformations[s.transformation]}.</p>`).join("")}</details>`;
 }
-function result({ c, date, different }) {
+const kinds = {
+  major: "Chính tinh",
+  minor: "Phụ tinh",
+  growth: "Vòng Tràng Sinh",
+  "year-ring": "Vòng Thái Tuế",
+  scholar: "Vòng Bác Sỹ",
+};
+export function starInfo(c, k, j, change) {
+  const p = c.palaces[k],
+    s = p.stars[j];
+  const name = change ? s.transformation : s.name;
+  const description = change
+    ? transformations[name]
+    : symbols[name] || glossary[name];
+  const peers = major(p)
+    .filter((t) => t !== s)
+    .map((t) => t.name);
+  return `<small>${change ? "Tứ Hóa" : kinds[s.kind]} · ${p.stemBranch}</small><h2>${name}</h2>
+ <b>Cung ${p.name}${p.isBody ? " · Thân cư" : ""}</b>
+ <p>${change ? s.name + " mang " + name + ". Cung này được xem là " : "Theo lối đọc biểu tượng, " + name + " gợi đến "}${description}.</p>
+ ${s.brightness ? `<p>Độ sáng của ${s.name} · <b>${s.brightness}</b></p>` : ""}
+ ${!change && s.transformation ? `<p>${s.transformation} · ${transformations[s.transformation]}.</p>` : ""}
+ ${peers.length ? `<p>Chính tinh đồng cung · ${peers.join(", ")}</p>` : ""}
+ <em>${topics[p.name]}</em>
+ <button class="action" data-read="${k}">Luận giải cung ${p.name}</button>`;
+}
+function starButton(p, s, change = false) {
+  const j = p.stars.indexOf(s);
+  const tone = change
+    ? "jade"
+    : s.kind === "major"
+      ? ["ink", "fire", "jade", "gold", "blue"][
+          [
+            "Thiên Tướng Thái Âm Thiên Đồng Cự Môn Phá Quân",
+            "Thái Dương Liêm Trinh",
+            "Thiên Cơ Tham Lang",
+            "Tử Vi Thiên Phủ Thiên Lương",
+            "Thất Sát Vũ Khúc",
+          ].findIndex((group) => group.includes(s.name))
+        ]
+      : s.group === "auspicious"
+        ? "jade"
+        : s.group === "malefic"
+          ? "fire"
+          : s.kind === "year-ring"
+            ? "gold"
+            : s.kind === "scholar"
+              ? "blue"
+              : "ink";
+  return `<button class="astroStar ${tone}" data-star="${j}" data-k="${p.index}" data-change="${change}">${change ? s.transformation : s.name + (s.brightness ? " (" + s.brightness[0] + ")" : "")}</button>`;
+}
+export function board(c, date) {
   const l = c.lunar;
-  const order = [5, 6, 7, 8, 4, 9, 3, 10, 2, 1, 0, 11];
-  return `<h2>Lá số Tử Vi</h2><p>${fmt(date)} dương · ${c.time} · Giờ ${c.hour.name}<br>${l.day}/${l.month}${l.leap ? " nhuận" : ""}/${l.year} âm · ${c.yearPillar} · ${c.yinYang}</p>
-${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở trên.</p>' : ""}
-<div class="wheel"><div class="core">✧<br><b>${c.naYin}</b><br>${c.bureau.name}<hr>Mệnh tại ${branches[c.lifePalace]}<br>Thân cư ${c.palaces[c.bodyPalace].name}</div>
-${order
-  .map(
-    (k) =>
-      `<button data-palace="${k}"><span>${branches[k]}${k === c.bodyPalace ? " •" : ""}</span><b>${c.palaces[k].name}</b>${
-        major(c.palaces[k])
-          .map((s) => s.name)
-          .join("<br>") || "—"
-      }</button>`,
-  )
-  .join("")}</div>
-<p>Chạm từng cung để đọc luận giải. Dấu • chỉ vị trí Thân.</p>
-<button class="tag" id="expand">Phóng to lá số đầy đủ</button>
-<dialog id="map"><button id="close">Đóng ×</button><div class="pan"></div></dialog>
-${overview(c)}<article id="interpret" aria-live="polite"></article>
+  const ages = new Map(decadeLuck(c).map((d) => [d.palaceIndex, d.fromAge]));
+  const cells = [5, 6, 7, 8, 4, 9, 3, 10, 2, 1, 0, 11]
+    .map((k) => {
+      const p = c.palaces[k];
+      const minor = p.stars
+        .filter((s) => !["major", "growth"].includes(s.kind))
+        .map((s) => starButton(p, s));
+      minor.push(
+        ...p.stars
+          .filter((s) => s.transformation)
+          .map((s) => starButton(p, s, true)),
+      );
+      const split = Math.ceil(minor.length / 2);
+      const growth = p.stars.find((s) => s.kind === "growth");
+      return `<div class="palace" data-cell="${k}">
+ <button data-palace="${k}" class="palaceName"><span>${p.stemBranch[0]}.${p.branch}</span><b>${p.name}</b><span>${ages.get(k)}</span></button>
+ <div class="principals">${
+   major(p)
+     .map((s) => starButton(p, s))
+     .join("") || "<span>Vô chính diệu</span>"
+ }</div>
+ <div class="satellites"><div>${minor.slice(0, split).join("")}</div><div>${minor.slice(split).join("")}</div></div>
+ <div class="foot">${growth ? starButton(p, growth) : ""}${p.isBody ? "<b>THÂN</b>" : ""}${p.tuan ? "<span>Tuần</span>" : ""}${p.triet ? "<span>Triệt</span>" : ""}</div></div>`;
+    })
+    .join("");
+  const entries = [
+    ["Dương lịch", fmt(date)],
+    [
+      "Âm lịch",
+      l.day + "/" + l.month + (l.leap ? " nhuận" : "") + "/" + l.year,
+    ],
+    ["Giờ sinh", c.time + " · " + c.hour.name],
+    ["Năm sinh", c.yearPillar],
+    ["Âm dương", c.yinYang],
+    ["Bản mệnh", c.naYin],
+    ["Cục", c.bureau.name],
+    ["Mệnh tại", branches[c.lifePalace]],
+    ["Thân cư", c.palaces[c.bodyPalace].name],
+  ];
+  return `<div class="paperChart"><div class="sky"><div class="seal">✧</div><h3>LÁ SỐ TỬ VI</h3><div class="identity"></div><dl>${entries.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></div>${cells}</div>`;
+}
+function result({ c, date, different }) {
+  return `<div class="row"><h2>Lá số Tử Vi</h2><button id="expand" class="tag">Phóng to ⤢</button></div>
+${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
+<p>Chạm tên cung để đọc luận giải. Chạm tên sao trên lá số hoặc trong cung để tra ý nghĩa.</p>
+<div class="frame">${board(c, date)}</div>
+<p class="key">Số góc phải là tuổi bắt đầu đại vận.<br>M · Miếu　V · Vượng　Đ · Đắc　B · Bình　H · Hãm</p>
+${overview(c)}
+<dialog id="map"><div class="row"><button id="close">Đóng ×</button><button id="minus">−</button><output id="scale"></output><button id="plus">+</button></div><div class="pan"></div></dialog>
+<dialog id="explain"><button id="dismiss">Đóng ×</button><div id="interpret"></div><p>Diễn giải theo quan niệm Tử vi, chỉ để tham khảo.</p></dialog>
 <button id="edit" class="tag">Sửa thông tin sinh</button>`;
 }
 let draft = {};
 export function showChart(view) {
   const $ = (selector) => view.querySelector(selector);
   view.innerHTML = `<h2>Tử Vi Đẩu Số</h2><p>Lập lá số 12 cung theo giờ Việt Nam</p>
-<form class="birth">
+<form class="birth"><label>Họ tên (tuỳ chọn)<input name="fullName" maxlength="48" autocomplete="off"></label>
 <label>Loại lịch<select name="calendar"><option value="solar">Dương lịch</option><option value="lunar">Âm lịch</option></select></label>
 <div class="triple">${[
     ["Ngày", "day", 1, 31],
@@ -180,33 +266,46 @@ export function showChart(view) {
     try {
       const model = birthChart(draft);
       out.innerHTML = result(model);
-      function select(k) {
+      const { c } = model;
+      $(".identity").textContent = draft.fullName.trim();
+      const dialog = $("#explain");
+      function show(k, star) {
+        const p = c.palaces[k];
         out
-          .querySelectorAll("[data-palace]")
-          .forEach((b) =>
-            b.setAttribute("aria-pressed", String(+b.dataset.palace === k)),
+          .querySelectorAll("[data-cell]")
+          .forEach((cell) =>
+            cell.classList.toggle("focus", +cell.dataset.cell === k),
           );
-        $("#interpret").innerHTML = reading(model.c, k);
+        $("#interpret").innerHTML = star
+          ? starInfo(c, k, +star.dataset.star, star.dataset.change === "true")
+          : reading(c, k) +
+            `<p>Tam hợp · ${c.palaces[(k + 4) % 12].name} và ${c.palaces[(k + 8) % 12].name}<br>Xung chiếu · ${c.palaces[(k + 6) % 12].name}</p><h3>Tra sao trong cung</h3><div class="chips">${p.stars.map((s) => starButton(p, s) + (s.transformation ? starButton(p, s, true) : "")).join("")}</div>`;
+        if (!dialog.open) dialog.showModal();
+        dialog.scrollTop = 0;
       }
-      select(model.c.lifePalace);
-      out.querySelectorAll("[data-read]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            select(+b.dataset.read);
-            $("#interpret").scrollIntoView();
-          }),
-      );
-      $(".wheel").onclick = (e) => {
-        const b = e.target.closest("[data-palace]");
-        if (b) {
-          select(+b.dataset.palace);
-          $("#interpret").scrollIntoView({ block: "nearest" });
-        }
+      out.onclick = (e) => {
+        const star = e.target.closest("[data-star]");
+        const cell = e.target.closest("[data-cell]");
+        const read = e.target.closest("[data-read]");
+        if (star) show(+star.dataset.k, star);
+        else if (cell) show(+cell.dataset.cell);
+        else if (read) show(+read.dataset.read);
       };
+      $("#dismiss").onclick = () => dialog.close();
+      let width = 960;
+      function zoom(delta) {
+        width = Math.min(1560, Math.max(640, width + delta));
+        $(".pan .frame").style.width = width + "px";
+        $("#scale").value = Math.round(width / 9.6) + "%";
+      }
       $("#expand").onclick = () => {
-        if (!$(".pan").children.length) $(".pan").innerHTML = model.c.toSvg();
+        if (!$(".pan").children.length)
+          $(".pan").append($(".frame").cloneNode(true));
+        zoom(0);
         $("#map").showModal();
       };
+      $("#minus").onclick = () => zoom(-160);
+      $("#plus").onclick = () => zoom(160);
       $("#close").onclick = () => $("#map").close();
       $("#edit").onclick = () => form.scrollIntoView();
       out.scrollIntoView();

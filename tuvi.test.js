@@ -51,3 +51,47 @@ test("Ranh giới giờ Tý giữ ngày dương", () => {
     assert.equal(c.lunar.day, 1);
   }
 });
+
+import { board, starInfo } from "./src/tuvi.js";
+test("Lá số mẫu có 12 cung, đại vận và các sao có thể tra cứu", () => {
+  const { c, date } = birthChart({
+    year: 1993,
+    month: 6,
+    day: 6,
+    time: "12:00",
+    gender: "male",
+  });
+  const html = board(c, date);
+  assert.equal(c.lifePalace, 11);
+  assert.equal(c.bodyPalace, 11);
+  assert.equal(html.match(/data-palace=/g).length, 12);
+  assert.equal(
+    html.match(/data-star=/g).length,
+    c.palaces.flatMap((p) => p.stars).length + 4,
+  );
+  assert.match(starInfo(c, 11, 0, false), /Thiên Tướng/);
+  assert.doesNotMatch(html, /undefined/);
+});
+test("Tra cứu chính tinh, phụ tinh, vòng sao và Tứ Hóa trong 60 năm sinh", () => {
+  for (let i = 0; i < 60; i++) {
+    const { c } = birthChart({
+      year: 1960 + i,
+      month: (i % 12) + 1,
+      day: (i % 28) + 1,
+      time: String(i % 24).padStart(2, "0") + ":00",
+      gender: i % 2 ? "male" : "female",
+    });
+    for (const p of c.palaces) {
+      assert.doesNotMatch(reading(c, p.index), /undefined/);
+      p.stars.forEach((s, j) => {
+        assert.doesNotMatch(
+          starInfo(c, p.index, j, false),
+          /undefined/,
+          s.name,
+        );
+        if (s.transformation)
+          assert.doesNotMatch(starInfo(c, p.index, j, true), /undefined/);
+      });
+    }
+  }
+});
