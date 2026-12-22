@@ -28,13 +28,11 @@ function dayArrow(direction, s) {
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${prev ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"}"/></svg></button>`;
 }
 
-function dailyQuote(quote) {
-  const { kind, text, source } = quote;
-  const caption = source
-    ? `<button type="button" class="quote-kind" title="${source}" aria-label="${kind} · Xem nguồn" aria-pressed="false">${kind}</button>`
-    : kind;
-  return `<figure class="day-quote"><blockquote>${text}</blockquote>
-    <figcaption>${caption}</figcaption></figure>`;
+function dailyQuote({ text, kind, author, source }) {
+  return `<figure class="day-quote">
+    <blockquote${source ? ` title="${source}"` : ""}>${text}</blockquote>
+    <figcaption${author ? ' class="quote-author"' : ""}>${author || kind}</figcaption>
+  </figure>`;
 }
 
 export function dayContent({
@@ -132,19 +130,6 @@ export function dayNotices(s, l, events) {
 export function renderDay(view, s, events) {
   const data = info(s);
   view.innerHTML = dayContent(data);
-  const credit = view.querySelector(".quote-kind");
-  if (credit) {
-    const { kind, source } = quoteForDay(data.l.jd);
-    credit.closest("figure").onclick = () => {
-      const show = credit.getAttribute("aria-pressed") !== "true";
-      credit.setAttribute("aria-pressed", String(show));
-      credit.textContent = show ? source : kind;
-      credit.setAttribute(
-        "aria-label",
-        show ? source + " · Ẩn nguồn" : kind + " · Xem nguồn",
-      );
-    };
-  }
   const due = view.querySelector("#due");
   for (const [label, title] of dayNotices(s, data.l, events)) {
     const row = document.createElement("div");

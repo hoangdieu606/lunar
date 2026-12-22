@@ -37,7 +37,7 @@ Mở [http://localhost:3000](http://localhost:3000). Sau khi sửa mã giao di�
 ## Câu mỗi ngày
 
 - Kho có **366 câu** gồm 117 danh ngôn, 109 châm ngôn, 109 ngạn ngữ, 16 câu ca dao và 15 câu tục ngữ. Các câu cũ được giữ nguyên thứ tự lưu. Bản mới bổ sung 327 câu trong `src/world-quotes.js`.
-- Lật từng ngày hoặc vuốt ngang. Chạm câu danh ngôn, châm ngôn hoặc ngạn ngữ để xem nguồn, chạm lại để thu gọn. Các câu quốc tế là bản dịch ý ngắn. Địa danh hoặc ngôn ngữ của ngạn ngữ chỉ truyền thống lưu truyền, nhiều câu có dị bản ở nhiều nơi.
+- Lật từng ngày hoặc vuốt ngang. Tên tác giả hiện ngay dưới câu. Nếu không rõ tác giả, tờ lịch chỉ ghi thể loại. Trên máy tính có thể rê chuột lên câu để xem tên tác phẩm hoặc nguồn khi có. Các câu quốc tế là bản dịch ý ngắn. Địa danh hoặc ngôn ngữ của ngạn ngữ chỉ truyền thống lưu truyền, nhiều câu có dị bản ở nhiều nơi.
 - Lịch luân phiên theo số ngày liên tục, cùng một ngày luôn hiện cùng một câu. Chu kỳ dài 366 ngày, đi qua ngày 29/2, Tết và đầu năm dương lịch mà không quay về câu đầu. Không gọi API để lấy câu.
 
 ## Dữ liệu và kiểm tra

@@ -11,10 +11,11 @@ test("327 câu quốc tế có nguồn và 39 câu cũ luân phiên đủ 366 ng
   const expected = new Map();
   for (const [i, group] of groups.entries()) {
     assert.equal(group.length, 109);
-    for (const [text, source] of group) {
+    for (const [text, author, source] of group) {
       assert.ok(text.trim() && source.trim());
       expected.set(text, {
         kind: ["Danh ngôn", "Châm ngôn", "Ngạn ngữ"][i],
+        author,
         source,
       });
     }
@@ -24,7 +25,7 @@ test("327 câu quốc tế có nguồn và 39 câu cũ luân phiên đủ 366 ng
   const start = lunar("2028-01-01").jd;
   for (let i = 0; i < 366; i++) {
     const quote = quoteForDay(start + i);
-    const { text, kind, source } = quote;
+    const { text, kind, author, source } = quote;
     const key = text
       .normalize("NFC")
       .toLowerCase()
@@ -32,7 +33,7 @@ test("327 câu quốc tế có nguồn và 39 câu cũ luân phiên đủ 366 ng
     assert.ok(key && !quotes.has(key), text);
     quotes.add(key);
     if (expected.has(text)) {
-      assert.deepEqual({ kind, source }, expected.get(text));
+      assert.deepEqual({ kind, author, source }, expected.get(text));
       expected.delete(text);
     }
     if (!source) assert.ok(sayings.includes(text.replace("\n", "|")));
@@ -60,7 +61,7 @@ test("Mỗi tờ lịch chỉ có một câu, nhãn ngắn và không có nút l
   const start = "2026-12-22";
   for (let i = 0; i < 366; i++) {
     const data = info(add(start, i));
-    const { text, kind, source } = quoteForDay(data.l.jd);
+    const { text, kind, author, source } = quoteForDay(data.l.jd);
     kinds.add(kind);
     const html = dayContent(data);
     assert.equal(html.match(/<blockquote/g)?.length, 1);
@@ -68,10 +69,14 @@ test("Mỗi tờ lịch chỉ có một câu, nhãn ngắn và không có nút l
       html.indexOf("<blockquote") < html.indexOf('class="lunar-footer"'),
     );
     assert.ok(html.includes(">" + text + "</blockquote>"));
-    if (source) {
-      assert.ok(html.includes('title="' + source + '"'));
-      assert.ok(html.includes(">" + kind + "</button></figcaption>"));
-    } else assert.ok(html.includes("<figcaption>" + kind + "</figcaption>"));
+    const figure = html.match(
+      /<figure class="day-quote">([\s\S]*?)<\/figure>/,
+    )[1];
+    const caption = figure.match(/<figcaption[^>]*>(.*?)<\/figcaption>/)[1];
+    assert.equal(caption, author || kind);
+    if (source) assert.ok(figure.includes('title="' + source + '"'));
+    if (author) assert.notEqual(caption, kind);
+    assert.doesNotMatch(figure, /<button|<dialog|aria-pressed|onclick/);
     assert.doesNotMatch(
       html,
       /[♥♡❤]|id="like"|data-week-day|Quyết đoán|Vững vàng|Ca dao Việt Nam/,
@@ -81,6 +86,23 @@ test("Mỗi tờ lịch chỉ có một câu, nhãn ngắn và không có nút l
     kinds,
     new Set(["Ca dao", "Danh ngôn", "Tục ngữ", "Ngạn ngữ", "Châm ngôn"]),
   );
+});
+
+test("Hiện tên tác giả thay cho nhãn, không lấy tên sách hay địa danh làm tác giả", () => {
+  const entries = Array.from({ length: 366 }, (_, i) => quoteForDay(i));
+  const check = (text, author, kind) => {
+    const item = entries.find((q) => q.text.startsWith(text));
+    assert.equal(item.author, author);
+    assert.equal(item.kind, kind);
+  };
+  check("Chữ tâm kia", "Nguyễn Du", "Danh ngôn");
+  check("Tôi tư duy", "René Descartes", "Danh ngôn");
+  check("Hãy nắm lấy ngày hôm nay", "Horace", "Châm ngôn");
+  check("Hãy tự biết mình", null, "Châm ngôn");
+  check("Muốn sửa mình", null, "Châm ngôn");
+  check("Ngã bảy lần", null, "Ngạn ngữ");
+  check("Gió đưa cành trúc", null, "Ca dao");
+  check("Lá lành", null, "Tục ngữ");
 });
 
 test("Đổi ngày đổi màu theo thứ, kể cả khi sang năm khác", () => {

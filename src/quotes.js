@@ -35,34 +35,44 @@ Khôn ngoan đối đáp người ngoài,|Gà cùng một mẹ chớ hoài đá 
 
 // Giữ nguyên thứ tự sayings vì các câu đã lưu dùng chỉ số của mảng này.
 const quotations = [
-  ["Chữ tâm kia mới bằng ba chữ tài.", "Nguyễn Du, Truyện Kiều"],
+  ["Chữ tâm kia mới bằng ba chữ tài.", "Nguyễn Du", "Truyện Kiều"],
   [
     "Không có việc gì khó,|Chỉ sợ lòng không bền.",
-    "Hồ Chí Minh, Tặng thanh niên xung phong",
+    "Hồ Chí Minh",
+    "Tặng thanh niên xung phong",
   ],
   [
     "Hiền tài là nguyên khí của quốc gia.",
-    "Thân Nhân Trung, Bài kí đề danh tiến sĩ khoa Nhâm Tuất niên hiệu Đại Bảo thứ ba",
+    "Thân Nhân Trung",
+    "Bài kí đề danh tiến sĩ khoa Nhâm Tuất niên hiệu Đại Bảo thứ ba",
   ],
-  ["Việc nhân nghĩa cốt ở yên dân.", "Nguyễn Trãi, Bình Ngô đại cáo"],
+  ["Việc nhân nghĩa cốt ở yên dân.", "Nguyễn Trãi", "Bình Ngô đại cáo"],
   [
     "Dân ta phải biết sử ta,|Cho tường gốc tích nước nhà Việt Nam.",
-    "Hồ Chí Minh, Lịch sử nước ta",
+    "Hồ Chí Minh",
+    "Lịch sử nước ta",
   ],
-  ["Học, học nữa, học mãi.", "V. I. Lenin"],
+  [
+    "Học, học nữa, học mãi.",
+    "V. I. Lenin",
+    "Một khuynh hướng thụt lùi trong Đảng Dân chủ Xã hội Nga",
+  ],
   [
     "Có tài mà cậy chi tài,|Chữ tài liền với chữ tai một vần.",
-    "Nguyễn Du, Truyện Kiều",
+    "Nguyễn Du",
+    "Truyện Kiều",
   ],
   [
     "Một dân tộc dốt là một dân tộc yếu.",
-    "Hồ Chí Minh, Những nhiệm vụ cấp bách của Nhà nước Việt Nam Dân chủ Cộng hòa",
+    "Hồ Chí Minh",
+    "Những nhiệm vụ cấp bách của Nhà nước Việt Nam Dân chủ Cộng hòa",
   ],
 ];
 
-function entries(kind, pairs) {
-  return pairs.map(([text, source]) => ({
+function entries(kind, rows) {
+  return rows.map(([text, author, source]) => ({
     kind,
+    author,
     text: text.replace("|", "\n"),
     source,
   }));
@@ -74,6 +84,7 @@ const cycle = [
   ...entries("Danh ngôn", famousQuotes),
   ...entries("Danh ngôn", quotations),
   ...sayings.map((line) => ({
+    author: null,
     kind: line.includes("|") ? "Ca dao" : "Tục ngữ",
     text: line.replace("|", "\n"),
   })),
