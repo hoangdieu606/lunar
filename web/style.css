@@ -411,27 +411,18 @@ main:has(.paperChart) .birth {
   -webkit-text-size-adjust: none;
 }
 .chartTools {
-  gap: 10px;
+  gap: clamp(6px, 2vw, 16px);
   height: 52px;
-  font-size: 13px;
+  font-size: clamp(11px, 3.45vw, 14px);
+}
+.chartTools b + b {
+  border-left: 1px solid #d7c7ac;
+  padding-left: clamp(6px, 2vw, 16px);
 }
 .chartTools button {
+  font-size: inherit;
   margin-left: auto;
   padding: 4px 10px;
-}
-.leftKey,
-.good button {
-  color: #086446;
-}
-.rightKey,
-.bad button {
-  color: #ac3224;
-}
-.leftKey:before {
-  content: "← ";
-}
-.rightKey:after {
-  content: " →";
 }
 .paperChart {
   display: grid;
@@ -527,63 +518,70 @@ main:has(.paperChart) .birth {
 }
 .satellites {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.2cqw;
-  text-align: left;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.32cqw;
 }
 .satellites button {
   display: block;
   text-align: left;
   width: 100%;
-  min-height: 2.67cqw;
-  line-height: 1.32;
+  min-height: 2.6cqw;
+  line-height: 1.3;
+  font-weight: 560;
+  font-size: 1.76cqw;
 }
-.satellites .bad button {
-  color: #ad3022;
-  text-align: right;
-}
-.satellites .good button {
-  color: #006042;
-}
-.satellites .other {
-  grid-column: 1/-1;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 0.7cqw;
-  border-top: 1px solid #d6cdbb;
-  margin-top: 0.5cqw;
-}
-.satellites .other button {
-  width: auto;
-  color: #485468;
-}
-.satellites button {
-  font-weight: 550;
-  font-size: 1.79cqw;
-}
-.satellites .bad {
+.starRight {
   border-left: 1px solid #e5dbca;
+}
+.starRight button {
+  text-align: right;
 }
 .astroStar:hover,
 .astroStar:focus-visible {
   background: #fae4b7;
   text-decoration: underline;
 }
-.ink {
-  color: #242729;
+[data-element="Kim"] {
+  color: #5e6572;
 }
-.fire {
-  color: #bf311f;
+[data-element="Mộc"] {
+  color: #087338;
 }
-.jade {
-  color: #137244;
+[data-element="Thủy"] {
+  color: #111b2c;
 }
-.gold {
-  color: #976002;
+[data-element="Hỏa"] {
+  color: #c1241a;
 }
-.blue {
-  color: #365880;
+[data-element="Thổ"] {
+  color: #965707;
+}
+.elementKey {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #d7c7ac;
+  margin-top: 1cqw;
+  padding-top: 1.9cqw;
+  font-size: 2cqw;
+  gap: 1.6cqw;
+  font-weight: 700;
+}
+.elementKey span:before,
+.elementName:before {
+  content: "";
+  display: inline-block;
+  width: 0.61em;
+  height: 0.61em;
+  margin-right: 0.28em;
+  background: currentColor;
+  border-radius: 50%;
+  vertical-align: 0.06em;
+}
+.elementName {
+  font-size: 14px;
+  display: inline-block;
+  margin-left: 0.7em;
+  white-space: nowrap;
 }
 .foot {
   margin-top: auto;

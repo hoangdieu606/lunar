@@ -1,3 +1,4 @@
+import { elements, elementOf, elementSource } from "./star-elements.js";
 import { glossary } from "./stars.js";
 import { decadeLuck } from "@nhatnguyet/tu-vi";
 import { castZiWei } from "@nhatnguyet/tu-vi";
@@ -96,7 +97,10 @@ ${own.length ? "" : `<p>Vô chính diệu. Cung này không có chính tinh nên
 ${stars
   .map(
     (s) =>
-      `<p><b>${s.name}</b>${[s.brightness, s.transformation]
+      `<p><b data-element="${elementOf(s.name)}">${s.name}</b>${[
+        s.brightness,
+        s.transformation,
+      ]
         .filter(Boolean)
         .map((t) => " · " + t)
         .join("")}<br>Trong Tử vi, sao này gợi đến ${symbols[s.name]}.</p>`,
@@ -119,7 +123,7 @@ function overview(c) {
   );
   return `<details class="sources"><summary>Tổng quan Mệnh, Thân và Tứ Hóa</summary>
 <p>${stars.length ? "Cung Mệnh có " + stars.join(" và ") + "." : "Mệnh vô chính diệu, tham khảo thêm cung Thiên Di."} ${life === body ? "Thân và Mệnh cùng cung. Theo cách đọc này, tính cách và cách hành động được xem xét cùng nhau." : "Thân cư " + body.name + ". Theo cách đọc này, đây là chủ đề dễ thể hiện qua hành động và lựa chọn hằng ngày."}</p>
-${changes.map(({ k, s, p }) => `<button class="result" data-read="${k}">${s.name} · ${s.transformation} ›</button><p>Cung ${p.name} được xem là ${transformations[s.transformation]}.</p>`).join("")}</details>`;
+${changes.map(({ k, s, p }) => `<button class="result" data-read="${k}"><span data-element="${elementOf(s.name)}">${s.name}</span> · <span data-element="${elementOf(s.transformation)}">${s.transformation}</span> ›</button><p>Cung ${p.name} được xem là ${transformations[s.transformation]}.</p>`).join("")}</details>`;
 }
 const kinds = {
   major: "Chính tinh",
@@ -138,7 +142,7 @@ export function starInfo(c, k, j, change) {
   const peers = major(p)
     .filter((t) => t !== s)
     .map((t) => t.name);
-  return `<small>${change ? "Tứ Hóa" : kinds[s.kind]}${groupNames[category(s, change)] ? " · " + groupNames[category(s, change)] : ""} · ${p.stemBranch}</small><h2>${name}</h2>
+  return `<small>${change ? "Tứ Hóa" : kinds[s.kind]}${groupNames[category(s, change)] ? " · " + groupNames[category(s, change)] : ""} · ${p.stemBranch}</small><h2>${name} <span class="elementName" data-element="${elementOf(name)}">Hành ${elementOf(name)}</span></h2>
  <b>Cung ${p.name}${p.isBody ? " · Thân cư" : ""}</b>
  <p>${change ? s.name + " mang " + name + ". Cung này được xem là " : "Theo lối đọc biểu tượng, " + name + " gợi đến "}${description}.</p>
  ${s.brightness ? `<p>Độ sáng của ${s.name} · <b>${s.brightness}</b></p>` : ""}
@@ -169,43 +173,29 @@ const groupNames = { good: "Cát tinh", bad: "Hung tinh", other: "Trung tính" }
 function groups(p) {
   const cols = { good: [], bad: [], other: [] };
   for (const s of p.stars) {
-    cols[category(s)]?.push(starButton(p, s));
+    const group = cols[category(s)];
+    if (group) group.push(starButton(p, s));
     if (s.transformation) cols[category(s, true)].push(starButton(p, s, true));
   }
-  return Object.entries(cols)
-    .map(([key, buttons]) =>
-      key === "other" && !buttons.length
-        ? ""
-        : `<div class="${key}" aria-label="${groupNames[key]}">${buttons.join("")}</div>`,
-    )
-    .join("");
+  return `<div class="starLeft" role="group" aria-label="Cát tinh và sao trung tính">${cols.good.join("")}${cols.other.join("")}</div>
+  <div class="starRight" role="group" aria-label="Hung tinh">${cols.bad.join("")}</div>`;
 }
 function starButton(p, s, change = false) {
   const j = p.stars.indexOf(s);
-  const tone = change
-    ? category(s, true) === "good"
-      ? "jade"
-      : "fire"
-    : s.kind === "major"
-      ? ["ink", "fire", "jade", "gold", "blue"][
-          [
-            "Thiên Tướng Thái Âm Thiên Đồng Cự Môn Phá Quân",
-            "Thái Dương Liêm Trinh",
-            "Thiên Cơ Tham Lang",
-            "Tử Vi Thiên Phủ Thiên Lương",
-            "Thất Sát Vũ Khúc",
-          ].findIndex((group) => group.includes(s.name))
-        ]
-      : s.group === "auspicious"
-        ? "jade"
-        : s.group === "malefic"
-          ? "fire"
-          : s.kind === "year-ring"
-            ? "gold"
-            : s.kind === "scholar"
-              ? "blue"
-              : "ink";
-  return `<button class="astroStar ${tone}" data-star="${j}" data-k="${p.index}" data-change="${change}">${change ? s.transformation : s.name + (s.brightness ? " (" + s.brightness[0] + ")" : "")}</button>`;
+  const name = change ? s.transformation : s.name;
+  const element = elementOf(name);
+  const label = [
+    name,
+    "hành " + element,
+    groupNames[category(s, change)],
+    change ? null : s.brightness,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return `<button class="astroStar" data-element="${element}" title="${label}" aria-label="${label}" data-star="${j}" data-k="${p.index}" data-change="${change}">${name}${!change && s.brightness ? " (" + s.brightness[0] + ")" : ""}</button>`;
+}
+function legend() {
+  return `<div class="elementKey" role="group" aria-label="Màu theo ngũ hành">${elements.map((el) => `<span data-element="${el}">${el}</span>`).join("")}</div>`;
 }
 export function board(c, date) {
   const l = c.lunar;
@@ -239,12 +229,12 @@ export function board(c, date) {
     ["Mệnh tại", branches[c.lifePalace]],
     ["Thân cư", c.palaces[c.bodyPalace].name],
   ];
-  return `<div class="paperChart"><div class="sky"><div class="seal">✧</div><h3>LÁ SỐ TỬ VI</h3><div class="identity"></div><dl>${entries.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></div>${cells}</div>`;
+  return `<div class="paperChart"><div class="sky"><div class="seal">✧</div><h3>LÁ SỐ TỬ VI</h3><div class="identity"></div><dl>${entries.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${legend()}</div>${cells}</div>`;
 }
 function result({ c, date, different }) {
-  return `<div class="chartTools row"><b class="leftKey">Cát tinh</b><b class="rightKey">Hung tinh</b><button id="expand" class="tag">Toàn màn hình ⤢</button></div><div class="viewport"><div class="frame">${board(c, date)}</div></div>
+  return `<div class="chartTools row"><b>← Cát và trung tính</b><b>Hung →</b><button id="expand" class="tag">Phóng to ⤢</button></div><div class="viewport"><div class="frame">${board(c, date)}</div></div>
 ${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
-<p>Chạm cung hoặc sao để xem luận giải. Sao trung tính nằm ở hàng riêng dưới hai cột.</p>
+<p>Chạm cung hoặc sao để xem luận giải. Màu tên sao theo <a href="${elementSource}" target="_blank" rel="noopener">bảng ngũ hành</a>.</p>
 <p class="key">Số góc phải là tuổi bắt đầu đại vận.<br>M · Miếu　V · Vượng　Đ · Đắc　B · Bình　H · Hãm</p>
 ${overview(c)}
 <dialog id="map"><div class="row"><button id="close">Đóng ×</button><button id="minus">−</button><button id="fit">Vừa màn hình</button><button id="plus">+</button></div><div class="pan"></div></dialog>

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { birthChart, reading } from "./src/tuvi.js";
+import { birthChart, reading, category, board, starInfo } from "./src/tuvi.js";
+import { elementOf, elements } from "./src/star-elements.js";
 const example = {
   day: 19,
   month: 9,
@@ -52,7 +53,6 @@ test("Ranh giới giờ Tý giữ ngày dương", () => {
   }
 });
 
-import { board, starInfo } from "./src/tuvi.js";
 test("Lá số mẫu có 12 cung, đại vận và các sao có thể tra cứu", () => {
   const { c, date } = birthChart({
     year: 1993,
@@ -96,7 +96,6 @@ test("Tra cứu chính tinh, phụ tinh, vòng sao và Tứ Hóa trong 60 năm s
   }
 });
 
-import { category } from "./src/tuvi.js";
 test("Cát và hung tinh được xếp theo tính chất, độc lập thứ tự sao", () => {
   for (const name of ["Thiên Việt", "Thiên Phúc", "Thiên Hỷ", "Long Đức"])
     assert.equal(category({ name }), "good");
@@ -113,17 +112,72 @@ test("Cát và hung tinh được xếp theo tính chất, độc lập thứ t�
     gender: "male",
   });
   const html = board(c, date);
-  for (const side of ["good", "bad"]) {
+  const expected = new Map();
+  for (const p of c.palaces) {
+    p.stars.forEach((s, j) => {
+      if (!["major", "growth"].includes(s.kind))
+        expected.set(
+          [p.index, j, false].join(),
+          category(s) === "bad" ? "starRight" : "starLeft",
+        );
+      if (s.transformation)
+        expected.set(
+          [p.index, j, true].join(),
+          s.transformation === "Hóa Kỵ" ? "starRight" : "starLeft",
+        );
+    });
+  }
+  for (const side of ["starLeft", "starRight"]) {
     const cols = [
       ...html.matchAll(
         new RegExp('<div class="' + side + '"[^>]*>(.*?)</div>', "gs"),
       ),
     ];
     assert.equal(cols.length, 12);
-    for (const col of cols)
+    for (const col of cols) {
       for (const [, j, k, change] of col[1].matchAll(
         /data-star="(\d+)" data-k="(\d+)" data-change="(true|false)"/g,
-      ))
-        assert.equal(category(c.palaces[k].stars[j], change === "true"), side);
+      )) {
+        const key = [k, j, change].join();
+        assert.equal(expected.get(key), side, key);
+        expected.delete(key);
+      }
+    }
   }
+  assert.equal(expected.size, 0);
+});
+test("Màu ngũ hành của sao và Tứ Hóa không phụ thuộc cột", () => {
+  for (const [name, element] of Object.entries({
+    "Vũ Khúc": "Kim",
+    "Bạch Hổ": "Kim",
+    "Thiên Cơ": "Mộc",
+    "Đào Hoa": "Mộc",
+    "Tang Môn": "Mộc",
+    "Thái Âm": "Thủy",
+    "Thái Dương": "Hỏa",
+    "Thiên Việt": "Hỏa",
+    "Địa Không": "Hỏa",
+    "Tử Vi": "Thổ",
+    "Thiên Phủ": "Thổ",
+    "Đế Vượng": "Kim",
+    "Hóa Lộc": "Mộc",
+    "Hóa Kỵ": "Thủy",
+    "Hóa Khoa": "Thủy",
+    "Hóa Quyền": "Thủy",
+  }))
+    assert.equal(elementOf(name), element, name);
+  const { c, date } = birthChart(example);
+  const html = board(c, date);
+  const found = new Set();
+  for (const [, el, j, k, change] of html.matchAll(
+    /class="astroStar" data-element="([^"]+)"[^>]+data-star="(\d+)" data-k="(\d+)" data-change="(true|false)"/g,
+  )) {
+    const s = c.palaces[k].stars[j];
+    const name = change === "true" ? s.transformation : s.name;
+    assert.equal(el, elementOf(name));
+    assert.ok(elements.includes(el), name);
+    assert.ok(starInfo(c, +k, +j, change === "true").includes("Hành " + el));
+    found.add(name);
+  }
+  assert.equal(found.size, 109);
 });

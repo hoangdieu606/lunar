@@ -36,4 +36,7 @@ Sau khi sửa JS cần build lại. Có thể phục vụ riêng thư mục web 
 
 Lá số tương tác hiển thị 12 cung, các vòng sao, đại vận và dấu Tuần, Triệt theo Nhật Nguyệt. Chạm vào nền hoặc tiêu đề cung để xem luận giải, chọn tên sao để xem ý nghĩa. Bản phóng to dùng cùng dữ liệu và thao tác. Màu chữ hỗ trợ phân biệt tên sao. Phần giải nghĩa ngắn trong src/stars.js do ứng dụng biên soạn, không phải nguyên văn sách cổ.
 
-Lá số dùng Inter Variable có hỗ trợ tiếng Việt, kèm giấy phép trong web/Inter-LICENSE.txt. Cột trái là cát tinh, cột phải là hung tinh. Ưu tiên nhóm auspicious/malefic của Nhật Nguyệt, sau đó tra bảng bổ sung trong src/tuvi.js. Hóa Kỵ nằm bên phải, ba hóa còn lại bên trái. Các sao tùy cách cục được để riêng, chính tinh ở đầu cung và vòng Tràng Sinh ở chân cung. Đây là quy ước trình bày để tra cứu.
+Lá số dùng Inter Variable có hỗ trợ tiếng Việt, kèm giấy phép trong web/Inter-LICENSE.txt. Cột trái xếp cát tinh rồi đến sao trung tính, cột phải là hung tinh. Ưu tiên nhóm auspicious/malefic của Nhật Nguyệt, sau đó tra bảng bổ sung trong src/tuvi.js. Hóa Kỵ nằm bên phải, ba hóa còn lại bên trái. Chính tinh ở đầu cung và vòng Tràng Sinh ở chân cung. Đây là quy ước trình bày để tra cứu.
+
+
+Màu của 109 tên sao và mục Tứ Hóa tra theo [bảng ngũ hành của doanguyen/lasotuvi](https://github.com/doanguyen/lasotuvi/blob/ace8379a3ea033674e8a9096f5b98a9e2041eace/lasotuvi/Sao.py#L69) (MIT, xem web/THIRD-PARTY.txt). Kim dùng xám bạc, Mộc xanh lá, Thủy xanh đen, Hỏa đỏ và Thổ vàng đất. Bảng này được dùng riêng cho màu và tên hành. Các trường phái có thể quy hành khác nhau. Tên sao được chuẩn hóa trong src/star-elements.js để khớp dữ liệu Nhật Nguyệt.
