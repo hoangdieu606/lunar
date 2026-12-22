@@ -1,4 +1,5 @@
-import { toSolar } from "@pockrew/vannien";
+import { holidays, tet, occurs, upcoming, ics, solar } from "./planner.js";
+
 import { personal } from "./personal.js";
 import { dayPanel, rules, judge, reasons, sources } from "./almanac.js";
 import { assess, report } from "./house.js";
@@ -126,15 +127,26 @@ ${arrows('<div class="num red">' + +d + "</div>")}
 <button class="action" id="more">Xem chi tiết ngày &nbsp; ↓</button>
 <article hidden><h3>Giờ hoàng đạo</h3><div class="hours">${hours}</div>
 <h3>Trực ${officer} · ${god}</h3><p>Nạp âm ${element} · Xung tuổi ${branches[conflict]}</p>
-${dayPanel(rules(infoForJob))}
-<b>Hướng xuất hành</b><p>Hỷ thần · ${joy}<br>Tài thần · ${wealth}</p>${note}</article>`;
-  data.events
-    .filter((e) => e.date === date)
-    .forEach((e) => {
-      let p = document.createElement("p");
-      p.textContent = "◆ " + e.title;
-      $("#due").append(p);
-    });
+<b>Hướng xuất hành</b><p>Hỷ thần · ${joy}<br>Tài thần · ${wealth}</p><button id="consult" class="tag">Xem ngày theo việc ›</button></article>`;
+  $("#consult").onclick = () => {
+    query.from = query.to = date;
+    go(2);
+  };
+  function notice(text) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    $("#due").append(p);
+  }
+  for (const title of holidays(+y).get(date) || []) notice(title);
+  for (const e of data.events) {
+    if (occurs(e, date, l)) notice("◆ " + e.title);
+    else if (e.annual)
+      for (const n of [1, 7]) {
+        const target = add(date, n);
+        if (target <= max && occurs(e, target))
+          notice((n === 1 ? "Ngày mai" : "Còn 7 ngày") + " · " + e.title);
+      }
+  }
   $("#month").onclick = () => go(1);
   $("#like").onclick = () => {
     data.marks = liked ? data.marks.filter((k) => k !== q) : [...data.marks, q];
@@ -148,6 +160,19 @@ ${dayPanel(rules(infoForJob))}
     if (!a.hidden) a.scrollIntoView({ behavior: "smooth" });
   };
 }
+function lunarText(l) {
+  return l.day + "/" + l.month + (l.leap ? " nhuận" : "") + "/" + l.year;
+}
+function holidayPanel(y) {
+  const { d, start, end, link } = tet(y);
+  const entries = [...holidays(y)]
+    .map(([s, ns]) => [s, ns.filter((n) => !n.startsWith("Nghỉ Tết"))])
+    .filter(([, ns]) => ns.length);
+  return `<h3>Tết Nguyên đán ${y}</h3><button class="tag" data-day="${d}">Mùng 1 · ${fmt(d)} ›</button>
+ ${start ? `<p><b>Nghỉ từ ${fmt(start)} đến hết ${fmt(end)}</b><br>Áp dụng cho công chức, viên chức nghỉ thứ Bảy và Chủ nhật. Doanh nghiệp có thể áp dụng lịch khác.</p><a href="${link}" target="_blank" rel="noopener">Báo Chính phủ ↗</a>` : "<p>Chưa có dữ liệu lịch nghỉ chính thức của năm này trong ứng dụng.</p>"}
+ <h3>Ngày lễ và kỷ niệm</h3><p>Danh sách bao gồm cả những ngày không được nghỉ làm.</p>
+ ${entries.map(([s, ns]) => `<button class="result" data-day="${s}">${fmt(s).slice(0, 5)} · ${ns.join(" · ")}<br><span>${lunarText(lunar(s))} âm</span></button>`).join("")}`;
+}
 function calendar() {
   let [y, m] = month.split("-");
   let s = month + "-01",
@@ -155,7 +180,9 @@ function calendar() {
   cells = "<div></div>".repeat((new Date(s).getUTCDay() + 6) % 7);
   while (s.startsWith(month)) {
     const l = lunar(s);
-    cells += `<button data-day="${s}" class="${s === date ? "selected" : s === today() ? "red" : ""}">${+s.slice(-2)}<span>${l.day}${l.day === 1 || s.endsWith("-01") ? "/" + l.month + (l.leap_month ? "N" : "") : ""}</span></button>`;
+    const mark =
+      holidays(+y).has(s) || data.events.some((e) => occurs(e, s, l));
+    cells += `<button data-mark="${mark}" data-day="${s}" class="${s === date ? "selected" : s === today() ? "red" : ""}">${+s.slice(-2)}<span>${l.day}${l.day === 1 || s.endsWith("-01") ? "/" + l.month + (l.leap_month ? "N" : "") : ""}</span></button>`;
     s = add(s, 1);
   }
   view.innerHTML =
@@ -166,12 +193,28 @@ function calendar() {
       .map((t) => "<b>" + t + "</b>")
       .join("") +
     cells +
-    "</div><p>Số nhỏ là ngày âm lịch · N là tháng nhuận</p>" +
-    field("Đến ngày", "pick", date);
-  $("input").onchange = (e) => {
-    if (e.target.validity.valid) go(0, e.target.value);
-  };
-  const current = lunar(date);
+    `</div><p>Số nhỏ là ngày âm · N là tháng nhuận<br>● Ngày lễ hoặc lời nhắc</p>
+    <details id="holidays"><summary>Ngày lễ và lịch nghỉ Tết ${y}</summary>
+    ${field("Chọn năm", "holidayYear", y, "number", 'min="1900" max="2099" required')}<div id="dates">${holidayPanel(y)}</div></details>` +
+    '<details id="convert"><summary>Đổi dương sang âm</summary>' +
+    field(
+      "Ngày dương lịch",
+      "pick",
+      date.startsWith(month) ? date : month + "-01",
+    ) +
+    '<div id="lunarResult"></div></details>';
+  const yearInput = $("[name=holidayYear]");
+  yearInput.oninput = () =>
+    ($("#dates").innerHTML = yearInput.validity.valid
+      ? holidayPanel(+yearInput.value)
+      : "");
+  const pick = $("[name=pick]");
+  pick.oninput = () =>
+    ($("#lunarResult").innerHTML = pick.validity.valid
+      ? `<button class="result" data-day="${pick.value}">${lunarText(lunar(pick.value))} âm · Mở lịch ngày ›</button>`
+      : "");
+  pick.oninput();
+  const current = lunar(date.startsWith(month) ? date : month + "-01");
   view.insertAdjacentHTML(
     "beforeend",
     `<details><summary>Đổi ngày âm sang dương</summary><form>
@@ -186,17 +229,12 @@ ${field("Năm âm", "year", current.year, "number", 'required min="1899" max="20
     e.preventDefault();
     const v = Object.fromEntries(new FormData(e.target));
     try {
-      const d = toSolar({
+      const s = solar({
         year: +v.year,
         month: +v.month,
         day: +v.day,
         leap: v.leap === "1",
       });
-      const s = [
-        d.year,
-        String(d.month).padStart(2, "0"),
-        String(d.day).padStart(2, "0"),
-      ].join("-");
       $("#solar").innerHTML =
         s < min || s > max
           ? "Ngoài khoảng 1900–2099."
@@ -290,7 +328,7 @@ function search() {
     .map((j) => "<option>" + j + "</option>")
     .join(
       "",
-    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}${note}`;
+    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div><details><summary>Tra sao và ngày kỵ · ${fmt(date)}</summary>${dayPanel(rules(info(date)))}</details>${sources}${note}`;
   $("#house").onclick = () => {
     const f = $("form");
     if (!f.elements.year.reportValidity()) return;
@@ -366,49 +404,126 @@ function search() {
   };
 }
 function events() {
-  view.innerHTML =
-    "<h2>Nhắc lịch</h2><p>Lời nhắc hiện trên tờ lịch khi bạn mở ứng dụng.</p><form>" +
-    field("Tên sự kiện", "title", "", "text", 'required maxlength="80"') +
-    field("Ngày dương lịch", "date", date) +
-    '<p id="equivalent"></p><button class="action">Thêm lời nhắc</button></form><div id="items"></div>';
-  const input = $("[name=date]");
-  input.oninput = () => {
-    if (input.validity.valid) {
-      let l = lunar(input.value);
-      $("#equivalent").textContent =
-        "Âm lịch " +
-        l.day +
-        "/" +
-        l.month +
-        (l.leap_month ? " nhuận" : "") +
-        "/" +
-        l.year;
+  const l = lunar(date);
+  view.innerHTML = `<h2>Nhắc lịch</h2><form>
+ <label>Loại lời nhắc<select id="type"><option value="once">Một lần · Dương lịch</option><option value="annual">Ngày giỗ · Âm lịch hằng năm</option></select></label>
+ ${field("Tên sự kiện", "title", "", "text", 'required maxlength="80"')}
+ <div id="schedule"></div><p id="equivalent"></p><button class="action">Thêm lời nhắc</button></form>
+ <p>Ứng dụng nhắc trên tờ lịch trước 7 ngày, trước 1 ngày và đúng ngày giỗ. Để nhận thông báo khi đóng web, tải tệp rồi nhập vào ứng dụng lịch hỗ trợ nhắc việc.</p><div id="items"></div>`;
+  const form = $("form"),
+    type = $("#type");
+  function read() {
+    const v = Object.fromEntries(new FormData(form));
+    return type.value === "annual"
+      ? {
+          title: v.title.trim(),
+          annual: true,
+          month: +v.month,
+          day: +v.day,
+          preferLeap: v.mode === "leap",
+        }
+      : { title: v.title.trim(), date: v.date };
+  }
+  function preview() {
+    const e = read();
+    $("#equivalent").textContent = "";
+    if (!$("#schedule").querySelector(":invalid")) {
+      if (e.annual) {
+        const s = upcoming(e, today())[0];
+        $("#equivalent").textContent = s
+          ? "Kỳ tới · " + fmt(s)
+          : "Không còn kỳ trong phạm vi lịch.";
+      } else
+        $("#equivalent").textContent = "Âm lịch " + lunarText(lunar(e.date));
     }
+  }
+  type.onchange = () => {
+    $("#schedule").innerHTML =
+      type.value === "once"
+        ? field("Ngày dương lịch", "date", date)
+        : field(
+            "Ngày âm",
+            "day",
+            l.day,
+            "number",
+            'min="1" max="30" required',
+          ) +
+          field(
+            "Tháng âm",
+            "month",
+            l.month,
+            "number",
+            'min="1" max="12" required',
+          ) +
+          `<label>Khi có tháng nhuận<select name="mode"><option value="normal">Dùng tháng thường</option><option value="leap" ${l.leap ? "selected" : ""}>Ưu tiên tháng nhuận nếu có</option></select></label><p>Mỗi năm âm lịch nhắc một lần. Nếu tháng thiếu ngày 30, nhắc ngày 29.</p>`;
+    preview();
   };
-  input.oninput();
-  $("form").onsubmit = (e) => {
-    e.preventDefault();
-    let item = Object.fromEntries(new FormData(e.target));
-    if (!item.title.trim()) return;
-    data.events.push(item);
-    data.events.sort((a, b) => a.date.localeCompare(b.date));
+  type.onchange();
+  $("#schedule").oninput = preview;
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    const e = read();
+    if (!e.title) return;
+    e.id = Date.now();
+    data.events.push(e);
     save();
     events();
   };
-  data.events.forEach((e, i) => {
-    let row = document.createElement("div");
-    row.className = "row";
-    row.innerHTML =
-      '<button style="overflow-wrap:anywhere"></button><button class="red">Xoá</button>';
-    row.firstChild.textContent = fmt(e.date) + " · " + e.title;
-    row.firstChild.dataset.day = e.date;
-    row.lastChild.onclick = () => {
-      data.events.splice(i, 1);
-      save();
-      events();
-    };
-    $("#items").append(row);
-  });
+  const now = today();
+  const order = ({ dates }) => {
+    const d = dates[0] || "9999";
+    return (d < now ? "z" : "") + d;
+  };
+  data.events
+    .map((e, i) => ({ e, i, dates: upcoming(e, now) }))
+    .sort((a, b) => order(a).localeCompare(order(b)))
+    .forEach(({ e, i, dates }) => {
+      const row = document.createElement("article");
+      row.innerHTML =
+        '<div class="row"><b style="overflow-wrap:anywhere"></b><button class="red">Xoá</button></div>';
+      row.querySelector("b").textContent = e.title;
+      row.querySelector("button").onclick = () => {
+        data.events.splice(i, 1);
+        save();
+        events();
+      };
+      if (e.annual) {
+        const p = document.createElement("p");
+        p.textContent =
+          e.day +
+          "/" +
+          e.month +
+          " âm hằng năm · " +
+          (e.preferLeap ? "Ưu tiên tháng nhuận" : "Tháng thường");
+        row.append(p);
+      }
+      for (const s of dates.slice(0, 3)) {
+        const b = document.createElement("button");
+        b.className = "result";
+        b.dataset.day = s;
+        b.textContent = fmt(s) + " · " + lunarText(lunar(s)) + " âm";
+        row.append(b);
+      }
+      if (!dates.length) row.append("Không còn kỳ trong phạm vi lịch.");
+      if (e.annual && dates.length) {
+        const b = document.createElement("button");
+        b.className = "tag";
+        b.textContent = "Tải lịch giỗ (.ics) đến 2099";
+        b.onclick = () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(
+            new Blob([ics(e.title, dates, e.id)], {
+              type: "text/calendar;charset=utf-8",
+            }),
+          );
+          a.download = "lich-gio.ics";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        };
+        row.append(b);
+      }
+      $("#items").append(row);
+    });
 }
 function profile() {
   view.innerHTML =

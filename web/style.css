@@ -291,3 +291,28 @@ summary span {
 .reject > summary {
   color: #9c3927;
 }
+.grid button[data-mark="true"] {
+  position: relative;
+}
+.grid button[data-mark="true"]::after {
+  content: "";
+  position: absolute;
+  right: 3%;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  background: #cc702c;
+  border-radius: 50%;
+}
+#due p {
+  color: #9c3927;
+  font-weight: 600;
+  margin: 4px;
+}
+#items .tag {
+  margin-top: 12px;
+}
+.result span {
+  font-size: 13px;
+  font-weight: 400;
+}

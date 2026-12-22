@@ -195,13 +195,8 @@ ${tests.map(([name, bad, why]) => `<p><b class="${bad ? "red" : ""}">${bad ? "Ph
 ${example ? `<p>Sao tốt · ${example[0]}</p><p>Sao xấu · ${example[1]}</p>` : "<p>Tra danh sách sao tốt và sao xấu của ngày này tại nguồn bên dưới (cần mạng).</p>"}
 <a href="${ngocLink(i.s)}" target="_blank" rel="noopener noreferrer">Xem Ngọc Hạp trên XemLichAm ↗</a>
 <p>Hệ này có thể khác Hiệp Kỷ. App dùng Hiệp Kỷ để lọc việc, không cộng điểm từ bảng đối chiếu. 2 ngày 17–18/2/2026 có bản đối chiếu ngoại tuyến.</p></details>
-<h3>Vì sao nên hoặc tránh?</h3><p>Đánh giá chung, chưa nhập tuổi. Vào Ngày tốt để xét tuổi và tìm ngày thay thế.</p>
-${Object.keys(jobs)
-  .map((j) => {
-    const a = judge(r, j);
-    return `<details><summary class="${a.pass ? "" : "red"}">${j} · ${a.pass ? "Phù hợp" : "Nên tránh"}</summary>${reasons(a)}</details>`;
-  })
-  .join("")}${sources}`;
+
+`;
 }
 
 // Offset of the day's branch relative to the first branch of each month.
