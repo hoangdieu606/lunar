@@ -1,6 +1,6 @@
 # Lịch Việt
 
-Web di động, dùng Node 22.9+. Chạy tại http://localhost:3000 sau các lệnh sau.
+Web di động, dùng Node 22.13+ (khuyến nghị Node 24). Chạy tại http://localhost:3000 sau các lệnh sau.
 
 ```sh
 npm ci
@@ -62,10 +62,15 @@ Trong thẻ **Tử vi**, nhập dữ liệu rồi chọn **Xem lá số**. Chuy�
 
 Mặc định máy chủ chạy được khi chưa có khóa. Để bật AI, đặt `OPENAI_API_KEY` trong môi trường của tiến trình Node hoặc file `.env` tại gốc dự án, sau đó khởi động lại bằng `npm start`. Có thể đặt `OPENAI_MODEL` cho mô hình hỗ trợ Responses API và Structured Outputs. Mặc định là `gpt-4.1-mini`. Khóa chỉ được dùng phía máy chủ. Không đặt khóa vào thư mục `web`, mã trình duyệt hay Git. Cuộc gọi thật có thể phát sinh phí.
 
-1. Trình duyệt an sao bằng Nhật Nguyệt. Mở mục **Luận giải thêm bằng AI** chỉ kiểm tra trạng thái qua `GET /api/reading`. Khi người dùng bấm **Xem luận giải AI**, ứng dụng gửi JSON đến `POST /api/reading` trên cùng máy chủ.
+1. Trình duyệt an sao bằng Nhật Nguyệt. Mở **Luận giải thêm bằng AI** sẽ tìm bản lưu trên thiết bị trước. Nếu đã có bản hợp lệ, không phát sinh yêu cầu mạng cho mục đó. Nếu chưa có, ứng dụng kiểm tra trạng thái qua `GET /api/reading`. Chỉ khi người dùng bấm **Xem luận giải AI** hoặc **Tìm bản đã lưu**, ứng dụng mới gửi JSON đến `POST /api/reading` trên cùng máy chủ.
 2. `src/ai-contract.js` chỉ trích xuất mục cần đọc, hành Mệnh và Cục, dữ liệu 12 cung, chính tinh và độ sáng, phụ tinh, vòng Tràng Sinh, Tứ Hóa, Tuần, Triệt và vị trí Thân. Dữ liệu không kèm họ tên, ngày giờ sinh hay giới tính, nhưng cấu trúc lá số vẫn có thể tiết lộ thông tin cá nhân.
-3. Máy chủ kiểm tra trường dữ liệu, tên cung, sao và các giá trị cho phép. `server/reading.js` gọi OpenAI Responses API với `store: false`, yêu cầu JSON đúng cấu trúc `tag, overview, strength, caution, advice`. Ứng dụng kiểm tra kiểu, độ dài và trường bắt buộc trước khi lưu, hiển thị dưới dạng văn bản thuần. Cấu trúc đúng không đảm bảo diễn giải chính xác. Xem thêm [chính sách xử lý dữ liệu API](https://platform.openai.com/docs/guides/your-data).
-4. Bộ nhớ đệm của tiến trình giữ tối đa 256 kết quả hợp lệ trong 24 giờ. Khóa băm gồm mô hình, cấu trúc lá số và mục luận giải. Các yêu cầu trùng khi đang xử lý dùng chung một cuộc gọi. Khởi động lại máy chủ sẽ xóa cache. Trình duyệt giữ kết quả trong bộ nhớ của lần xem lá số hiện tại. Không lưu lỗi, phản hồi thiếu hoặc bị từ chối.
-5. Khi chưa cấu hình AI, hết hạn mức, mất kết nối hoặc lỗi mô hình, phần đọc sẵn trên máy vẫn hoạt động. Chạy `npm test` để kiểm tra hợp đồng dữ liệu, API và cache bằng phản hồi giả lập, không cần khóa.
+3. Máy chủ kiểm tra trường dữ liệu, tên cung, sao và các giá trị cho phép rồi tra cứu SQLite. Chỉ khi chưa có kết quả hợp lệ, `server/reading.js` mới gọi OpenAI Responses API với `store: false`, yêu cầu JSON đúng cấu trúc `tag, overview, strength, caution, advice`. Ứng dụng kiểm tra kiểu, độ dài và trường bắt buộc trước khi lưu, hiển thị dưới dạng văn bản thuần. Cấu trúc đúng không đảm bảo diễn giải chính xác. Xem thêm [chính sách xử lý dữ liệu API](https://platform.openai.com/docs/guides/your-data).
+4. Mỗi lá số có tối đa 13 mục riêng, gồm tổng quan và 12 cung. Mỗi mục được tạo theo yêu cầu. Máy chủ ghi kết quả đạt kiểm tra vào SQLite trước khi trả về. Các yêu cầu trùng trong lúc chờ dùng chung một cuộc gọi trong cùng tiến trình. Không lưu phản hồi lỗi, thiếu hoặc bị từ chối.
+5. Nếu không có khóa, máy chủ vẫn trả bản đã lưu. Khi không có bản lưu và AI không khả dụng, phần luận giải sẵn trên thiết bị vẫn hoạt động. Chạy `npm test` để kiểm tra hợp đồng dữ liệu, API và lưu trữ bằng phản hồi giả lập, không cần khóa.
 
-Máy chủ mẫu phù hợp để thử riêng, giới hạn toàn tiến trình tối đa 3 cuộc gọi đồng thời và 30 cuộc gọi mới mỗi giờ. Nếu mở ra Internet cần bổ sung xác thực, hạn mức theo tài khoản và kiểm soát chi phí tại nhà cung cấp trước khi bật khóa. Cache hiện chỉ dùng chung trong một tiến trình.
+### Lưu và dùng lại kết quả
+
+- Khóa tra cứu là SHA-256 của phiên bản định dạng, mục đang xem và vị trí sao đã chuẩn hóa trong `readingIdentity`. Đổi tên, thứ tự hiển thị sao, đổi mô hình AI hay nhập ngày âm và dương tương ứng vẫn dùng lại câu trả lời đầu tiên cho cùng dữ liệu. Thay đổi vị trí sao hoặc chọn mục khác tạo khóa riêng. Nếu cần thay đổi quy tắc luận giải và làm mới các bản cũ, tăng phiên bản trong `src/ai-contract.js` rồi build lại. Các bản đã lưu không tự hết hạn.
+- Trình duyệt lưu thêm bản sao trong `localStorage` khi người dùng giữ lựa chọn **Lưu thêm trên thiết bị này**. Trên máy dùng chung nên bỏ chọn. Nút **Xóa bản trên thiết bị** chỉ xóa bản cục bộ của mục đó. Nếu trình duyệt chặn lưu trữ hoặc không hỗ trợ Web Crypto, ứng dụng vẫn tra cứu trên máy chủ.
+- Máy chủ lưu mã băm và nội dung JSON trong `data/readings.sqlite`, bên ngoài thư mục web và không đưa vào Git. Không lưu biểu mẫu sinh hoặc JSON đầu vào. Trên máy chủ triển khai, gắn ổ đĩa bền vào thư mục `data` hoặc đặt `READING_DB_PATH` đến tệp trên ổ đĩa đó. Nếu mất tệp và không còn bản cục bộ thì cần tạo lại. Quản trị viên có thể sao lưu và dọn tệp SQLite khi máy chủ dừng. Không đưa dữ liệu riêng của người dùng vào nội dung dùng chung.
+- Máy chủ mẫu phù hợp để thử riêng, giới hạn toàn tiến trình tối đa 3 cuộc gọi đồng thời và 30 cuộc gọi mới mỗi giờ. Việc đọc bản lưu không trừ hạn mức. Nếu mở ra Internet cần bổ sung xác thực, hạn mức theo tài khoản và kiểm soát chi phí tại nhà cung cấp trước khi bật khóa. Khi chạy nhiều máy chủ, cần dùng kho lưu trữ chung và phối hợp các yêu cầu đang chờ giữa các máy.

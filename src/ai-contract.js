@@ -44,3 +44,25 @@ export function validReading(r) {
     )
   );
 }
+
+// The same placement and target must resolve to one reading regardless of input
+// calendar, object property order, star display order or the current provider.
+export function readingIdentity({ target, menh, cuc, palaces }) {
+  return JSON.stringify([
+    "reading-v1",
+    target,
+    menh,
+    cuc,
+    palaces.map((p) => [
+      p.name,
+      p.branch,
+      p.isBody,
+      p.tuan,
+      p.triet,
+      p.major.map((s) => [s.name, s.brightness]).sort(),
+      [...p.minor].sort(),
+      p.growth,
+      p.changes.map((s) => [s.name, s.change]).sort(),
+    ]),
+  ]);
+}

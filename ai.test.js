@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { app } from "./server.js";
 import { createReader, validChart } from "./server/reading.js";
 import { chartRequest } from "./src/ai-contract.js";
@@ -35,7 +39,11 @@ const output = (data) =>
     ],
   });
 function fixture(t, options) {
-  const reader = createReader({ key: "fake", ...options });
+  const reader = createReader({
+    key: "fake",
+    database: ":memory:",
+    ...options,
+  });
   t.after(reader.dispose);
   return reader.read;
 }
@@ -89,12 +97,11 @@ test("Không nhận trường thừa, sao lạ, cung trùng và Tứ Hóa sai", 
   }
 });
 
-test("Gộp yêu cầu đồng thời, cache theo cung và lá số, hết hạn gọi lại", async (t) => {
+test("Gộp yêu cầu đồng thời và giữ bản theo cung, lá số sau hơn 24 giờ", async (t) => {
   let calls = 0,
     now = 0;
   const read = fixture(t, {
     now: () => now,
-    ttl: 100,
     transport: async (url, options) => {
       const body = JSON.parse(options.body);
       assert.equal(url, "https://api.openai.com/v1/responses");
@@ -111,7 +118,7 @@ test("Gộp yêu cầu đồng thời, cache theo cung và lá số, hết hạn
     read(chart),
     read(structuredClone(chart)),
   ]);
-  assert.deepEqual(results[0], { status: 200, reading: answer });
+  assert.deepEqual(results[0], { status: 200, reading: answer, cached: false });
   assert.deepEqual(results[1], results[0]);
   await read(chart);
   assert.equal(calls, 1);
@@ -119,9 +126,9 @@ test("Gộp yêu cầu đồng thời, cache theo cung và lá số, hết hạn
   await read(chartRequest(c, null));
   await read(chartRequest(birthChart({ ...input, year: 1992 }).c, 11));
   assert.equal(calls, 4);
-  now = 101;
-  await read(chart);
-  assert.equal(calls, 5);
+  now = 30 * 86400000;
+  assert.equal((await read(chart)).cached, true);
+  assert.equal(calls, 4);
 });
 
 test("Kết quả lỗi, lời từ chối và dữ liệu sai cấu trúc không vào cache", async (t) => {
@@ -148,7 +155,7 @@ test("Hạn mức chỉ tính cuộc gọi mới, không chặn bản đã lưu"
 });
 
 test("API không có khóa, sai nguồn hoặc JSON không hợp lệ đều dừng trước khi gọi AI", async (t) => {
-  const server = app().listen(0, "127.0.0.1");
+  const server = app({ database: ":memory:" }).listen(0, "127.0.0.1");
   t.after(() => server.close());
   await once(server, "listening");
   const base = "http://127.0.0.1:" + server.address().port;
@@ -171,4 +178,78 @@ test("API không có khóa, sai nguồn hoặc JSON không hợp lệ đều d�
   assert.equal((await fetch(base + "/.env")).status, 404);
   assert.equal((await fetch(base + "/server.js")).status, 404);
   assert.equal((await fetch(base + "/")).status, 200);
+});
+
+test("SQLite giữ kết quả qua khởi động lại, kể cả khi đổi tên, lịch, mô hình hoặc thiếu khóa", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "lunar-ai-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const database = join(dir, "test.sqlite");
+  let calls = 0;
+  const transport = async () => {
+    calls++;
+    return output(answer);
+  };
+  const first = createReader({ database, key: "fake", transport });
+  assert.equal(first.hasSaved(), false);
+  assert.equal((await first.read(chart)).cached, false);
+  assert.equal(first.hasSaved(), true);
+  first.dispose();
+  const db = new DatabaseSync(database);
+  const rows = db.prepare("SELECT * FROM readings").all();
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].id, /^[0-9a-f]{64}$/);
+  assert.deepEqual(JSON.parse(rows[0].content), answer);
+  db.close();
+  const fromLunar = birthChart({
+    ...input,
+    fullName: "Tên khác",
+    calendar: "lunar",
+    month: 4,
+    day: 17,
+  });
+  const same = chartRequest(fromLunar.c, 11);
+  same.palaces[11].minor.reverse();
+  same.palaces[8].major.reverse();
+  const second = createReader({ database, model: "new-model", transport });
+  assert.deepEqual(await second.read(same), {
+    status: 200,
+    cached: true,
+    reading: answer,
+  });
+  assert.equal((await second.read(chartRequest(c, null))).status, 503);
+  second.dispose();
+  const afterRestart = fixture(t, { database, transport });
+  assert.equal((await afterRestart(chart)).cached, true);
+  assert.equal(calls, 1);
+  assert.equal((await afterRestart(chartRequest(c, null))).cached, false);
+  assert.equal(calls, 2);
+});
+
+test("Máy chủ dùng lại bản SQLite mà không gọi dịch vụ AI khi thiếu khóa", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "lunar-api-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const database = join(dir, "private.sqlite");
+  const first = createReader({
+    key: "fake",
+    database,
+    transport: async () => output(answer),
+  });
+  await first.read(chart);
+  first.dispose();
+  const server = app({ database }).listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port;
+  const uri = base + "/api/reading";
+  assert.deepEqual(await (await fetch(uri)).json(), {
+    enabled: false,
+    hasSaved: true,
+  });
+  const res = await fetch(uri, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(chart),
+  });
+  assert.deepEqual(await res.json(), { cached: true, reading: answer });
+  assert.equal((await fetch(base + "/data/readings.sqlite")).status, 404);
 });

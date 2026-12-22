@@ -3,3 +3,7 @@ web/app.js
 
 .env
 .env.*
+
+/data/
+*.sqlite
+*.sqlite-*

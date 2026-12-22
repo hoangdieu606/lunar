@@ -27,7 +27,10 @@ export function app(options = {}) {
           return send(
             res,
             200,
-            JSON.stringify({ enabled: !!options.key }),
+            JSON.stringify({
+              enabled: !!options.key,
+              hasSaved: reader.hasSaved(),
+            }),
             "application/json",
           );
         if (req.method !== "POST") return send(res, 405);
@@ -48,15 +51,10 @@ export function app(options = {}) {
           if (size > 16000) return send(res, 413);
           parts.push(chunk);
         }
-        const { status, reading } = await reader.read(
+        const { status, ...result } = await reader.read(
           JSON.parse(Buffer.concat(parts).toString()),
         );
-        return send(
-          res,
-          status,
-          JSON.stringify(reading ? { reading } : {}),
-          "application/json",
-        );
+        return send(res, status, JSON.stringify(result), "application/json");
       }
       if (!["GET", "HEAD"].includes(req.method)) return send(res, 405);
       if (req.url === "/favicon.ico") return send(res, 204);
@@ -80,6 +78,7 @@ if (
   const port = Number(process.env.PORT || 3000);
   app({
     key: process.env.OPENAI_API_KEY,
+    database: process.env.READING_DB_PATH || undefined,
     model: process.env.OPENAI_MODEL || undefined,
   }).listen(port, "0.0.0.0", () =>
     console.log("Lịch Việt · http://localhost:" + port),

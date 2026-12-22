@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { fields, validReading } from "../src/ai-contract.js";
+import { openStore } from "./reading-store.js";
+import { fields, validReading, readingIdentity } from "../src/ai-contract.js";
 import { palaceText, traits, changeNuance } from "../src/palace-text.js";
 import { glossary } from "../src/stars.js";
 import { elements } from "../src/star-elements.js";
@@ -158,47 +159,56 @@ async function complete(chart, { key, model, transport }) {
   return reading;
 }
 
-// Process-local only. The cache key contains no form data, and simultaneous requests share a promise.
 export function createReader({
   key,
   model = "gpt-4.1-mini",
   transport = fetch,
   now = Date.now,
   limit = 30,
-  ttl = 86400000,
+  database,
 } = {}) {
-  const cache = new Map(),
-    pending = new Map(),
+  const store = openStore(database);
+  const pending = new Map(),
     calls = [];
-  const purge = () => {
-    for (const [hash, item] of cache)
-      if (now() >= item.expires) cache.delete(hash);
-  };
-  const timer = setInterval(purge, 60000);
-  timer.unref();
   async function read(chart) {
     if (!validChart(chart)) return { status: 400 };
-    if (!key) return { status: 503 };
     const hash = createHash("sha256")
-      .update(JSON.stringify([model, chart]))
+      .update(readingIdentity(chart))
       .digest("hex");
-    purge();
-    if (cache.has(hash))
-      return { status: 200, reading: cache.get(hash).reading };
     if (pending.has(hash)) return pending.get(hash);
+    try {
+      const saved = store.get(hash);
+      if (saved) return { status: 200, reading: saved, cached: true };
+    } catch {
+      // Avoid paying for another generation when the existing copy cannot be checked.
+      return { status: 500 };
+    }
+    if (!key) return { status: 503 };
     while (calls.length && now() - calls[0] >= 3600000) calls.shift();
     if (calls.length >= limit || pending.size >= 3) return { status: 429 };
     calls.push(now());
     const task = complete(chart, { key, model, transport })
-      .then((reading) => {
-        if (cache.size >= 256) cache.delete(cache.keys().next().value);
-        cache.set(hash, { reading, expires: now() + ttl });
-        return { status: 200, reading };
-      })
-      .catch(() => ({ status: 502 }))
+      .then(
+        (answer) => {
+          try {
+            const reading = store.save(hash, answer);
+            if (!reading) return { status: 500 };
+            return { status: 200, reading, cached: false };
+          } catch {
+            // Keep the generated answer available for local saving if the disk fills.
+            return {
+              status: 200,
+              reading: answer,
+              cached: false,
+              notSaved: true,
+            };
+          }
+        },
+        () => ({ status: 502 }),
+      )
       .finally(() => pending.delete(hash));
     pending.set(hash, task);
     return task;
   }
-  return { read, dispose: () => clearInterval(timer) };
+  return { read, hasSaved: store.hasSaved, dispose: store.close };
 }
