@@ -1,3 +1,41 @@
+/* inter-vietnamese-wght-normal */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./inter-vietnamese-wght-normal.woff2) format("woff2-variations");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+    U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+    U+1EA0-1EF9, U+20AB;
+}
+
+/* inter-latin-ext-wght-normal */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./inter-latin-ext-wght-normal.woff2) format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* inter-latin-wght-normal */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./inter-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: Viet;
   src: url(be-vietnam-pro-latin-600-normal.woff2);
@@ -10,7 +48,7 @@ body {
   background: #e6ede9;
   color: #143f39;
   font:
-    16px/1.5 system-ui,
+    16px/1.5 "Inter Variable",
     sans-serif;
 }
 main {
@@ -32,10 +70,10 @@ header {
   padding: 16px 5%;
 }
 strong {
-  font: bold 25px Georgia;
+  font: bold 25px "Inter Variable";
 }
 i {
-  font: 27px Arial;
+  font: 27px "Inter Variable";
   background: #c2482e;
   color: white;
   padding: 2px 6px;
@@ -117,7 +155,7 @@ article {
 .arrow {
   border: 1px solid #dfe6dd;
   border-radius: 50%;
-  font: 26px Georgia;
+  font: 26px "Inter Variable";
   width: 42px;
 }
 .week,
@@ -150,7 +188,7 @@ hr {
   margin: 10px 0;
 }
 blockquote {
-  font: italic 19px/1.55 Georgia;
+  font: italic 19px/1.55 "Inter Variable";
   margin: 14px 0 8px;
   white-space: pre-line;
 }
@@ -171,7 +209,7 @@ small {
 }
 .grid span {
   display: block;
-  font: 12px system-ui;
+  font: 12px "Inter Variable";
 }
 .grid .selected {
   background: #155747;
@@ -352,22 +390,59 @@ main:has(.paperChart) .birth {
 #chart {
   scroll-margin-top: 8px;
 }
-#chart > .frame {
+.viewport,
+.pan {
+  position: relative;
+  overflow: hidden;
+}
+.viewport {
   margin: 0 -5%;
+  aspect-ratio: var(--ratio, 1000 / 1400);
+  max-height: calc(100dvh - 148px - env(safe-area-inset-bottom));
+  width: 110%;
 }
 .frame {
   container-type: inline-size;
+  position: absolute;
+  top: 0;
+  width: 1000px;
+  transform-origin: top left;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+.chartTools {
+  gap: 10px;
+  height: 52px;
+  font-size: 13px;
+}
+.chartTools button {
+  margin-left: auto;
+  padding: 4px 10px;
+}
+.leftKey,
+.good button {
+  color: #086446;
+}
+.rightKey,
+.bad button {
+  color: #ac3224;
+}
+.leftKey:before {
+  content: "← ";
+}
+.rightKey:after {
+  content: " →";
 }
 .paperChart {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-auto-rows: minmax(33cqw, auto);
   background: #574e40;
   border: 1px solid #574e40;
   gap: 1px;
   color: #272b29;
   font:
-    1.55cqw/1.3 Arial,
+    1.62cqw/1.35 "Inter Variable",
     sans-serif;
 }
 .sky {
@@ -379,17 +454,17 @@ main:has(.paperChart) .birth {
     #faf3e5;
 }
 .seal {
-  font: 5cqw Georgia;
+  font: 5cqw "Inter Variable";
   color: #b97d33;
 }
 .sky h3 {
-  font: bold 3.4cqw Georgia;
+  font: bold 3.4cqw "Inter Variable";
   color: #126151;
   letter-spacing: 0.1em;
   margin: 1cqw 0;
 }
 .identity {
-  font: bold 2.3cqw Georgia;
+  font: bold 2.3cqw "Inter Variable";
   max-width: 42cqw;
   overflow-wrap: anywhere;
   color: #a43824;
@@ -436,7 +511,7 @@ main:has(.paperChart) .birth {
   font-size: 1.54cqw;
 }
 .palaceName b {
-  font-size: 1.98cqw;
+  font-size: 2.12cqw;
 }
 .palaceName span:first-child {
   color: #99642a;
@@ -448,7 +523,7 @@ main:has(.paperChart) .birth {
 .principals button {
   display: block;
   width: 100%;
-  font: bold 1.98cqw/1.5 Arial;
+  font: bold 1.98cqw/1.5 "Inter Variable";
 }
 .satellites {
   display: grid;
@@ -460,8 +535,35 @@ main:has(.paperChart) .birth {
   display: block;
   text-align: left;
   width: 100%;
-  min-height: 2.58cqw;
-  line-height: 1.15;
+  min-height: 2.67cqw;
+  line-height: 1.32;
+}
+.satellites .bad button {
+  color: #ad3022;
+  text-align: right;
+}
+.satellites .good button {
+  color: #006042;
+}
+.satellites .other {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.7cqw;
+  border-top: 1px solid #d6cdbb;
+  margin-top: 0.5cqw;
+}
+.satellites .other button {
+  width: auto;
+  color: #485468;
+}
+.satellites button {
+  font-weight: 550;
+  font-size: 1.79cqw;
+}
+.satellites .bad {
+  border-left: 1px solid #e5dbca;
 }
 .astroStar:hover,
 .astroStar:focus-visible {
@@ -514,7 +616,8 @@ main:has(.paperChart) .birth {
 }
 #map {
   padding: 0;
-  width: min(98vw, 1300px);
+  width: 98vw;
+  max-height: 98dvh;
 }
 #map::backdrop,
 #explain::backdrop {
@@ -522,7 +625,7 @@ main:has(.paperChart) .birth {
 }
 .pan {
   overflow: auto;
-  max-height: 80svh;
+  height: calc(96dvh - 52px);
   touch-action: pan-x pan-y pinch-zoom;
 }
 #explain {
@@ -540,7 +643,7 @@ main:has(.paperChart) .birth {
   color: #a03e28;
 }
 #interpret em {
-  font: italic 18px/1.45 Georgia;
+  font: italic 18px/1.45 "Inter Variable";
 }
 .chips {
   display: flex;
@@ -552,4 +655,19 @@ main:has(.paperChart) .birth {
   border-radius: 10px;
   padding: 5px 10px;
   font-size: 14px;
+}
+
+.pan > div {
+  position: relative;
+  overflow: clip;
+  margin: auto;
+}
+#map .row {
+  padding: 0 8px;
+}
+#map .row button {
+  font-size: 14px;
+}
+#chart .key {
+  font-size: 12px;
 }

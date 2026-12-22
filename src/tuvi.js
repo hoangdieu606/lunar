@@ -138,7 +138,7 @@ export function starInfo(c, k, j, change) {
   const peers = major(p)
     .filter((t) => t !== s)
     .map((t) => t.name);
-  return `<small>${change ? "Tứ Hóa" : kinds[s.kind]} · ${p.stemBranch}</small><h2>${name}</h2>
+  return `<small>${change ? "Tứ Hóa" : kinds[s.kind]}${groupNames[category(s, change)] ? " · " + groupNames[category(s, change)] : ""} · ${p.stemBranch}</small><h2>${name}</h2>
  <b>Cung ${p.name}${p.isBody ? " · Thân cư" : ""}</b>
  <p>${change ? s.name + " mang " + name + ". Cung này được xem là " : "Theo lối đọc biểu tượng, " + name + " gợi đến "}${description}.</p>
  ${s.brightness ? `<p>Độ sáng của ${s.name} · <b>${s.brightness}</b></p>` : ""}
@@ -147,10 +147,45 @@ export function starInfo(c, k, j, change) {
  <em>${topics[p.name]}</em>
  <button class="action" data-read="${k}">Luận giải cung ${p.name}</button>`;
 }
+// Conventional secondary-star associations. Unclassified stars stay neutral.
+const helpful = new Set(
+  "Thiên Tài|Thiên Thọ|Thiên Giải|Thai Phụ|Đường Phù|Thiếu Dương|Tấu Thư|Thiên Việt|Thiên Mã|Thiên Trù|Ân Quang|Hồng Loan|Thiếu Âm|Hỷ Thần|Văn Xương|Long Trì|Quốc Ấn|Nguyệt Đức|Thiên Y|Thiên Khôi|Hữu Bật|Bát Tọa|Thiên Phúc|Long Đức|Lộc Tồn|Tả Phù|Tam Thai|Phong Cáo|Bác Sỹ|Thiên Đức|Thiên Hỷ|Phúc Đức|Lực Sĩ|Văn Khúc|Phượng Các|Giải Thần|Địa Giải|Thanh Long|Thiên Quý|Thiên Quan|Lưu Niên Văn Tinh".split(
+    "|",
+  ),
+);
+const adverse = new Set(
+  "Thiên Hình|Thiên Không|Cô Thần|Tang Môn|Phi Liêm|Linh Tinh|Thiên La|Quan Phù|Bệnh Phù|Địa Không|Địa Kiếp|Thiên Thương|Kiếp Sát|Phá Toái|Tử Phù|Đại Hao|Thiên Khốc|Thiên Hư|Tuế Phá|Phục Binh|Đà La|Thiên Sứ|Quan Phủ|Hỏa Tinh|Lưu Hà|Bạch Hổ|Kình Dương|Địa Võng|Quả Tú|Điếu Khách|Trực Phù|Tiểu Hao".split(
+    "|",
+  ),
+);
+export function category(s, change = false) {
+  if (change) return s.transformation === "Hóa Kỵ" ? "bad" : "good";
+  if (s.kind === "major" || s.kind === "growth") return s.kind;
+  if (s.group === "auspicious") return "good";
+  if (s.group === "malefic") return "bad";
+  return helpful.has(s.name) ? "good" : adverse.has(s.name) ? "bad" : "other";
+}
+const groupNames = { good: "Cát tinh", bad: "Hung tinh", other: "Trung tính" };
+function groups(p) {
+  const cols = { good: [], bad: [], other: [] };
+  for (const s of p.stars) {
+    cols[category(s)]?.push(starButton(p, s));
+    if (s.transformation) cols[category(s, true)].push(starButton(p, s, true));
+  }
+  return Object.entries(cols)
+    .map(([key, buttons]) =>
+      key === "other" && !buttons.length
+        ? ""
+        : `<div class="${key}" aria-label="${groupNames[key]}">${buttons.join("")}</div>`,
+    )
+    .join("");
+}
 function starButton(p, s, change = false) {
   const j = p.stars.indexOf(s);
   const tone = change
-    ? "jade"
+    ? category(s, true) === "good"
+      ? "jade"
+      : "fire"
     : s.kind === "major"
       ? ["ink", "fire", "jade", "gold", "blue"][
           [
@@ -178,15 +213,6 @@ export function board(c, date) {
   const cells = [5, 6, 7, 8, 4, 9, 3, 10, 2, 1, 0, 11]
     .map((k) => {
       const p = c.palaces[k];
-      const minor = p.stars
-        .filter((s) => !["major", "growth"].includes(s.kind))
-        .map((s) => starButton(p, s));
-      minor.push(
-        ...p.stars
-          .filter((s) => s.transformation)
-          .map((s) => starButton(p, s, true)),
-      );
-      const split = Math.ceil(minor.length / 2);
       const growth = p.stars.find((s) => s.kind === "growth");
       return `<div class="palace" data-cell="${k}">
  <button data-palace="${k}" class="palaceName"><span>${p.stemBranch[0]}.${p.branch}</span><b>${p.name}</b><span>${ages.get(k)}</span></button>
@@ -195,7 +221,7 @@ export function board(c, date) {
      .map((s) => starButton(p, s))
      .join("") || "<span>Vô chính diệu</span>"
  }</div>
- <div class="satellites"><div>${minor.slice(0, split).join("")}</div><div>${minor.slice(split).join("")}</div></div>
+ <div class="satellites">${groups(p)}</div>
  <div class="foot">${growth ? starButton(p, growth) : ""}${p.isBody ? "<b>THÂN</b>" : ""}${p.tuan ? "<span>Tuần</span>" : ""}${p.triet ? "<span>Triệt</span>" : ""}</div></div>`;
     })
     .join("");
@@ -216,13 +242,12 @@ export function board(c, date) {
   return `<div class="paperChart"><div class="sky"><div class="seal">✧</div><h3>LÁ SỐ TỬ VI</h3><div class="identity"></div><dl>${entries.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></div>${cells}</div>`;
 }
 function result({ c, date, different }) {
-  return `<div class="row"><h2>Lá số Tử Vi</h2><button id="expand" class="tag">Phóng to ⤢</button></div>
+  return `<div class="chartTools row"><b class="leftKey">Cát tinh</b><b class="rightKey">Hung tinh</b><button id="expand" class="tag">Toàn màn hình ⤢</button></div><div class="viewport"><div class="frame">${board(c, date)}</div></div>
 ${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
-<p>Chạm tên cung để đọc luận giải. Chạm tên sao trên lá số hoặc trong cung để tra ý nghĩa.</p>
-<div class="frame">${board(c, date)}</div>
+<p>Chạm cung hoặc sao để xem luận giải. Sao trung tính nằm ở hàng riêng dưới hai cột.</p>
 <p class="key">Số góc phải là tuổi bắt đầu đại vận.<br>M · Miếu　V · Vượng　Đ · Đắc　B · Bình　H · Hãm</p>
 ${overview(c)}
-<dialog id="map"><div class="row"><button id="close">Đóng ×</button><button id="minus">−</button><output id="scale"></output><button id="plus">+</button></div><div class="pan"></div></dialog>
+<dialog id="map"><div class="row"><button id="close">Đóng ×</button><button id="minus">−</button><button id="fit">Vừa màn hình</button><button id="plus">+</button></div><div class="pan"></div></dialog>
 <dialog id="explain"><button id="dismiss">Đóng ×</button><div id="interpret"></div><p>Diễn giải theo quan niệm Tử vi, chỉ để tham khảo.</p></dialog>
 <button id="edit" class="tag">Sửa thông tin sinh</button>`;
 }
@@ -246,11 +271,13 @@ export function showChart(view) {
 <div class="pair"><label>Giờ sinh<input type="time" name="time" required></label><label>Giới tính<select name="gender" required><option value="">Chọn</option><option value="male">Nam</option><option value="female">Nữ</option></select></label></div>
 <p>Giờ Tý từ 23:00 đến 00:59. Lá số giữ ngày sinh đã nhập sau 23 giờ.</p>
 <button class="action" type="submit">Xem</button><div role="alert" class="red"></div></form>
-<div id="chart"></div><p>Lập lá số bằng <a href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a> (UTC+7). Luận giải dựa trên biểu tượng chính tinh để tham khảo và tự suy ngẫm, không dự báo tương lai. Dữ liệu sinh chỉ giữ trong bộ nhớ khi mở trang.</p>`;
+<div id="chart"></div><p>Lập lá số bằng <a href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a> (UTC+7). Cách chia cát và hung tinh dùng nhóm của thư viện và bảng bổ sung của ứng dụng, có thể khác theo trường phái. Luận giải dựa trên biểu tượng chính tinh để tham khảo và tự suy ngẫm, không dự báo tương lai. Dữ liệu sinh chỉ giữ trong bộ nhớ khi mở trang.</p>`;
   const form = $("form"),
     out = $("#chart");
   for (const [k, v] of Object.entries(draft)) form.elements[k].value = v;
+  let observer;
   function reset() {
+    observer?.disconnect();
     const am = form.elements.calendar.value === "lunar";
     $("#leap").hidden = !am;
     form.elements.day.max = am ? 30 : 31;
@@ -292,20 +319,61 @@ export function showChart(view) {
         else if (read) show(+read.dataset.read);
       };
       $("#dismiss").onclick = () => dialog.close();
-      let width = 960;
-      function zoom(delta) {
-        width = Math.min(1560, Math.max(640, width + delta));
-        $(".pan .frame").style.width = width + "px";
-        $("#scale").value = Math.round(width / 9.6) + "%";
+      const container = $(".viewport"),
+        pan = $(".pan");
+      let factor = 1;
+      function fit(host, multiplier) {
+        const frame = host.querySelector(".frame");
+        if (!frame || !host.clientWidth) return;
+        if (host === container)
+          host.style.setProperty(
+            "--ratio",
+            frame.offsetWidth + "/" + frame.offsetHeight,
+          );
+        const ratio =
+          Math.min(
+            (host.clientWidth - 1) / frame.offsetWidth,
+            (host.clientHeight - 1) / frame.offsetHeight,
+          ) * multiplier;
+        frame.style.transform = "scale(" + ratio + ")";
+        if (host === pan) {
+          frame.parentElement.style.width =
+            Math.ceil(frame.offsetWidth * ratio) + "px";
+          frame.parentElement.style.height =
+            Math.ceil(frame.offsetHeight * ratio) + "px";
+          frame.style.left = "0";
+        } else
+          frame.style.left =
+            Math.max(0, (host.clientWidth - frame.offsetWidth * ratio) / 2) +
+            "px";
+      }
+      function layout() {
+        fit(container, 1);
+        fit(pan, factor);
+      }
+      observer = new ResizeObserver(layout);
+      observer.observe(container);
+      observer.observe(container.firstElementChild);
+      observer.observe(pan);
+      layout();
+
+      function zoom(value) {
+        factor = Math.min(8, Math.max(1, value));
+        layout();
+        if (factor === 1) pan.scrollTo(0, 0);
       }
       $("#expand").onclick = () => {
-        if (!$(".pan").children.length)
-          $(".pan").append($(".frame").cloneNode(true));
-        zoom(0);
+        if (!pan.children.length) {
+          const sheet = document.createElement("div");
+          sheet.append(container.firstElementChild.cloneNode(true));
+          pan.append(sheet);
+        }
         $("#map").showModal();
+        zoom(1);
       };
-      $("#minus").onclick = () => zoom(-160);
-      $("#plus").onclick = () => zoom(160);
+      $("#fit").onclick = () => zoom(1);
+      $("#minus").onclick = () => zoom(factor / 1.4);
+      $("#plus").onclick = () => zoom(factor * 1.4);
       $("#close").onclick = () => $("#map").close();
       $("#edit").onclick = () => form.scrollIntoView();
       out.scrollIntoView();

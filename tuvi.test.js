@@ -95,3 +95,35 @@ test("Tra cứu chính tinh, phụ tinh, vòng sao và Tứ Hóa trong 60 năm s
     }
   }
 });
+
+import { category } from "./src/tuvi.js";
+test("Cát và hung tinh được xếp theo tính chất, độc lập thứ tự sao", () => {
+  for (const name of ["Thiên Việt", "Thiên Phúc", "Thiên Hỷ", "Long Đức"])
+    assert.equal(category({ name }), "good");
+  for (const name of ["Địa Không", "Địa Kiếp", "Tang Môn", "Cô Thần"])
+    assert.equal(category({ name }), "bad");
+  assert.equal(category({ name: "Đào Hoa" }), "other");
+  assert.equal(category({ transformation: "Hóa Kỵ" }, true), "bad");
+  assert.equal(category({ transformation: "Hóa Lộc" }, true), "good");
+  const { c, date } = birthChart({
+    year: 1993,
+    month: 6,
+    day: 6,
+    time: "12:00",
+    gender: "male",
+  });
+  const html = board(c, date);
+  for (const side of ["good", "bad"]) {
+    const cols = [
+      ...html.matchAll(
+        new RegExp('<div class="' + side + '"[^>]*>(.*?)</div>', "gs"),
+      ),
+    ];
+    assert.equal(cols.length, 12);
+    for (const col of cols)
+      for (const [, j, k, change] of col[1].matchAll(
+        /data-star="(\d+)" data-k="(\d+)" data-change="(true|false)"/g,
+      ))
+        assert.equal(category(c.palaces[k].stars[j], change === "true"), side);
+  }
+});

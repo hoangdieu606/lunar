@@ -35,3 +35,5 @@ Sau khi sửa JS cần build lại. Có thể phục vụ riêng thư mục web 
 - Phần đọc Mệnh, Thân, chính tinh và Tứ Hóa là diễn giải biểu tượng do ứng dụng biên soạn. Không dùng để dự báo hay quyết định y tế, tài chính. Biểu mẫu sinh chỉ nằm trong bộ nhớ của trang.
 
 Lá số tương tác hiển thị 12 cung, các vòng sao, đại vận và dấu Tuần, Triệt theo Nhật Nguyệt. Chạm vào nền hoặc tiêu đề cung để xem luận giải, chọn tên sao để xem ý nghĩa. Bản phóng to dùng cùng dữ liệu và thao tác. Màu chữ hỗ trợ phân biệt tên sao. Phần giải nghĩa ngắn trong src/stars.js do ứng dụng biên soạn, không phải nguyên văn sách cổ.
+
+Lá số dùng Inter Variable có hỗ trợ tiếng Việt, kèm giấy phép trong web/Inter-LICENSE.txt. Cột trái là cát tinh, cột phải là hung tinh. Ưu tiên nhóm auspicious/malefic của Nhật Nguyệt, sau đó tra bảng bổ sung trong src/tuvi.js. Hóa Kỵ nằm bên phải, ba hóa còn lại bên trái. Các sao tùy cách cục được để riêng, chính tinh ở đầu cung và vòng Tràng Sinh ở chân cung. Đây là quy ước trình bày để tra cứu.
