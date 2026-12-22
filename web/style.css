@@ -444,9 +444,25 @@ main:has(.paperChart) .birth {
     repeating-radial-gradient(circle, #b5802610 0 1px, transparent 1px 5cqw),
     #faf3e5;
 }
-.seal {
-  font: 5cqw "Inter Variable";
-  color: #b97d33;
+.sky[data-overview] {
+  cursor: pointer;
+}
+.sky:hover,
+.sky:focus-within {
+  box-shadow: inset 0 0 0 0.32cqw #c08e40;
+}
+.paperChart .summaryButton {
+  justify-self: center;
+  margin-top: 2.3cqw;
+  background: #155747;
+  color: #fffaf1;
+  padding: 1cqw 2.5cqw;
+  font-size: 2.2cqw;
+  font-weight: 650;
+  border-radius: 4cqw;
+}
+.sky:hover .summaryButton {
+  background: #0f4137;
 }
 .sky h3 {
   font: bold 3.4cqw "Inter Variable";
@@ -627,18 +643,98 @@ main:has(.paperChart) .birth {
   touch-action: pan-x pan-y pinch-zoom;
 }
 #explain {
-  width: min(94vw, 465px);
-  max-height: 85svh;
+  width: min(94vw, 510px);
+  max-height: 88dvh;
   text-align: left;
-  padding: 0 22px 15px;
+  --pad: clamp(14px, 4.5vw, 24px);
+  padding: 0 var(--pad) 14px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
 }
-#dismiss {
-  display: block;
-  margin-left: auto;
+.readerBar {
+  display: flex;
+  align-items: center;
+  margin: 0 calc(-1 * var(--pad)) 12px;
+  padding: 2px 8px;
   position: sticky;
   top: 0;
+  z-index: 1;
   background: #fffaf1;
+  font-size: 14px;
+  border-bottom: 1px solid #e4dece;
+}
+.readerBar button {
+  min-height: 44px;
+}
+#dismiss {
+  margin-left: auto;
   color: #a03e28;
+}
+#interpret h2 {
+  line-height: 1.25;
+  margin: 6px 0;
+  text-wrap: balance;
+}
+#interpret h3 {
+  font-size: 17px;
+  margin: 21px 0 8px;
+}
+#interpret p,
+.readLink {
+  color: #374e46;
+  font-size: 15px;
+  line-height: 1.6;
+}
+#interpret .subtitle {
+  margin: 0 0 14px;
+  color: #785427;
+  font-size: 14px;
+  font-weight: 600;
+}
+.insight {
+  background: #e9f1e7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+}
+.insight > :first-child {
+  margin-top: 0;
+}
+.insight > p:last-child {
+  margin-bottom: 0;
+}
+.readLink {
+  width: 100%;
+  text-align: left;
+  border-radius: 0;
+  font-weight: 400;
+  border-top: 1px solid #e5dfcf;
+  padding: 12px 24px 12px 0;
+  position: relative;
+}
+.readLink > span:first-child {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 3px;
+  color: #155747;
+}
+.readLink::after {
+  content: "›";
+  color: #946632;
+  font-size: 23px;
+  position: absolute;
+  top: 8px;
+  right: 3px;
+}
+.readingSources {
+  margin-top: 12px;
+  border-bottom: 1px solid #e5dfcf;
+}
+#interpret .chips {
+  margin: 14px 0;
+}
+#interpret .chips button {
+  min-height: 40px;
 }
 #interpret em {
   font: italic 18px/1.45 "Inter Variable";

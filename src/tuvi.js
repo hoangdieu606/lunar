@@ -1,7 +1,14 @@
-import { elements, elementOf, elementSource } from "./star-elements.js";
+import { elements, elementOf, khoaNote } from "./star-elements.js";
 import { glossary } from "./stars.js";
-import { decadeLuck } from "@nhatnguyet/tu-vi";
-import { castZiWei } from "@nhatnguyet/tu-vi";
+import { castZiWei, decadeLuck } from "@nhatnguyet/tu-vi";
+import {
+  major,
+  reading,
+  overview,
+  changeText,
+  sources,
+} from "./tuvi-reading.js";
+export { reading, overview };
 import { lunarToSolar } from "@nhatnguyet/am-lich";
 import { lunar, min, max, today, branches } from "./calendar.js";
 
@@ -49,7 +56,7 @@ const topics = {
   "Phu Thê": "Bạn cần điều gì để cảm thấy được lắng nghe trong tình yêu?",
   "Huynh Đệ": "Bạn và anh chị em thường chia sẻ trách nhiệm ra sao?",
 };
-const major = (p) => p.stars.filter((s) => s.kind === "major");
+
 const fmt = (s) => s.split("-").reverse().join("/");
 const pad = (n) => String(n).padStart(2, "0");
 const same = (a, b) =>
@@ -85,46 +92,13 @@ export function birthChart(v) {
     );
   return { c, date, different: !same(c.lunar, lunar(date)) };
 }
-export function reading(c, index) {
-  const p = c.palaces[index],
-    opposite = c.palaces[(index + 6) % 12];
-  const own = major(p),
-    stars = own.length ? own : major(opposite);
-  return `<small>${p.stemBranch} ${index === c.bodyPalace ? " · Thân cư" : ""}</small>
-<h3>Cung ${p.name}</h3>
-<p>Đại vận ${decadeLuck(c).find((d) => d.palaceIndex === index).fromAge}–${decadeLuck(c).find((d) => d.palaceIndex === index).toAge} tuổi mụ${p.tuan ? " · Tuần" : ""}${p.triet ? " · Triệt" : ""}</p><em>${topics[p.name]}</em>
-${own.length ? "" : `<p>Vô chính diệu. Cung này không có chính tinh nên phần đọc tham khảo cung ${opposite.name} đối diện.</p>`}
-${stars
-  .map(
-    (s) =>
-      `<p><b data-element="${elementOf(s.name)}">${s.name}</b>${[
-        s.brightness,
-        s.transformation,
-      ]
-        .filter(Boolean)
-        .map((t) => " · " + t)
-        .join("")}<br>Trong Tử vi, sao này gợi đến ${symbols[s.name]}.</p>`,
-  )
-  .join("")}
-`;
-}
 const transformations = {
   "Hóa Lộc": "nơi dễ nhận ra cơ hội và điều mình trân trọng",
   "Hóa Quyền": "nơi bạn có thể muốn chủ động và nhận trách nhiệm",
-  "Hóa Khoa": "nơi việc học hỏi, chia sẻ kiến thức được coi trọng",
+  "Hóa Khoa":
+    "nơi việc học, khả năng diễn đạt và uy tín có thể giúp tháo gỡ vướng mắc",
   "Hóa Kỵ": "nơi nên chậm lại, làm rõ kỳ vọng và tránh suy diễn",
 };
-function overview(c) {
-  const life = c.palaces[c.lifePalace],
-    body = c.palaces[c.bodyPalace];
-  const stars = major(life).map((s) => s.name);
-  const changes = c.palaces.flatMap((p, k) =>
-    p.stars.filter((s) => s.transformation).map((s) => ({ k, s, p })),
-  );
-  return `<details class="sources"><summary>Tổng quan Mệnh, Thân và Tứ Hóa</summary>
-<p>${stars.length ? "Cung Mệnh có " + stars.join(" và ") + "." : "Mệnh vô chính diệu, tham khảo thêm cung Thiên Di."} ${life === body ? "Thân và Mệnh cùng cung. Theo cách đọc này, tính cách và cách hành động được xem xét cùng nhau." : "Thân cư " + body.name + ". Theo cách đọc này, đây là chủ đề dễ thể hiện qua hành động và lựa chọn hằng ngày."}</p>
-${changes.map(({ k, s, p }) => `<button class="result" data-read="${k}"><span data-element="${elementOf(s.name)}">${s.name}</span> · <span data-element="${elementOf(s.transformation)}">${s.transformation}</span> ›</button><p>Cung ${p.name} được xem là ${transformations[s.transformation]}.</p>`).join("")}</details>`;
-}
 const kinds = {
   major: "Chính tinh",
   minor: "Phụ tinh",
@@ -143,10 +117,11 @@ export function starInfo(c, k, j, change) {
     .filter((t) => t !== s)
     .map((t) => t.name);
   return `<small>${change ? "Tứ Hóa" : kinds[s.kind]}${groupNames[category(s, change)] ? " · " + groupNames[category(s, change)] : ""} · ${p.stemBranch}</small><h2>${name} <span class="elementName" data-element="${elementOf(name)}">Hành ${elementOf(name)}</span></h2>
- <b>Cung ${p.name}${p.isBody ? " · Thân cư" : ""}</b>
- <p>${change ? s.name + " mang " + name + ". Cung này được xem là " : "Theo lối đọc biểu tượng, " + name + " gợi đến "}${description}.</p>
+ <b>Cung ${p.name}${p.isBody ? " · Thân đóng tại đây" : ""}</b>
+ <p>${change ? "Cung này được xem là " : "Theo lối đọc biểu tượng, " + name + " gợi đến "}${description}.</p>
  ${s.brightness ? `<p>Độ sáng của ${s.name} · <b>${s.brightness}</b></p>` : ""}
- ${!change && s.transformation ? `<p>${s.transformation} · ${transformations[s.transformation]}.</p>` : ""}
+ ${s.transformation ? `<p>${changeText(p, s)}</p>` : ""}
+ ${name === "Hóa Khoa" ? khoaNote : ""}
  ${peers.length ? `<p>Chính tinh đồng cung · ${peers.join(", ")}</p>` : ""}
  <em>${topics[p.name]}</em>
  <button class="action" data-read="${k}">Luận giải cung ${p.name}</button>`;
@@ -229,16 +204,19 @@ export function board(c, date) {
     ["Mệnh tại", branches[c.lifePalace]],
     ["Thân cư", c.palaces[c.bodyPalace].name],
   ];
-  return `<div class="paperChart"><div class="sky"><div class="seal">✧</div><h3>LÁ SỐ TỬ VI</h3><div class="identity"></div><dl>${entries.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${legend()}</div>${cells}</div>`;
+  return `<div class="paperChart"><div class="sky" data-overview><h3>LÁ SỐ TỬ VI</h3><div class="identity"></div><dl>${entries.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${legend()}<button class="summaryButton" type="button" aria-label="Đọc tổng quan lá số">Đọc tổng quan ›</button></div>${cells}</div>`;
 }
 function result({ c, date, different }) {
   return `<div class="chartTools row"><b>← Cát và trung tính</b><b>Hung →</b><button id="expand" class="tag">Phóng to ⤢</button></div><div class="viewport"><div class="frame">${board(c, date)}</div></div>
 ${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
-<p>Chạm cung hoặc sao để xem luận giải. Màu tên sao theo <a href="${elementSource}" target="_blank" rel="noopener">bảng ngũ hành</a>.</p>
+<p>Chạm ô giữa để đọc tổng quan, chọn cung để xem luận giải hoặc chạm tên sao để tra cứu.</p>
 <p class="key">Số góc phải là tuổi bắt đầu đại vận.<br>M · Miếu　V · Vượng　Đ · Đắc　B · Bình　H · Hãm</p>
-${overview(c)}
+<button class="tag" data-overview>Tổng quan lá số</button>
 <dialog id="map"><div class="row"><button id="close">Đóng ×</button><button id="minus">−</button><button id="fit">Vừa màn hình</button><button id="plus">+</button></div><div class="pan"></div></dialog>
-<dialog id="explain"><button id="dismiss">Đóng ×</button><div id="interpret"></div><p>Diễn giải theo quan niệm Tử vi, chỉ để tham khảo.</p></dialog>
+<dialog id="explain">
+<div class="readerBar"><button id="previous">‹ Quay lại</button><button data-overview>Tổng quan</button><button id="dismiss" autofocus>Đóng ×</button></div>
+<div id="interpret"></div>
+${sources()}<p>Luận giải theo quan niệm Tử Vi để tham khảo và tự suy ngẫm.</p></dialog>
 <button id="edit" class="tag">Sửa thông tin sinh</button>`;
 }
 let draft = {};
@@ -286,27 +264,80 @@ export function showChart(view) {
       const { c } = model;
       $(".identity").textContent = draft.fullName.trim();
       const dialog = $("#explain");
-      function show(k, star) {
+      const content = $("#interpret");
+      const previous = $("#previous");
+      const trail = [];
+      const sourcePanel = $(".readingSources");
+      function show({
+        k = null,
+        star,
+        scroll = 0,
+        changes = false,
+        references = false,
+      }) {
         const p = c.palaces[k];
         out
           .querySelectorAll("[data-cell]")
           .forEach((cell) =>
             cell.classList.toggle("focus", +cell.dataset.cell === k),
           );
-        $("#interpret").innerHTML = star
-          ? starInfo(c, k, +star.dataset.star, star.dataset.change === "true")
-          : reading(c, k) +
-            `<p>Tam hợp · ${c.palaces[(k + 4) % 12].name} và ${c.palaces[(k + 8) % 12].name}<br>Xung chiếu · ${c.palaces[(k + 6) % 12].name}</p><h3>Tra sao trong cung</h3><div class="chips">${p.stars.map((s) => starButton(p, s) + (s.transformation ? starButton(p, s, true) : "")).join("")}</div>`;
+        previous.hidden = !trail.length;
+        $(".readerBar [data-overview]").hidden = k === null;
+        if (k === null) {
+          content.innerHTML = overview(c);
+          $(".readerName").textContent =
+            draft.fullName.trim() || "Lá số của bạn";
+        } else if (star) {
+          content.innerHTML = starInfo(
+            c,
+            k,
+            +star.star,
+            star.change === "true",
+          );
+        } else {
+          content.innerHTML =
+            reading(c, k) +
+            `<h3>Tra sao trong cung</h3><div class="chips">${p.stars.map((s) => starButton(p, s) + (s.transformation ? starButton(p, s, true) : "")).join("")}</div>`;
+        }
+        if (changes) $(".changes").open = true;
+        sourcePanel.open = references;
+        dialog.setAttribute(
+          "aria-label",
+          k === null
+            ? "Tổng quan lá số"
+            : content.querySelector("h2").textContent,
+        );
         if (!dialog.open) dialog.showModal();
-        dialog.scrollTop = 0;
+        $("#dismiss").focus({ preventScroll: true });
+        dialog.scrollTop = scroll;
       }
+      let current;
+      function navigate(page) {
+        if (dialog.open) {
+          trail.push({
+            ...current,
+            scroll: dialog.scrollTop,
+            changes: $(".changes")?.open,
+            references: sourcePanel.open,
+          });
+        } else {
+          trail.length = 0;
+        }
+        current = page;
+        show(page);
+      }
+      previous.onclick = () => {
+        current = trail.pop();
+        show(current);
+      };
       out.onclick = (e) => {
         const star = e.target.closest("[data-star]");
         const cell = e.target.closest("[data-cell]");
         const read = e.target.closest("[data-read]");
-        if (star) show(+star.dataset.k, star);
-        else if (cell) show(+cell.dataset.cell);
-        else if (read) show(+read.dataset.read);
+        if (star) navigate({ k: +star.dataset.k, star: { ...star.dataset } });
+        else if (cell) navigate({ k: +cell.dataset.cell });
+        else if (read) navigate({ k: +read.dataset.read });
+        else if (e.target.closest("[data-overview]")) navigate({});
       };
       $("#dismiss").onclick = () => dialog.close();
       const container = $(".viewport"),
