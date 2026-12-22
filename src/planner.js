@@ -26,23 +26,10 @@ export function upcoming(e, from) {
   }
   return result;
 }
-const base = "https://baochinhphu.vn/";
 export const breaks = {
-  2025: [
-    "01-25",
-    "02-02",
-    "tet-nguyen-dan-at-ty-2025-thu-tuong-dong-y-nghi-9-ngay-lien-tuc-102241126202134613.htm",
-  ],
-  2026: [
-    "02-14",
-    "02-22",
-    "bo-noi-vu-thong-bao-lich-nghi-tet-am-lich-va-nghi-le-quoc-khanh-nam-2026-102251017095507785.htm",
-  ],
-  2027: [
-    "02-04",
-    "02-10",
-    "nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm",
-  ],
+  2025: ["01-25", "02-02"],
+  2026: ["02-14", "02-22"],
+  2027: ["02-04", "02-10"],
 };
 export function tet(y) {
   const d = solar({ year: +y, month: 1, day: 1, leap: false }),
@@ -51,7 +38,6 @@ export function tet(y) {
     d,
     start: b && y + "-" + b[0],
     end: b && y + "-" + b[1],
-    link: b && base + b[2],
   };
 }
 const fixed = {

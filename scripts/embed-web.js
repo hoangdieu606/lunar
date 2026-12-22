@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-// Expo's WebView receives one document. Only the user-opened references need a network.
+// Expo's WebView receives one document. The optional public feed is fetched by the native app.
 const read = (name, encoding = "utf8") =>
   readFileSync(new URL("../web/" + name, import.meta.url), encoding);
 

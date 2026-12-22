@@ -1,5 +1,5 @@
+import { patternSection } from "./tuvi-patterns.js";
 import { decadeLuck } from "@nhatnguyet/tu-vi";
-import { elementSource, khoaNote } from "./star-elements.js";
 import { glossary } from "./stars.js";
 import { palaceText, bodyText, traits, changeNuance } from "./palace-text.js";
 
@@ -13,11 +13,6 @@ import {
   synthesis,
   practice,
 } from "./tuvi-context.js";
-import {
-  patternSection,
-  classicSource,
-  librarySource,
-} from "./tuvi-patterns.js";
 import { linkedReading } from "./tuvi-interactions.js";
 import { currentYear } from "./tuvi-periods.js";
 export { major };
@@ -262,7 +257,7 @@ export function reading(c, index) {
   ${p.isBody ? `<p><b>Thân cư ${p.name}.</b> ${bodyText[p.name]}</p>` : ""}</details>
   ${patternSection(c, index)}
   <details><summary>Căn cứ của cung ${p.name}</summary>
-  <p>Nhật Nguyệt an cung tại ${p.stemBranch}. ${source === p ? "Chính tinh tọa thủ" : "Chỉ tham khảo chính tinh ở " + source.name}, giữ độ sáng tại vị trí gốc. Hai cung tam hợp cách 4 và 8 ô, đối cung cách 6 ô.</p>
+  <p>Cung an tại ${p.stemBranch}. ${source === p ? "Chính tinh tọa thủ" : "Chỉ tham khảo chính tinh ở " + source.name}, giữ độ sáng tại vị trí gốc. Hai cung tam hợp cách 4 và 8 ô, đối cung cách 6 ô.</p>
   <p>${p.stars
     .filter((s) => s.kind !== "major" && s.kind !== "growth")
     .map((s) => color(s.name))
@@ -275,7 +270,7 @@ export function reading(c, index) {
     )
     .join("")}
   <p>Ưu tiên sao mang hóa và các bộ sao thực sự đồng cung. Cách đọc thuận, nghịch và ví dụ là gợi ý biên soạn của Lịch Việt. Có thể tra từng sao bên dưới.</p>
-  <a class="citation" href="${librarySource("chieu-sau")}" target="_blank" rel="noopener">Đối chiếu cách xác định cung chiếu</a></details>`;
+  </details>`;
 }
 
 // Read Mệnh against Thiên Di only when the two sides have their own stars.
@@ -442,16 +437,4 @@ export function overview(c) {
     .join("")}
   <details class="changes"><summary>Tứ Hóa năm sinh · ${c.yearPillar}</summary>
   ${changes.map(({ p, s }) => link(p, `${color(s.transformation)} · ${p.name}`, `${color(s.name)} mang ${color(s.transformation)}. ${palaceText[p.name][s.transformation]}`)).join("")}</details>`;
-}
-
-export function sources() {
-  return `<details class="readingSources"><summary>Cách luận và nguồn tham khảo</summary>
-  <p><b>Dữ liệu · <a target="_blank" rel="noopener" href="https://nhatnguyet.org">Nhật Nguyệt (nhatnguyet.org)</a>.</b> Vị trí cung, sao, độ sáng và Tứ Hóa lấy từ <a target="_blank" rel="noopener" href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a>. Theo lối an sao Tử Vi Đẩu Số Tân Biên của gói, giờ Việt Nam UTC+7, giữ ngày đã nhập khi sinh lúc 23 giờ. Cách an Hỏa Linh và Tứ Hóa có dị bản.</p>
-  <p><b>Đối chiếu phép tính</b> · <a target="_blank" rel="noopener" href="${librarySource("cach-cuc")}">Cách cục</a> · <a target="_blank" rel="noopener" href="${librarySource("cach-cuc-toan-thu")}">Chú văn</a> · <a target="_blank" rel="noopener" href="${librarySource("chieu-sau")}">Cung chiếu và đại vận</a> · <a target="_blank" rel="noopener" href="${librarySource("luu-nien")}">Hạn năm, tháng</a> · <a target="_blank" rel="noopener" href="${librarySource("luu-sao")}">Sao lưu</a>.</p>
-  <p>Mệnh lấy hành của nạp âm năm sinh. Cục lấy hành của tên cục. Xét vòng Kim → Thủy → Mộc → Hỏa → Thổ → Kim, mỗi hành sinh hành kế tiếp và khắc hành cách hai bước.</p>
-  <p>Ý nghĩa sao tham khảo <a target="_blank" rel="noopener" href="${classicSource}">Tử Vi Đẩu Số Toàn Thư, quyển I</a>. Các ví dụ, cách kết hợp sao và lời gợi ý do ứng dụng biên soạn, có chọn lọc một số phụ tinh nổi bật.</p>
-  <p>Đọc thêm trên Tra Cứu Tử Vi về <a target="_blank" rel="noopener" href="https://tracuutuvi.com/cung-than-trong-tu-vi.html">cung Thân</a>, <a target="_blank" rel="noopener" href="https://tracuutuvi.com/tam-phuong-tu-chinh.html">tam phương tứ chính</a>, <a target="_blank" rel="noopener" href="https://tracuutuvi.com/menh-vo-chinh-dieu.html">Mệnh vô chính diệu</a> và <a target="_blank" rel="noopener" href="https://tracuutuvi.com/tuan-triet.html">Tuần, Triệt</a>.</p>
-  <p>Lời giải do Lịch Việt biên soạn theo quy tắc. Chú văn cách cục trích theo gói. Phần nguồn của chính tinh và Tứ Hóa trích ngắn từ Chư tinh vấn đáp luận, quyển I. Những ví dụ hiện đại là gợi ý tự suy ngẫm, không có giá trị dự báo khoa học.</p>
-  <p>Màu sao dựa trên <a href="${elementSource}" target="_blank" rel="noopener">bảng ngũ hành lasotuvi</a>, ngoại trừ Hóa Khoa.</p>
-  ${khoaNote}</details>`;
 }

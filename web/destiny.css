@@ -1,0 +1,503 @@
+.destiny {
+  margin: 0 auto;
+  width: 100%;
+  text-align: left;
+}
+.destiny.home {
+  max-width: 920px;
+}
+.destiny.single {
+  max-width: 590px;
+}
+.destinyTop,
+.destinyTop > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.destinyTop {
+  justify-content: space-between;
+  margin: 0 0 14px;
+}
+.destinyTop h1 {
+  font-size: 28px;
+}
+.destinyTop button {
+  min-height: 38px;
+}
+.destinyGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+.destinyGroup {
+  border-radius: 21px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-cell);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+.groupTitle {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 26px 20px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(115deg, #212948, #353d61 74%, #212746);
+}
+.east .groupTitle {
+  background: linear-gradient(115deg, #123f3e, #225853 70%, #163936);
+}
+body[data-theme] .groupTitle h2 {
+  font-size: clamp(17px, 4.5vw, 22px);
+  color: #fff2d8;
+  letter-spacing: 0;
+}
+.directoryArt {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 135px;
+  color: #ffda90;
+  z-index: -1;
+}
+.destinyGroup button {
+  color: var(--text-primary);
+  width: 100%;
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: 32px 1fr 16px;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  min-height: 59px;
+  font-size: 15px;
+  padding: 10px 20px;
+}
+.destinyGroup button + button {
+  border-top: 1px solid var(--border-divider);
+}
+.destinyGroup button svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.destinyGroup button span:last-child {
+  font-size: 22px;
+  color: var(--text-muted);
+  font-weight: 400;
+  text-align: right;
+}
+.destinyGroup button small,
+.destiny .feature small,
+.destiny .informal,
+.destiny .birthSource {
+  text-transform: none;
+  letter-spacing: normal;
+  display: block;
+  font: 400 12px/1.6 var(--font-sans);
+  color: var(--text-muted);
+}
+.destiny .informal,
+.destiny .birthSource {
+  text-align: center;
+}
+.destiny .feature {
+  padding: 22px;
+  border-radius: 20px;
+}
+.destiny .feature > small,
+.signBody > small:first-child,
+.toolResult > small {
+  color: var(--gold);
+  font-weight: 600;
+}
+.destiny .feature h1 {
+  font-size: clamp(22px, 5vw, 28px);
+  margin: 4px 0 18px;
+}
+.feature h2 {
+  font-size: 21px;
+  padding: 6px 0;
+}
+.feature h3 {
+  margin: 14px 0 3px;
+  font: 650 16px/1.5 var(--font-sans);
+  color: var(--text-primary);
+}
+.feature p,
+.feature .thought {
+  font: 400 14px/1.75 var(--font-sans);
+  margin: 5px 0 13px;
+}
+.feature .thought {
+  margin: 10px 0 14px;
+  background: var(--gold-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.chooseSigns,
+.segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.chooseSigns.east {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.chooseSigns button,
+.segments button {
+  border-radius: 10px;
+  padding: 6px 1px;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-divider);
+  font-size: clamp(11px, 3vw, 14px);
+  font-weight: 550;
+}
+.segments {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+}
+.segments button {
+  font-size: 14px;
+}
+.chooseSigns button[aria-pressed="true"],
+.segments button[aria-pressed="true"] {
+  color: var(--gold);
+  background: var(--gold-soft);
+  border-color: var(--border-active);
+}
+.signBody,
+.toolResult {
+  border-top: 1px solid var(--border-divider);
+  margin-top: 18px;
+  padding-top: 16px;
+  overflow-wrap: anywhere;
+}
+.destinyForm {
+  display: grid;
+  gap: 14px;
+}
+.destinyForm label {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  font-size: 13px;
+  margin: 0;
+  min-width: 0;
+}
+.destinyForm input,
+.destinyForm select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-cell);
+  color: var(--text-primary);
+  background: var(--bg-panel);
+  border-radius: 11px;
+  margin: 0;
+  padding: 9px 10px;
+  font-size: 16px;
+  height: 46px;
+}
+.destinyForm input::-webkit-date-and-time-value {
+  text-align: left;
+  min-width: 0;
+}
+.destinyForm .fieldPair {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 10px;
+  align-items: end;
+}
+.destinyForm .action {
+  margin: 0;
+}
+.destinyForm [role="alert"]:empty {
+  display: none;
+}
+.destinyForm [role="alert"] {
+  color: var(--warn-text);
+  font-size: 14px;
+}
+.destinyForm .inlineCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.destinyForm .inlineCheck input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+.feature summary {
+  padding-block: 10px;
+  cursor: pointer;
+}
+.feature .numberEntry,
+.feature .drawn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.feature .numberEntry + .numberEntry,
+.feature .drawn + .drawn {
+  border-top: 1px solid var(--border-divider);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.numberEntry > b {
+  background: var(--gold-soft);
+  color: var(--gold);
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 600 24px var(--font-serif);
+}
+.feature .numberEntry h3,
+.feature .drawn h3 {
+  margin: 4px 0;
+}
+.feature .drawn .cardFace {
+  width: clamp(70px, 19vw, 94px);
+  aspect-ratio: 0.63;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border: 1px solid #e4bf7a;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 4px #222946,
+    inset 0 0 0 5px #bfa572;
+  background:
+    radial-gradient(circle, #232842 30%, transparent 31%),
+    repeating-conic-gradient(#564c47 0deg 1deg, #222946 1.4deg 12deg);
+}
+.feature .cardFace small {
+  position: absolute;
+  top: 8%;
+  font-size: 12px;
+  color: #ffdc94;
+  background: #222946;
+  padding: 0 4px;
+}
+.cardFace svg {
+  width: 46%;
+  fill: none;
+  stroke: #ffdc94;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.upside {
+  transform: rotate(180deg);
+}
+.hexPair {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 10px;
+  margin: 18px 0 22px;
+  color: var(--gold);
+  text-align: center;
+}
+.hexLines {
+  width: 80px;
+  display: grid;
+  gap: 4px;
+  margin: 0 auto 8px;
+}
+.hexLines i {
+  height: 7px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.hexLines .split {
+  background: linear-gradient(
+    to right,
+    currentColor 43%,
+    transparent 43% 57%,
+    currentColor 57%
+  );
+}
+.hexLines .moving {
+  color: var(--warn-text);
+}
+.skyWheel {
+  display: block;
+  width: min(100%, 400px);
+  margin: auto;
+  stroke: var(--border-outer);
+  fill: none;
+  stroke-width: 1;
+}
+.skyWheel text {
+  fill: var(--text-primary);
+  stroke: none;
+  font: 600 11px var(--font-sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.skyWheel .symbol {
+  stroke: var(--gold);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.skyWheel line {
+  opacity: 0.35;
+}
+.skyWheel g circle {
+  fill: var(--bg-panel);
+  stroke: var(--gold);
+}
+.skyWheel .axis {
+  stroke: var(--gold);
+  opacity: 0.85;
+  stroke-dasharray: 3 3;
+}
+.skyWheel .tense {
+  stroke: var(--warn-text);
+  opacity: 0.65;
+}
+.skyWheel .soft {
+  stroke: var(--pos-text);
+  opacity: 0.6;
+}
+#chart .summaryRow {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 78px 1fr auto;
+  text-align: left;
+  align-items: baseline;
+  gap: 6px;
+  border-top: 1px solid var(--border-divider);
+  padding: 11px 0;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+.summaryRow:after {
+  content: "›";
+  color: var(--gold);
+}
+.summaryRow b {
+  font-weight: 600;
+  color: var(--gold);
+}
+.chartExtra {
+  margin-top: 10px;
+}
+.chartExtra .chartStats {
+  grid-template-columns: 1fr;
+}
+.chartExtra > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 550;
+}
+.chartExtra .chartKey {
+  font-size: 12px;
+}
+#chart #chartExtras {
+  width: 100%;
+}
+#chart .chartTools #edit {
+  grid-column: auto;
+}
+#chart .chartTools {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#chart #chartExtras {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 730px) {
+  .destinyGroups {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .destiny.home,
+  .destiny.single {
+    padding-inline: 5px;
+  }
+  .destinyTop {
+    margin-bottom: 10px;
+  }
+  .destinyTop h1 {
+    font-size: 23px;
+  }
+  .groupTitle {
+    padding: 14px 16px;
+  }
+  .directoryArt {
+    width: 103px;
+    right: 4px;
+    bottom: -7px;
+  }
+  .destinyGroup button {
+    padding: 7px 16px;
+    grid-template-columns: 25px 1fr 15px;
+    min-height: 49px;
+    font-size: 14px;
+  }
+  .destiny .feature {
+    padding: 16px;
+  }
+  .feature .drawn {
+    gap: 12px;
+  }
+  #chart .chartHeader {
+    justify-content: center;
+  }
+  #chart .chartBrand {
+    width: 100%;
+  }
+  #chart .chartTools {
+    width: 100%;
+  }
+  #chart .summaryRow {
+    font-size: 14px;
+  }
+  .chartMode .destinyTop {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .feature .fieldPair {
+    grid-template-columns: 1fr;
+  }
+  .destiny .feature {
+    padding: 13px;
+  }
+  .directoryArt {
+    width: 82px;
+  }
+  #chart .summaryRow {
+    grid-template-columns: 1fr auto;
+    gap: 3px;
+  }
+  .summaryRow span {
+    grid-row: 2;
+    grid-column: span 2;
+  }
+}
+@media screen and (min-width: 1001px) {
+  #chart:not(.listed) .viewport {
+    max-height: max(250px, calc(100dvh - var(--reserved, 240px)));
+    box-shadow: none;
+  }
+}
+@media print {
+  .destinyTop {
+    display: none;
+  }
+}

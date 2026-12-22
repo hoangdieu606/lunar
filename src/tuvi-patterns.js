@@ -8,7 +8,7 @@ export const patternNotes = {
   "Cơ Nguyệt Đồng Lương":
     "Tên nhóm gợi cách làm việc thiên về quan sát và điều chỉnh. Khi đứng giữa nhiều nhu cầu, thử hỏi từng người một câu cụ thể rồi mới lập kế hoạch chung.",
   "Tử Phủ Vũ Tướng":
-    "Chủ đề chung là tổ chức và giữ cân bằng. Khi nhận trách nhiệm điều phối, hãy xác định cả quyền quyết định của mình. Đây là tên nhóm theo quy ước Nhật Nguyệt, có thể bao gồm cả Liêm Trinh, Thái Dương hoặc Cự Môn.",
+    "Chủ đề chung là tổ chức và giữ cân bằng. Khi nhận trách nhiệm điều phối, hãy xác định cả quyền quyết định của mình. Đây là tên nhóm theo quy ước của lá số, có thể bao gồm cả Liêm Trinh, Thái Dương hoặc Cự Môn.",
   "Tử Phủ đồng cung":
     "Ý muốn dẫn dắt của Tử Vi đi cùng tính giữ gìn của Thiên Phủ. Có thể tách phần phải duy trì ổn định khỏi phần cho phép cộng sự tự thử.",
   "Nhật Nguyệt tịnh minh":
@@ -79,10 +79,6 @@ export const patternNotes = {
     "Hai dấu hiệu tích lũy đi cùng bộ Không Kiếp. Khi dự tính nguồn lực cho việc dài hạn, thử xét cả trường hợp một phần hỗ trợ đến muộn.",
 };
 
-export const librarySource = (file) =>
-  "https://unpkg.com/@nhatnguyet/tu-vi@0.4.0/src/" + file + ".ts";
-export const classicSource = "https://zh.wikisource.org/wiki/紫微斗數全書/卷一";
-
 const section = {
   "dinh-phu": "定富局",
   "dinh-quy": "定贵局",
@@ -95,17 +91,16 @@ export function patternSection(c, index = null) {
   );
   if (!items.length) return "";
   return `<details class="patterns"><summary>Cách cục${index === null ? " trên lá số" : " tại cung này"} · ${items.length}</summary>
-    <p>Tên cổ chỉ mô tả thế sao. Các tên nhóm ở Mệnh lấy theo thứ tự ưu tiên của Nhật Nguyệt, không đòi hỏi đủ mọi sao trong tên. Một sao có thể góp mặt trong nhiều cách.</p>
+    <p>Tên cổ chỉ mô tả thế sao. Các tên nhóm ở Mệnh lấy theo thứ tự ưu tiên, không đòi hỏi đủ mọi sao trong tên. Một sao có thể góp mặt trong nhiều cách.</p>
     ${items
       .map((x) => {
         const p = c.palaces[x.viTri];
         const location = p ? " · " + p.name + " tại " + p.branch : "";
-        const file = x.chuVan ? "cach-cuc-toan-thu" : "cach-cuc";
+
         return `<div class="finding"><h4>${x.ten}${location}</h4>
         <div class="evidence">${x.dieuKien.replaceAll("; ", ". ")}.${x.coDiBan ? " Có dị bản giữa các phái." : ""}</div>
         <p>${patternNotes[x.ten] || x.moTa}</p>
-        ${x.chuVan ? `<div class="citation"><a target="_blank" rel="noopener" href="${classicSource}#${section[x.nhom]}">Toàn Thư, quyển I</a> · Chú văn theo Nhật Nguyệt<br><span lang="zh">${x.chuVan}</span></div>` : ""}
-        <a class="citation" target="_blank" rel="noopener" href="${librarySource(file)}">Đối chiếu điều kiện · Nhật Nguyệt 0.4.0</a>
+        ${x.chuVan ? `<div class="citation" lang="zh">${section[x.nhom]} · ${x.chuVan}</div>` : ""}
       </div>`;
       })
       .join("")}</details>`;

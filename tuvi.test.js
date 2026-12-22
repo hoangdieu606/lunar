@@ -211,8 +211,7 @@ test("Hóa Khoa lấy Mộc đới Thủy, chỉ thay màu và lời giải", ()
   assert.match(html, /Hành Mộc/);
   assert.match(html, /Mộc đới Thủy/);
   assert.match(html, /Dương Thủy/);
-  assert.match(html, /tuvivietnam.vn/);
-  assert.match(html, /Sao.py#L192/);
+  assert.doesNotMatch(html, /href=|https?:/);
   assert.match(
     board(c, date),
     /data-element="Mộc" title="Hóa Khoa · hành Mộc · Cát tinh"/,

@@ -49,13 +49,15 @@ export function chartHeader(c) {
       <p>${c.yinYang} · ${c.naYin} · ${c.bureau.name} · Mệnh tại ${life.branch} · Thân cư ${body.name}</p>
     </div></div>
     <div class="chartTools">
-      ${themeButton}
+      <button id="expand" class="uiBtn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg>Phóng to</button>
+      <button id="edit" class="uiBtn" title="Sửa thông tin sinh">Sửa thông tin</button>
+      <button class="uiBtn" id="chartOptions" aria-controls="chartExtras" aria-expanded="false">Tuỳ chọn</button>
+    </div>
+    <div id="chartExtras" class="chartTools" hidden>
       <button id="btn-lines" class="uiBtn" aria-pressed="true" title="Đường tam hợp và xung chiếu">${icons.lines}Tam hợp</button>
       <button id="btn-density" class="uiBtn" aria-pressed="false" title="Ẩn hoặc hiện phụ tinh">${icons.density}<span>Thu gọn</span></button>
       <button id="btn-layout" class="uiBtn" aria-pressed="false">${icons.layout}<span>Dạng thẻ</span></button>
-      <button id="expand" class="uiBtn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg>Phóng to</button>
       <button id="btn-print" class="uiBtn">${icons.print}In lá số</button>
-      <button id="edit" class="uiBtn" title="Sửa thông tin sinh">Sửa thông tin</button>
     </div>
   </div>`;
 }

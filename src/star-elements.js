@@ -1,12 +1,8 @@
 // Five-element correspondences from doanguyen/lasotuvi, Sao.py (MIT).
 // The app uses Nhật Nguyệt's names: Thiên Diêu = Thiên Riêu,
 // Lưu Niên Văn Tinh = Văn Tinh, and Quan Phủ is the Bác Sỹ ring entry.
-export const elementSource =
-  "https://github.com/doanguyen/lasotuvi/blob/ace8379a3ea033674e8a9096f5b98a9e2041eace/lasotuvi/Sao.py#L69";
-// Hóa Khoa is an explicit exception to Sao.py line 192 (Thủy).
-export const khoaSource =
-  "https://tuvivietnam.vn/sao-hoa-khoa-de-nhat-giai-than-tuvivietnam/";
-export const khoaNote = `<p><b>Vì sao có hai cách ghi?</b> <a href="${khoaSource}" target="_blank" rel="noopener">Tử Vi Việt Nam</a> ghi “Mộc đới Thủy” và nhắc đến cách xếp Dương Thủy. <a href="${elementSource.split("#")[0]}#L192" target="_blank" rel="noopener">Bảng lasotuvi</a> dùng Thủy. Ứng dụng xếp Hóa Khoa vào hành Mộc và dùng màu xanh lá. Quy ước này không làm thay đổi vị trí các sao.</p>`;
+export const khoaNote =
+  "<p>Hóa Khoa được xếp Mộc theo cách đọc Mộc đới Thủy. Một số trường phái xếp Dương Thủy.</p>";
 const byElement = {
   Kim: "Vũ Khúc|Thất Sát|Tử Phù|Bạch Hổ|Trực Phù|Tấu Thư|Quan Đới|Lâm Quan|Đế Vượng|Đà La|Kình Dương|Văn Xương|Thai Phụ|Hoa Cái",
   Mộc: "Thiên Cơ|Thiên Lương|Tang Môn|Tướng Quân|Dưỡng|Tam Thai|Ân Quang|Đường Phù|Đào Hoa|Giải Thần|Hóa Lộc|Hóa Khoa",

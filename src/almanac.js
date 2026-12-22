@@ -160,15 +160,13 @@ export function reasons({ no, yes, other }) {
     )
     .join("");
 }
-const root =
-  "https://github.com/mnoyd/amlich/blob/4023aeb46123201defbe7a3abf0f938ca3e3918c/docs/";
 export const sources = `<details class="sources"><summary>Nguồn và cách đánh giá</summary>
-<p><a href="https://www.npmjs.com/package/@pockrew/vannien/v/0.2.0">Vạn Niên 0.2.0</a> · Bảng thiên văn UTC+7 cho cả giai đoạn, có thể khác lịch lịch sử trước 1968. Hoàng đạo và trực theo tháng tiết khí. Nhị thập bát tú theo chu kỳ 28 ngày.</p>
-<p><a href="https://github.com/hoangdieu606/lunar/blob/main/AUDIT.md">Các ngày có chênh lệch giữa nguồn lịch</a>.</p><p>Sao và việc theo cách thư viện diễn giải <a href="https://ctext.org/wiki.pl?if=gb&res=455082">Hiệp Kỷ Biện Phương Thư</a>, quyển 10–11. Mua xe và ký hợp đồng xét như giao dịch, mở hàng như khai trương, nhập trạch như chuyển nhà, làm nhà xét động thổ.</p>
-<p><a href="${root}almanac/taboo-v1-table-freeze.md">Bảng ngày kỵ VN v1</a> · Sát Chủ và Thọ Tử theo chi ngày, tháng nhuận dùng cùng số tháng. Có dị bản. Dương Công theo Vạn Niên 0.2.0, tháng 7 dùng ngày 8 và 29. Thọ Tử được nâng từ cảnh báo lên điểm loại theo lựa chọn của ứng dụng.</p>
+<p>Vạn Niên 0.2.0 · Bảng thiên văn UTC+7 cho cả giai đoạn, có thể khác lịch lịch sử trước 1968. Hoàng đạo và trực theo tháng tiết khí. Nhị thập bát tú theo chu kỳ 28 ngày.</p>
+<p>Sao và việc theo cách thư viện diễn giải Hiệp Kỷ Biện Phương Thư, quyển 10–11. Mua xe và ký hợp đồng xét như giao dịch, mở hàng như khai trương, nhập trạch như chuyển nhà, làm nhà xét động thổ.</p>
+<p>Bảng ngày kỵ VN v1 · Sát Chủ và Thọ Tử theo chi ngày, tháng nhuận dùng cùng số tháng. Có dị bản. Dương Công theo Vạn Niên 0.2.0, tháng 7 dùng ngày 8 và 29. Thọ Tử được nâng từ cảnh báo lên điểm loại theo lựa chọn của ứng dụng.</p>
 <p>Quy ước riêng của Lịch Việt yêu cầu hoàng đạo, đúng nhóm trực của việc, không phạm 5 nhóm ngày kỵ, không bị Hiệp Kỷ xếp kiêng và không xung trực tiếp với tuổi đã nhập. Một điểm loại là đủ. Tú và quan hệ giữa hai người chỉ để tham khảo.</p>
-<p><a href="${root}reference/kim_lau.md">Kim Lâu</a> xét tuổi mụ của cô dâu khi cưới. Làm nhà xét thêm <a href="${root}reference/hoang_oc.md">sáu cung Hoang Ốc</a> (đếm từ mốc chục, không rút gọn tổng chữ số) và <a href="${root}reference/tam_tai.md">Tam Tai</a>. Các quy tắc dân gian không dự báo kết quả thực tế.</p></details>`;
-// Two transcribed name lists from the linked daily entries. Keep disagreements visible.
+<p>Kim Lâu xét tuổi mụ của cô dâu khi cưới. Làm nhà xét thêm sáu cung Hoang Ốc (đếm từ mốc chục, không rút gọn tổng chữ số) và Tam Tai. Các quy tắc dân gian không dự báo kết quả thực tế.</p></details>`;
+// Two transcribed name lists from the daily entries cited in README. Keep disagreements visible.
 const ngocExamples = {
   "2026-02-17": [
     "Thiên Đức Hợp, Thiên Hỷ, Thiên Quan, Nguyệt Không, Tam Hợp, Hoàng Ân, Tư Mệnh",
@@ -179,10 +177,6 @@ const ngocExamples = {
     "Kiếp Sát, Địa Phá, Hà Khôi Cẩu Giảo, Câu Trận, Thổ Cẩm",
   ],
 };
-function ngocLink(s) {
-  const [y, m, d] = s.split("-").map(Number);
-  return `https://www.xemlicham.com/am-lich/nam/${y}/thang/${m}/ngay/${d}#:~:text=Ng%E1%BB%8Dc%20H%E1%BA%A1p%20Th%C3%B4ng%20Th%C6%B0`;
-}
 export function dayPanel(r) {
   const { i, tests, spirits, mansion } = r;
   const names = (arr) => arr.map((t) => t.name).join(", ") || "Không có";
@@ -191,9 +185,7 @@ export function dayPanel(r) {
 <h3>Ngày kỵ · ${i.l.day}/${i.l.month} âm</h3>
 ${tests.map(([name, bad, why]) => `<p><b class="${bad ? "red" : ""}">${bad ? "Phạm" : "Không phạm"} ${name}</b><br>${why}</p>`).join("")}
 <details><summary>Sao tốt và xấu · Hiệp Kỷ</summary><p>Cát thần · ${names(spirits.lucky)}</p><p>Hung sát · ${names(spirits.unlucky)}</p></details>
-<details><summary>Ngọc Hạp · Bảng rút gọn</summary>${variant(r)}<b>Đối chiếu với XemLichAm</b>
-${example ? `<p>Sao tốt · ${example[0]}</p><p>Sao xấu · ${example[1]}</p>` : "<p>Tra danh sách sao tốt và sao xấu của ngày này tại nguồn bên dưới (cần mạng).</p>"}
-<a href="${ngocLink(i.s)}" target="_blank" rel="noopener noreferrer">Xem Ngọc Hạp trên XemLichAm ↗</a>
+<details><summary>Ngọc Hạp · Bảng rút gọn</summary>${variant(r)}${example ? `<b>Đối chiếu với XemLichAm</b><p>Sao tốt · ${example[0]}</p><p>Sao xấu · ${example[1]}</p>` : ""}
 <p>Hệ này có thể khác Hiệp Kỷ. App dùng Hiệp Kỷ để lọc việc, không cộng điểm từ bảng đối chiếu. 2 ngày 17–18/2/2026 có bản đối chiếu ngoại tuyến.</p></details>
 
 `;
@@ -226,5 +218,5 @@ function variant(r) {
   return `<p>Tháng ${i.l.month}${i.l.leap ? " nhuận" : ""} âm · ngày ${branches[branch]}</p>
 <p><b>Sao tốt</b> · ${good.join(", ") || "Không có sao khớp bảng"}</p>
 <p><b>Sao xấu</b> · ${bad.join(", ") || "Không có sao khớp bảng"}</p>
-<p>Tra theo tháng âm và chi ngày trong <a href="https://github.com/bangluutru/lichvietnam/blob/8e639533194f6a8c7796e7977d13e6376701487e/src/lib/almanac.ts#L565-L587">bảng rút gọn Lịch Việt Nam</a>. Chỉ xét 11 sao có điều kiện cụ thể. Không tự gán sao khi bảng trống. Đây là một dị bản, không dùng để loại ngày.</p>`;
+<p>Tra theo tháng âm và chi ngày trong bảng rút gọn Lịch Việt Nam. Chỉ xét 11 sao có điều kiện cụ thể. Không tự gán sao khi bảng trống. Đây là một dị bản, không dùng để loại ngày.</p>`;
 }

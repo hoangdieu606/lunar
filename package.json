@@ -5,7 +5,7 @@
   "scripts": {
     "build": "esbuild src/app.js --bundle --outfile=web/app.js && node scripts/embed-web.js",
     "test": "node --test",
-    "start": "node server.js",
+    "start": "node --env-file-if-exists=.env server.js",
     "expo": "npm run build && npm --prefix mobile start --"
   },
   "dependencies": {
@@ -13,6 +13,7 @@
     "@nhatnguyet/fengshui": "0.4.0",
     "@nhatnguyet/tu-vi": "0.4.0",
     "@pockrew/vannien": "0.2.0",
+    "astronomy-engine": "2.1.19",
     "esbuild": "^0.28.2"
   },
   "devDependencies": {

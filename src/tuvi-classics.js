@@ -1,7 +1,5 @@
-import { classicSource } from "./tuvi-patterns.js";
-
 // Short passages from 諸星問答論, vol. I. Preserve the mixed traditional /
-// simplified headings in the linked transcription so each fragment resolves.
+// simplified headings of the transcription listed in README.
 export const passages = {
   "Tử Vi": [
     "問紫微所主若何？",
@@ -94,32 +92,9 @@ export const passages = {
     "Lời cổ nhắc việc can dự nhiều. Lịch Việt dùng hình ảnh này để bàn về điều vướng bận và cách làm rõ kỳ vọng.",
   ],
 };
-const related = {
-  "Văn Xương": "問文昌星所主若何？",
-  "Văn Khúc": "问文曲星所主若何？",
-  "Tả Phù": "问左辅所主若何？",
-  "Hữu Bật": "问右弼所主若何？",
-  "Thiên Khôi": "问天魁天钺星所主若何？",
-  "Thiên Việt": "问天魁天钺星所主若何？",
-  "Thiên Mã": "问天马星所主若何？",
-  "Lộc Tồn": "问禄存星所主若何？",
-  "Kình Dương": "问擎羊星所主若何？",
-  "Đà La": "问陀罗星所主若何？",
-  "Hỏa Tinh": "问火星所主若何？",
-  "Linh Tinh": "问铃星所主若何？",
-  "Thiên Hình": "问天刑星所主若何？",
-  "Thiên Diêu": "问天姚星所主若何？",
-  "Thiên Khốc": "问天哭天虚二星所主若何？",
-  "Thiên Hư": "问天哭天虚二星所主若何？",
-  "Thiên Thương": "问天伤天使所主若何？",
-  "Thiên Sứ": "问天伤天使所主若何？",
-};
 export function classicNote(name) {
-  const [section, excerpt, meaning] = passages[name] || [related[name]];
-  if (!section)
-    return `<p class="citation">Vị trí ${name} theo Nhật Nguyệt 0.4.0. Ý nghĩa và ví dụ tại cung này do Lịch Việt biên soạn.</p>`;
-  return `<details><summary>Nguồn về ${name} · Toàn Thư</summary>
-    ${excerpt ? `<div class="evidence" lang="zh">${excerpt}</div><p>${meaning}</p>` : "<p>Phần diễn giải hiện đại do Lịch Việt biên soạn. Bạn có thể đối chiếu cách mô tả trong sách cổ.</p>"}
-    <a class="citation" target="_blank" rel="noopener" href="${classicSource}#${section}">Tử Vi Đẩu Số Toàn Thư · Quyển I · Chư tinh vấn đáp luận · ${name}</a>
-  </details>`;
+  if (!passages[name]) return "";
+  const [section, excerpt, meaning] = passages[name];
+  return `<details><summary>Ý nghĩa trong sách cổ</summary>
+  <div class="evidence" lang="zh">${section} · ${excerpt}</div><p>${meaning}</p></details>`;
 }

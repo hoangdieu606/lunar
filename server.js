@@ -1,3 +1,4 @@
+import { createForecast } from "./server/forecast.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -17,12 +18,22 @@ function send(res, status, body = "", type = "text/plain") {
   });
   res.end(body);
 }
-export function app() {
+export function app(forecast) {
   return createServer(async (req, res) => {
     try {
       if (!["GET", "HEAD"].includes(req.method)) return send(res, 405);
       if (req.url === "/favicon.ico") return send(res, 204);
       const path = req.url.split("?")[0];
+      if (path === "/van.json") {
+        const data = forecast?.read();
+        if (!data || !Object.keys(data).length) return send(res, 204);
+        res.writeHead(200, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+          "X-Content-Type-Options": "nosniff",
+        });
+        return res.end(JSON.stringify(data));
+      }
       const file = path === "/" ? "index.html" : path.slice(1);
       const match = /^[\w-]+\.(html|js|css|woff2|txt)$/.exec(file);
       if (!match) return send(res, 404);
@@ -38,7 +49,20 @@ if (
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
   const port = Number(process.env.PORT || 3000);
-  app().listen(port, "0.0.0.0", () =>
+  const forecast = createForecast({
+    key: process.env.GEMINI_API_KEY,
+    model: process.env.GEMINI_MODEL,
+  });
+  const stop = await forecast
+    .start()
+    .catch(() =>
+      console.warn(
+        "Không đọc được bản tin. Lịch vẫn chạy với nội dung có sẵn.",
+      ),
+    );
+  const server = app(forecast);
+  if (stop) server.once("close", stop);
+  server.listen(port, "0.0.0.0", () =>
     console.log("Lịch Việt · http://localhost:" + port),
   );
 }

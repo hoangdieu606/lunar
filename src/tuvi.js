@@ -3,26 +3,19 @@ import {
   chartStats,
   quickMenu,
   gridOrder,
-  themeButton,
   applyTheme,
   chartHeader,
-  emblem,
   compass,
   filters,
 } from "./tuvi-ui.js";
 import { elementOf, khoaNote } from "./star-elements.js";
+import { shortReading } from "./tuvi-summary.js";
 import { classicNote } from "./tuvi-classics.js";
 import { starContext } from "./tuvi-context.js";
 import { decadeReading, yearReading, yearModel } from "./tuvi-periods.js";
 import { glossary } from "./stars.js";
 import { castZiWei, decadeLuck } from "@nhatnguyet/tu-vi";
-import {
-  major,
-  reading,
-  overview,
-  changeText,
-  sources,
-} from "./tuvi-reading.js";
+import { major, reading, overview, changeText } from "./tuvi-reading.js";
 export { reading, overview };
 import { lunarToSolar } from "@nhatnguyet/am-lich";
 import { lunar, min, max, today, branches } from "./calendar.js";
@@ -134,13 +127,14 @@ export function starInfo(c, k, j, change) {
   return `<small>${change ? "Tứ Hóa" : kinds[s.kind]}${groupNames[category(s, change)] ? " · " + groupNames[category(s, change)] : ""} · ${p.stemBranch}</small><h2>${name} <span class="elementName" data-element="${elementOf(name)}">Hành ${elementOf(name)}</span></h2>
  <b>Cung ${p.name}${p.isBody ? " · Thân đóng tại đây" : ""}</b>
  <p>${change ? "Cung này được xem là " : "Theo lối đọc biểu tượng, " + name + " gợi đến "}${description}.</p>
+ <details><summary>Đọc thêm về ${name}</summary>
  ${s.brightness ? `<p>Độ sáng của ${s.name} · <b>${s.brightness}</b></p>` : ""}
  ${s.transformation ? `<p>${changeText(p, s)}</p>` : ""}
  ${name === "Hóa Khoa" ? khoaNote : ""}
  ${!change ? starContext(c, p, s) : ""}
  ${peers.length && change ? `<p>Chính tinh đồng cung · ${peers.join(", ")}</p>` : ""}
+ <em>${topics[p.name]}</em></details>
  ${classicNote(name)}
- <em>${topics[p.name]}</em>
  <button class="action" data-read="${k}">Luận giải cung ${p.name}</button>`;
 }
 // Conventional secondary-star associations. Unclassified stars stay neutral.
@@ -232,21 +226,21 @@ export function board(c, date) {
 
 function result({ c, date, different }) {
   return `${chartHeader(c)}
-  ${different ? '<p class="red">Ngày âm theo Nhật Nguyệt khác bảng lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
+  ${different ? '<p class="red">Ngày âm để lập lá số khác với lịch ngày. Lá số dùng ngày âm hiển thị ở giữa.</p>' : ""}
   <div class="chartWorkspace">
     <div class="boardArea">
       <div class="viewport"><div class="frame">${board(c, date)}</div></div>
-      ${chartStats(c)}
       <p class="instructions">Chạm ô giữa để đọc tổng quan, chọn cung để xem luận giải hoặc chạm tên sao để tra cứu.</p>
     </div>
-    <aside>${quickMenu(c)}
+    <aside>
       <div id="readerHost">
         <div class="readingCard panel">
           <div class="readerBar"><button id="previous">‹ Quay lại</button><button data-overview>Tổng quan</button><button id="dismiss" autofocus>Đóng ×</button></div>
           <div id="interpret"></div>
-          ${sources()}<p class="readingNote">Tử Vi là quan niệm truyền thống. Chỉ dùng để tham khảo, không dùng để quyết định về sức khỏe, tài chính hay pháp lý.</p>
+          <p class="readingNote">Luận giải theo quan niệm dân gian, chỉ để tham khảo.</p>
         </div>
       </div>
+      <details class="chartExtra"><summary>12 cung, đại vận và ngũ hành</summary>${quickMenu(c)}${chartStats(c)}</details>
     </aside>
   </div>
   <dialog id="map" aria-label="Phóng to lá số"><div class="row"><button id="close">Đóng ×</button><button id="minus" aria-label="Thu nhỏ">−</button><button id="fit">Vừa màn hình</button><button id="plus" aria-label="Phóng to">+</button></div><div class="pan"></div></dialog>
@@ -257,7 +251,6 @@ let draft = {};
 export function showChart(view) {
   const $ = (selector) => view.querySelector(selector);
   view.innerHTML = `<div class="birthPage">
-    <div class="formHeader"><span>${emblem}Lịch Việt</span>${themeButton}</div>
     <div class="birthPanel panel">
       <div class="birthIntro">${compass}<div class="birthMark">✧</div>
       <h1>Lá số Tử Vi</h1><p>Nhập thông tin sinh theo giờ Việt Nam</p></div>
@@ -277,7 +270,7 @@ export function showChart(view) {
 <div class="pair"><label>Giờ sinh<input type="time" name="time" required></label><label>Giới tính<select name="gender" required><option value="">Chọn</option><option value="male">Nam</option><option value="female">Nữ</option></select></label></div>
 <p>Giờ Tý từ 23:00 đến 00:59. Lá số giữ ngày sinh đã nhập sau 23 giờ.</p>
 <button class="action" type="submit">Xem lá số</button><div role="alert" class="red"></div></form>
-</div><details class="birthSource"><summary>Dữ liệu sinh và cách lập lá số</summary><p>Lập lá số bằng <a href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a> (UTC+7). Cách chia cát và hung tinh dùng nhóm của thư viện và bảng bổ sung của ứng dụng, có thể khác theo trường phái. Luận giải dựa trên biểu tượng chính tinh để tham khảo và tự suy ngẫm, không dự báo tương lai. Thông tin sinh chỉ giữ trong bộ nhớ khi mở trang. Toàn bộ lá số và lời luận được tạo trên thiết bị. Ứng dụng không gửi thông tin sinh hoặc lá số đi.</p></details></div>
+</div><p class="birthSource">Lá số được lập ngay trên thiết bị.</p></div>
 <div id="chart" hidden></div>`;
   applyTheme(view);
   const form = $("form"),
@@ -314,6 +307,11 @@ export function showChart(view) {
         card = $(".readingCard"),
         host = $("#readerHost");
       const controls = chartControls(out, c.lifePalace);
+      $("#chartOptions").onclick = (e) => {
+        const tools = $("#chartExtras");
+        tools.hidden = !tools.hidden;
+        e.currentTarget.setAttribute("aria-expanded", String(!tools.hidden));
+      };
       const content = $("#interpret");
       const previous = $("#previous");
       const trail = [];
@@ -332,6 +330,7 @@ export function showChart(view) {
         $(".readerBar [data-overview]").hidden = isOverview;
         if (year != null) content.innerHTML = yearReading(c, year, period);
         else if (decade != null) content.innerHTML = decadeReading(c, decade);
+        else if (!star && !page.full) content.innerHTML = shortReading(c, k);
         else if (isOverview) {
           content.innerHTML = overview(c);
           $(".readerName").textContent = name || "Lá số của bạn";
@@ -388,6 +387,7 @@ export function showChart(view) {
         trail.length = 0;
         previous.hidden = true;
         host.append(card);
+        show({ top: window.scrollY });
       };
       previous.onclick = () => show(trail.pop());
       $("#dismiss").onclick = () => dialog.close();
@@ -406,7 +406,9 @@ export function showChart(view) {
         const year = e.target.closest("[data-year]");
         const step = e.target.closest("[data-step-year]");
         const decade = e.target.closest("[data-decade]");
-        if (step) chooseYear(current.year + Number(step.dataset.stepYear));
+        if (e.target.closest("[data-full]"))
+          navigate({ k: current.k, full: true });
+        else if (step) chooseYear(current.year + Number(step.dataset.stepYear));
         else if (year) navigate({ year: +year.dataset.year });
         else if (decade) navigate({ decade: +decade.dataset.decade });
         else if (filter) controls.setFilter(filter.dataset.filter);
@@ -416,7 +418,7 @@ export function showChart(view) {
         else if (read) navigate({ k: +read.dataset.read });
         else if (e.target.closest("[data-overview]")) navigate({});
       };
-      show({ k: c.lifePalace });
+      show({});
       const container = $(".viewport"),
         pan = $(".pan");
       let factor = 1;

@@ -16,7 +16,6 @@ import {
   practice,
   bridge,
 } from "./tuvi-context.js";
-import { librarySource } from "./tuvi-patterns.js";
 
 const lastYear = +max.slice(0, 4);
 export function currentYear(date = today()) {
@@ -82,14 +81,11 @@ export function decadeReading(c, index) {
     <details><summary>Vì sao đến cung ${p.name}?</summary>
     <p>${c.bureau.name} khởi tại Mệnh từ ${c.bureau.number} tuổi mụ. ${c.yinYang} đi ${chieuDaiVan(c.raw.amDuongMenh) > 0 ? "thuận" : "nghịch"} theo địa chi, mỗi cung 10 năm. Chặng ${d.order} bắt đầu lúc ${c.bureau.number} + ${d.order - 1} × 10 = ${d.fromAge} tuổi mụ. Năm đầu là ${c.lunar.year} + ${d.fromAge} − 1 = ${d.fromYear}.</p>
     <p>Đây là cách đọc cung gốc ứng với chặng đại vận. Những ví dụ về gia đình và nghề nghiệp cần đối chiếu với lứa tuổi thực tế.</p>
-    ${ref("chieu-sau", "Cách tính đại vận")}</details>
+    </details>
     ${years.length ? `<h3>Chọn năm để xem tiểu vận</h3><div class="yearGrid">${years.join("")}</div>` : ""}
     ${d.toYear > lastYear ? "<p>Phần xem từng năm hỗ trợ đến hết năm âm 2099.</p>" : ""}`;
 }
 
-function ref(file, label) {
-  return `<a target="_blank" rel="noopener" class="citation" href="${librarySource(file)}">${label} · Nhật Nguyệt 0.4.0</a>`;
-}
 const moving = {
   "luu-loc-ton": "Gợi việc dành lại một phần nguồn lực để dùng lâu dài.",
   "luu-kinh-duong": "Gợi một giới hạn cần nói rõ trước khi bất đồng tăng lên.",
@@ -198,10 +194,10 @@ export function yearReading(c, year, model = yearModel(c, year)) {
     <details><summary>Căn cứ theo cung và tuổi mụ</summary>
     <p>${year} − ${start} + 1 = ${h.tuoiMu} tuổi mụ. Chi năm sinh ${c.yearPillar.split(" ")[1]} khởi tiểu vận ở ${from} lúc 1 tuổi. ${c.gender === "male" ? "Nam đi thuận" : "Nữ đi nghịch"} ${h.tuoiMu - 1} bước đến ${minor.branch}. Chi năm xem là ${annual.branch} nên lưu niên ở ${annual.name}.</p>
     ${[...new Set([minor, annual])].map((p) => `<h4>${p.name} tại ${p.branch}</h4>${foundation(c, p)}${visit(p)}`).join("")}
-    ${ref("luu-nien", "Tiểu vận và lưu niên")}</details>
+    </details>
     <details><summary>Lưu Tứ Hóa · ${h.canChiNam}</summary>
     <p>Can năm xem xác định bốn sao mang hóa. Mỗi sao giữ vị trí cung trên lá số gốc. Tứ Hóa năm sinh vẫn được trình bày riêng ở Tổng quan.</p>
-    ${yearChanges(c, h)}${ref("luu-nien", "Bảng lưu hóa")}</details>
+    ${yearChanges(c, h)}</details>
     <details><summary>Năm sao lưu và vị trí</summary>
     ${movingStars
       .map((s) => {
@@ -210,9 +206,9 @@ export function yearReading(c, year, model = yearModel(c, year)) {
       <div class="evidence">An theo ${s.theoCan ? "can" : "chi"} năm xem tại ${s.chi}${match ? " · " + match + " với tiểu vận" : ""}</div>
       <p>${moving[s.ma]} Có thể đối chiếu với ${topics[s.tenCung]}.</p></div>`;
       })
-      .join("")}${ref("luu-sao", "Cách an sao lưu")}</details>
+      .join("")}</details>
     <details><summary>12 tháng âm · Lưu Đẩu Quân</summary>
       <p>Khởi tháng Giêng tại ${h.nguyetHan.luuDauQuanChi}, đi thuận mỗi tháng một cung. Bảng gồm 12 số tháng, không tách riêng tháng nhuận. Chọn tháng để đọc cung gốc.</p>
       ${h.nguyetHan.thang.map((t) => `<button class="readLink" data-read="${t.viTri}"><span>Tháng ${t.thang} · ${t.tenCung} tại ${t.chi}</span><span>${palaceText[t.tenCung].title}</span></button>`).join("")}
-      ${ref("luu-nien", "Cách tính nguyệt hạn")}</details>`;
+      </details>`;
 }

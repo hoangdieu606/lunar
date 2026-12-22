@@ -48,7 +48,7 @@ test("Máy chủ chỉ phục vụ tệp web và không còn xử lý lá số",
     405,
   );
   const index = await (await fetch(root)).text();
-  assert.match(index, /connect-src 'none'/);
+  assert.match(index, /connect-src 'self'/);
   assert.doesNotMatch(index, /https?:\/\/(?!www.w3.org)/);
 });
 
@@ -89,8 +89,9 @@ test("Đủ nguồn trích 14 chính tinh và bốn hóa, đủ ví dụ theo cu
     "Hóa Kỵ",
   ]) {
     const [anchor, quote] = passages[name];
-    assert.ok(classicNote(name).includes("卷一#" + anchor));
+    assert.ok(classicNote(name).includes(anchor));
     assert.ok(classicNote(name).includes(quote));
+    assert.doesNotMatch(classicNote(name), /href=|https?:/);
   }
   const c = chart();
   const p = c.palaces[c.lifePalace];

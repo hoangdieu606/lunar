@@ -1,4 +1,4 @@
-import { showChart } from "./tuvi.js";
+import { showDestiny } from "./destiny.js";
 import { holidays, tet, upcoming, ics } from "./planner.js";
 
 import { personal } from "./personal.js";
@@ -58,11 +58,11 @@ let query = {
 };
 const note =
   "<p>Thông tin dân gian chỉ để tham khảo. Quy tắc của ứng dụng nằm trong mục Cá nhân.</p>";
-let disposeChart;
+let disposeDestiny;
 function go(n, s = date) {
   if (s < min || s > max) return;
-  disposeChart?.();
-  disposeChart = undefined;
+  disposeDestiny?.();
+  disposeDestiny = undefined;
   date = s;
   page = n;
   view.dataset.page = n;
@@ -78,7 +78,7 @@ function go(n, s = date) {
     day,
     calendar,
     () => {
-      disposeChart = showChart(view);
+      disposeDestiny = showDestiny(view);
     },
     events,
     profile,
@@ -133,12 +133,12 @@ function day() {
   };
 }
 function holidayPanel(y) {
-  const { d, start, end, link } = tet(y);
+  const { d, start, end } = tet(y);
   const entries = [...holidays(y)]
     .map(([s, ns]) => [s, ns.filter((n) => !n.startsWith("Nghỉ Tết"))])
     .filter(([, ns]) => ns.length);
   return `<h3>Tết Nguyên đán ${y}</h3><button class="tag" data-day="${d}">Mùng 1 · ${fmt(d)} ›</button>
- ${start ? `<p><b>Nghỉ từ ${fmt(start)} đến hết ${fmt(end)}</b><br>Áp dụng cho công chức, viên chức nghỉ thứ Bảy và Chủ nhật. Doanh nghiệp có thể áp dụng lịch khác.</p><a href="${link}" target="_blank" rel="noopener">Báo Chính phủ ↗</a>` : "<p>Chưa có dữ liệu lịch nghỉ chính thức của năm này trong ứng dụng.</p>"}
+ ${start ? `<p><b>Nghỉ từ ${fmt(start)} đến hết ${fmt(end)}</b><br>Áp dụng cho công chức, viên chức nghỉ thứ Bảy và Chủ nhật. Doanh nghiệp có thể áp dụng lịch khác.</p><small>Theo Báo Chính phủ</small>` : "<p>Chưa có dữ liệu lịch nghỉ chính thức của năm này trong ứng dụng.</p>"}
  <h3>Ngày lễ và kỷ niệm</h3><p>Danh sách bao gồm cả những ngày không được nghỉ làm.</p>
  ${entries.map(([s, ns]) => `<button class="result" data-day="${s}">${fmt(s).slice(0, 5)} · ${ns.join(" · ")}<br><span>${lunarText(lunar(s))} âm</span></button>`).join("")}`;
 }
