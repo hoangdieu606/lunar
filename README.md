@@ -9,7 +9,7 @@ npm ci
 npm test
 ```
 
-`npm test` chạy kiểm thử tự động. Để mở giao diện, chọn một trong hai cách dưới đây. Phần lịch và kho câu chạy được khi chưa cấu hình khóa AI.
+`npm test` chạy kiểm thử tự động. Để mở giao diện, chọn một trong hai cách dưới đây. Lịch, lá số và toàn bộ lời luận chạy trên thiết bị. Không cần nhập khóa, gọi dịch vụ AI hay cài cơ sở dữ liệu.
 
 ## Thử trên điện thoại bằng Expo Go
 
@@ -21,9 +21,10 @@ npm run expo
 ```
 
 - Quét mã QR trong terminal bằng Expo Go trên Android hoặc Camera trên iPhone. Cho phép truy cập mạng cục bộ nếu điện thoại hỏi. Giữ terminal mở trong lúc thử và nhấn Ctrl+C khi xong.
-- Lần sau chỉ cần `npm run expo` nếu các gói phụ thuộc chưa đổi. Lệnh này tự build giao diện và chạy cả máy chủ lịch lẫn Expo Metro. Không cần chạy thêm `npm start`.
-- Đây là bản thử dùng WebView trong Expo Go. Điện thoại lấy địa chỉ máy tính từ mã QR và tải lịch qua mạng nội bộ. Cổng mặc định của Metro là 8081 và của lịch là 3001. Nếu máy báo lỗi kết nối, thử địa chỉ hiện trên màn hình lỗi bằng trình duyệt điện thoại, kiểm tra Wi-Fi, VPN và quyền truy cập mạng riêng của Node.js trên máy tính. Nếu cổng 3001 đã được dùng, đặt `CALENDAR_PORT=3002` trong `.env` ở thư mục gốc và chạy lại.
-- Dữ liệu cục bộ như lời nhắc phụ thuộc vào thiết bị, trình duyệt và địa chỉ máy chủ. Dùng mạng tin cậy, nhất là nếu đã bật tính năng AI. Chỉ cấu hình khóa AI ở máy chủ.
+- Lần sau chỉ cần `npm run expo` nếu các gói phụ thuộc chưa đổi. Lệnh này tự build và gọi Expo Metro. Không cần chạy máy chủ lịch riêng.
+- Expo Go dùng mạng để nhận gói thử từ Metro. Sau khi tải xong, WebView dùng bản HTML, JavaScript, CSS và phông chữ nhúng trong `mobile/calendar.generated.js`. Có thể ngắt mạng để lập và luận lá số. Muốn mở liên kết nguồn hoặc tải lại gói phát triển cần có mạng. Bản Expo Go chưa phải bộ cài phân phối trên cửa hàng.
+- Khi đổi mã, chạy lại `npm run build` ở thư mục gốc. Tệp sinh tự động được bỏ qua trong Git. Build trước khi xuất ứng dụng từ thư mục `mobile`.
+- Bản di động dùng địa chỉ nội bộ cố định `https://lich-viet.invalid/` cho kho lưu trữ của WebView, không kết nối đến địa chỉ này. Lời nhắc và cài đặt đã lưu ở địa chỉ LAN trước đây có thể không hiện trong bản nhúng. Kho cũ không bị xóa.
 
 ## Thử trên web
 
@@ -32,7 +33,7 @@ npm run build
 npm start
 ```
 
-Mở [http://localhost:3000](http://localhost:3000). Sau khi sửa mã giao diện, build lại rồi tải lại trang. Có thể phục vụ riêng thư mục `web` sau khi build để dùng lịch, lập lá số và đọc luận giải sẵn có. Chức năng AI sử dụng máy chủ Node trong `server.js`.
+Mở [http://localhost:3000](http://localhost:3000). Sau khi sửa mã giao diện, build lại rồi tải lại trang. Có thể phục vụ riêng thư mục `web` sau khi build để dùng lịch, lập lá số và đọc luận giải sẵn có. Máy chủ chỉ phục vụ tệp tĩnh. Để dùng trên web cần tải trang và tài nguyên ban đầu.
 
 ## Câu mỗi ngày
 
@@ -71,7 +72,7 @@ Giao diện Thiên Bàn dùng Be Vietnam Pro và Noto Serif, có bộ ký tự t
 ### Cách luận và nguồn tham khảo
 
 - `src/palace-text.js` chứa lời giải riêng theo cung cho 14 chính tinh và 4 hóa, cùng nhận xét cho 24 cặp chính tinh và 39 kết hợp giữa Tứ Hóa với sao mang hóa theo bảng năm sinh của Nhật Nguyệt. `src/tuvi-reading.js` chọn lời giải dựa trên dữ liệu lá số, độ sáng, một số phụ tinh và bộ sao đồng cung, Tuần, Triệt. Phần Mệnh–Cục so hành cuối của nạp âm năm sinh với hành đầu của tên cục theo vòng Kim → Thủy → Mộc → Hỏa → Thổ → Kim.
-- Mỗi cung được đọc cùng hai cung tam hợp và cung xung chiếu (cách 4, 8, 6 vị trí trên vòng 12 địa chi). Khi cung vô chính diệu, chỉ tham khảo chính tinh từ đối cung, giữ nguyên phụ tinh, độ sáng gốc và vị trí Tứ Hóa. Bản tổng quan và lời giải lá số gốc được tạo trên thiết bị. Chỉ khi người dùng yêu cầu AI, cấu trúc lá số mới được gửi đi như mô tả bên dưới.
+- Mỗi cung được đọc cùng hai cung tam hợp và cung xung chiếu (cách 4, 8, 6 vị trí trên vòng 12 địa chi). Khi cung vô chính diệu, chỉ tham khảo chính tinh từ đối cung, giữ nguyên phụ tinh, độ sáng gốc và vị trí Tứ Hóa. Bản tổng quan và lời giải lá số gốc được tạo trên thiết bị. Không gửi dữ liệu sinh hay lá số đến máy chủ. Phần giải thích về mỗi sao được mở ngay trên lá số.
 - Tham khảo biểu tượng sao trong [Tử Vi Đẩu Số Toàn Thư, quyển I](https://zh.wikisource.org/wiki/紫微斗數全書/卷一), khái niệm [cung Thân](https://tracuutuvi.com/cung-than-trong-tu-vi.html), [tam phương tứ chính](https://tracuutuvi.com/tam-phuong-tu-chinh.html), [Mệnh vô chính diệu](https://tracuutuvi.com/menh-vo-chinh-dieu.html) và [Tuần, Triệt](https://tracuutuvi.com/tuan-triet.html) trên Tra Cứu Tử Vi. Ví dụ đời sống và lời gợi ý là phần biên soạn của ứng dụng. Kiểm thử xác nhận việc ghép dữ liệu và hiển thị, không xác nhận khả năng dự báo của tử vi.
 
 ### Màu sao và trường hợp Hóa Khoa
@@ -84,60 +85,35 @@ Riêng Hóa Khoa, [Sao.py dòng 192](https://github.com/doanguyen/lasotuvi/blob/
 
 Trong thẻ **Tử vi**, nhập dữ liệu rồi chọn **Xem lá số**. Chuyển giữa Huyền Mực và Cổ Thư, bật hoặc tắt đường tam hợp và xung chiếu, thu gọn phụ tinh, chọn dạng thẻ, phóng to hoặc in một trang A4. Giao diện ghi nhớ lựa chọn sáng, tối trong trình duyệt. Nút **Sửa thông tin** giữ các ô đã nhập.
 
-- Bấm ô giữa để đọc tổng quan. Chọn cung, mốc đại vận hoặc nút chọn nhanh để xem điểm sáng, điều cần lưu ý và lời khuyên. Trên điện thoại, phần đọc mở trong hộp thoại.
+- Bấm ô giữa để đọc tổng quan. Chọn cung hoặc nút chọn nhanh để xem điểm sáng, điều cần lưu ý và lời khuyên. Chọn mốc tuổi để xem đại vận, chọn năm trong đại vận hoặc bấm **Vận năm** để xem chi tiết. Trên điện thoại, phần đọc mở trong hộp thoại.
 - Chọn một hành để làm nổi các sao tương ứng, chọn lại để bỏ lọc. Tỷ lệ đếm số sao trên cả 12 cung, gồm Tứ Hóa, trừ vòng Tràng Sinh. Đây là thống kê số lượng, không phải thước đo vận may.
 - Phần trình bày dựa trên mẫu HTML người dùng cung cấp. Dữ liệu mẫu và 12 bài viết cố định của file không được đưa vào ứng dụng.
 
-## Luận giải AI tùy chọn
+## Luận giải trên thiết bị
 
-### Nhập khóa trên Windows
+### Cách dùng
 
-Các lệnh sau dùng PowerShell tại thư mục chứa `package.json` và `server.js`. Cả `npm test` lẫn việc lập lá số đều chạy được khi chưa có khóa. Bài kiểm thử dùng phản hồi giả lập và cơ sở dữ liệu tạm.
+- **Ô giữa** mở phần tổng quan liên kết Mệnh, Thân, Cục, Thiên Di, tam hợp Mệnh – Tài – Quan và Tứ Hóa năm sinh. Mở **Cách cục trên lá số** để xem điều kiện khớp, vị trí cung và dị bản nếu có.
+- **Một cung** cho biết chính tinh tọa thủ hoặc nguồn mượn, độ sáng tại cung gốc, bộ sao, Tuần, Triệt, gợi ý ứng dụng và các cung chiếu. Mở **Căn cứ của cung** rồi **Tra sao trong cung** để kiểm tra từng vị trí. Có thể bấm trực tiếp tên sao trên bàn.
+- **Đại vận** khởi tại Mệnh từ tuổi mụ bằng số Cục, qua 12 cung mỗi chặng 10 năm. Dương Nam, Âm Nữ đi thuận. Âm Nam, Dương Nữ đi nghịch. Đây là cách đọc chủ đề của cung gốc trong chặng đó.
+- **Vận năm** mặc định theo năm âm tại Việt Nam, đổi ở Tết. Chọn từ năm sinh âm đến 2099. Tuổi mụ bằng năm xem trừ năm sinh âm cộng một. Lưu niên an theo chi năm xem. Tiểu vận lấy tuổi 1 theo nhóm chi sinh, Thân Tý Thìn khởi Tuất, Dần Ngọ Tuất khởi Thìn, Tỵ Dậu Sửu khởi Mùi, Hợi Mão Mùi khởi Sửu. Nam thuận, nữ nghịch, khác quy tắc đại vận. Lưu Tứ Hóa lấy can năm xem và giữ vị trí sao trên lá số gốc. Bảng 12 số tháng âm khởi theo lưu Đẩu Quân, không lập tháng nhuận riêng.
+- Ví dụ kiểm tra với nam sinh 06/06/1993 dương lịch, 12 giờ tại Việt Nam. Mệnh tại Hợi, Thân cư Mệnh, Thiên Tướng đắc. Chọn 2026 Bính Ngọ sẽ thấy 34 tuổi mụ, đại vận 32–41 ở Tử Tức, tiểu vận Nô Bộc và lưu niên Tật Ách. Hóa Khoa năm sinh đi với Thái Âm, lưu Hóa Khoa năm 2026 đi với Văn Xương.
 
-1. Vào [OpenAI API Platform](https://platform.openai.com/), chọn đúng tổ chức và dự án. Kiểm tra [thanh toán API](https://platform.openai.com/settings/organization/billing/overview). Thuê bao ChatGPT và phí API được tính riêng.
-2. Trong [API keys](https://platform.openai.com/api-keys), tạo khóa bí mật riêng cho dự án Lịch Việt. Nếu giới hạn quyền, cần cho phép gửi yêu cầu tới Responses API và dùng mô hình đã chọn. Giữ khóa kín.
-3. Tạo tệp `.env` ở gốc repo nếu chưa có. Các lệnh này giữ nguyên tệp có sẵn.
+### Biên soạn và đối chiếu
 
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-notepad .env
-```
+| Phần | Dữ liệu và phạm vi |
+| --- | --- |
+| An sao | [Nhật Nguyệt 0.4.0](https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0), mã MIT. Dữ liệu của [Nhật Nguyệt](https://nhatnguyet.org). Xem thông báo bản quyền trong `web/THIRD-PARTY.txt`. |
+| Tên và điều kiện cách cục | [Quy tắc nhận diện](https://unpkg.com/@nhatnguyet/tu-vi@0.4.0/src/cach-cuc.ts) và [các bảng Toàn Thư](https://unpkg.com/@nhatnguyet/tu-vi@0.4.0/src/cach-cuc-toan-thu.ts). `src/tuvi-patterns.js` có lời giải cho 37 tên mà gói nhận diện, gồm cả nhóm chính tinh. Chú văn do thư viện cung cấp. Một số tên nhóm chỉ cần một sao tại Mệnh. |
+| Văn bản cổ | [Tử Vi Đẩu Số Toàn Thư, quyển I, Chư tinh vấn đáp luận](https://zh.wikisource.org/wiki/紫微斗數全書/卷一#諸星問答論). `src/tuvi-classics.js` lưu trích đoạn ngắn và liên kết đến mục tương ứng của 14 chính tinh và 4 Hóa. Giải thích tiếng Việt và ví dụ hiện đại do ứng dụng biên soạn. |
+| Sao tại cung | `src/stars.js` và `src/tuvi-themes.js` kết hợp nghĩa riêng của 91 sao ngoài chính tinh, gồm cả các vòng, với 10 nhóm ví dụ theo 12 cung. Ví dụ cùng chủ đề có thể dùng chung. |
+| Luận kết hợp | `src/tuvi-context.js` xét điều kiện thực tế như Thiên Mã gặp lực cản, Lộc gặp Hao, sao trợ lực cùng sát tinh. `src/tuvi-interactions.js` đối chiếu chính tinh với sao hỗ trợ, nguồn lực và trở ngại. Ưu tiên trong cung, rồi tam hợp và xung chiếu. Đây là quy tắc biên soạn, không tự đặt thêm tên cách cục hoặc chấm điểm vận may. |
+| Vận | `src/tuvi-periods.js` dùng [đại vận và cung chiếu](https://unpkg.com/@nhatnguyet/tu-vi@0.4.0/src/chieu-sau.ts), [hạn năm và tháng](https://unpkg.com/@nhatnguyet/tu-vi@0.4.0/src/luu-nien.ts), [năm sao lưu](https://unpkg.com/@nhatnguyet/tu-vi@0.4.0/src/luu-sao.ts). |
 
-4. Ở dòng `OPENAI_API_KEY=`, dán khóa ngay sau dấu bằng, lưu tệp rồi đóng Notepad. Kiểm tra tên tệp là `.env`, tránh đuôi `.txt`. Chỉ sửa bản `.env` trên máy. Đừng nhập khóa vào tệp mẫu, thư mục `web`, `mobile`, biến `EXPO_PUBLIC_*`, dòng lệnh, Git hay tin nhắn. Nếu đã lộ, thu hồi khóa và tạo khóa khác.
-5. Dừng tiến trình cũ bằng Ctrl+C. Chạy `npm run expo` hoặc chạy `npm run build` rồi `npm start`. Máy chủ đọc `.env` khi khởi động. Nếu Windows đã có biến môi trường cùng tên, giá trị của biến đó được ưu tiên. Mặc định dùng `gpt-4.1-mini`. Tùy chọn `OPENAI_MODEL` cần mô hình hỗ trợ Responses API và Structured Outputs.
-6. Mở [trạng thái Expo](http://localhost:3001/api/reading) hoặc [trạng thái web](http://localhost:3000/api/reading) trên máy tính. `enabled: true` nghĩa là đã đọc được giá trị khóa. Việc này chưa xác nhận quyền, số dư hoặc mô hình. `hasSaved: true` nghĩa là SQLite có ít nhất một bản ghi.
-7. Muốn thử thật, vào **Tử vi → Xem lá số → ô giữa → Luận giải thêm bằng AI → Xem luận giải AI**. Lần tạo mới có thể tốn phí. Xem [Usage](https://platform.openai.com/usage) để kiểm soát chi phí. Để thử chỉ đọc cache, bỏ chọn **Lưu thêm trên thiết bị này** trước lần tạo, sau đó xóa giá trị khóa trong `.env`, khởi động lại cùng máy chủ và mở lại đúng mục. Chọn **Tìm bản đã lưu** nếu được hỏi.
+Ứng dụng không nhập các bộ lời luận hay kho tri thức có điều kiện phi thương mại. Xem [điều khoản dữ liệu Nhật Nguyệt](https://github.com/Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology/blob/main/DATA-LICENSE). Các liên kết tham khảo chỉ mở khi người đọc chọn. Tử Vi là hệ thống truyền thống, không có giá trị chẩn đoán hay dự báo đã được khoa học xác nhận.
 
-### Dùng thêm Gemini
+### Cập nhật từ bản cũ
 
-Bản hiện tại chỉ gọi OpenAI. Việc thêm `GEMINI_API_KEY` vào tệp sẽ không bật thêm nhà cung cấp. Khuyến nghị dùng một nhà cung cấp trước và giữ lại phần luận giải sẵn nếu máy chủ không tạo được nội dung mới. Khi có nhà cung cấp dự phòng, cần thông báo rõ dữ liệu được gửi đi đâu, có sự đồng ý của người dùng và giới hạn chi phí chung. Chỉ cân nhắc chuyển khi có sự cố tạm thời. Không tự chuyển để vượt ngân sách, hạn mức, lỗi xác thực hoặc từ chối an toàn.
+Mỗi lần mở cung, ứng dụng tính lại từ dữ liệu trên máy. Cùng cấu trúc lá số và phiên bản quy tắc cho cùng lời luận gốc. Các phần theo tuổi và vận còn phụ thuộc năm sinh âm, giới tính và năm xem. Không cần tạo trước hàng triệu lời luận. Có thể đếm cấu trúc gốc bằng `node scripts/count-charts.js 1900-01-31` với ngày cuối tùy chọn.
 
-### Luồng xử lý
-
-1. Trình duyệt an sao bằng Nhật Nguyệt. Mở **Luận giải thêm bằng AI** sẽ tìm bản lưu trên thiết bị trước. Nếu đã có bản hợp lệ, không phát sinh yêu cầu mạng cho mục đó. Nếu chưa có, ứng dụng kiểm tra trạng thái qua `GET /api/reading`. Chỉ khi người dùng bấm **Xem luận giải AI** hoặc **Tìm bản đã lưu**, ứng dụng mới gửi JSON đến `POST /api/reading` trên cùng máy chủ.
-2. `src/ai-contract.js` chỉ trích xuất mục cần đọc, hành Mệnh và Cục, dữ liệu 12 cung, chính tinh và độ sáng, phụ tinh, vòng Tràng Sinh, Tứ Hóa, Tuần, Triệt và vị trí Thân. Dữ liệu không kèm họ tên, ngày giờ sinh hay giới tính, nhưng cấu trúc lá số vẫn có thể tiết lộ thông tin cá nhân.
-3. Máy chủ kiểm tra trường dữ liệu, tên cung, sao và các giá trị cho phép rồi tra cứu SQLite. Chỉ khi chưa có kết quả hợp lệ, `server/reading.js` mới gọi OpenAI Responses API với `store: false`, yêu cầu JSON đúng cấu trúc `tag, overview, strength, caution, advice`. Ứng dụng kiểm tra kiểu, độ dài và trường bắt buộc trước khi lưu, hiển thị dưới dạng văn bản thuần. Cấu trúc đúng không đảm bảo diễn giải chính xác. Xem thêm [chính sách xử lý dữ liệu API](https://platform.openai.com/docs/guides/your-data).
-4. Mỗi lá số có tối đa 13 mục riêng, gồm tổng quan và 12 cung. Mỗi mục được tạo theo yêu cầu. Máy chủ ghi kết quả đạt kiểm tra vào SQLite trước khi trả về. Các yêu cầu trùng trong lúc chờ dùng chung một cuộc gọi trong cùng tiến trình. Không lưu phản hồi lỗi, thiếu hoặc bị từ chối.
-5. Nếu không có khóa, máy chủ vẫn trả bản đã lưu. Khi không có bản lưu và AI không khả dụng, phần luận giải sẵn trên thiết bị vẫn hoạt động. Chạy `npm test` để kiểm tra hợp đồng dữ liệu, API và lưu trữ bằng phản hồi giả lập, không cần khóa.
-
-### Lưu và dùng lại kết quả
-
-- Khóa tra cứu là SHA-256 của phiên bản định dạng, mục đang xem và vị trí sao đã chuẩn hóa trong `readingIdentity`. Đổi tên, thứ tự hiển thị sao, đổi mô hình AI hay nhập ngày âm và dương tương ứng vẫn dùng lại câu trả lời đầu tiên cho cùng dữ liệu. Thay đổi vị trí sao hoặc chọn mục khác tạo khóa riêng. Nếu cần thay đổi quy tắc luận giải và làm mới các bản cũ, tăng phiên bản trong `src/ai-contract.js` rồi build lại. Các bản đã lưu không tự hết hạn.
-- Trình duyệt lưu thêm bản sao trong `localStorage` khi người dùng giữ lựa chọn **Lưu thêm trên thiết bị này**. Trên máy dùng chung nên bỏ chọn. Nút **Xóa bản trên thiết bị** chỉ xóa bản cục bộ của mục đó. Nếu trình duyệt chặn lưu trữ hoặc không hỗ trợ Web Crypto, ứng dụng vẫn tra cứu trên máy chủ.
-- Máy chủ lưu mã băm và nội dung JSON trong `data/readings.sqlite`, bên ngoài thư mục web và không đưa vào Git. Không lưu biểu mẫu sinh hoặc JSON đầu vào. Trên máy chủ triển khai, gắn ổ đĩa bền vào thư mục `data` hoặc đặt `READING_DB_PATH` đến tệp trên ổ đĩa đó. Nếu mất tệp và không còn bản cục bộ thì cần tạo lại. Quản trị viên có thể sao lưu và dọn tệp SQLite khi máy chủ dừng. Không đưa dữ liệu riêng của người dùng vào nội dung dùng chung.
-- Máy chủ mẫu phù hợp để thử riêng, giới hạn toàn tiến trình tối đa 3 cuộc gọi đồng thời và 30 cuộc gọi mới mỗi giờ. Việc đọc bản lưu không trừ hạn mức. Nếu mở ra Internet cần bổ sung xác thực, hạn mức theo tài khoản và kiểm soát chi phí tại nhà cung cấp trước khi bật khóa. Khi chạy nhiều máy chủ, cần dùng kho lưu trữ chung và phối hợp các yêu cầu đang chờ giữa các máy.
-
-### Có bao nhiêu lá số để lưu?
-
-Một ngày dương có 12 khung giờ địa chi và 2 lựa chọn giới tính. Cùng giờ địa chi, phút sinh khác nhau cho cùng cách an sao. Ngày âm và ngày dương tương ứng chỉ tính một lần. Tên và ngày sinh khác nhau cũng có thể cho cùng cấu trúc mà AI nhận.
-
-| Từ 01/01/1900 đến | Tổ hợp ngày, giờ, giới tính | Cấu trúc khác nhau theo khóa lưu | Số bản nếu tạo đủ 13 mục |
-| --- | ---: | ---: | ---: |
-| 22/12/2026 | 1.113.048 | 454.372 | 5.906.836 |
-| 31/12/2099 | 1.753.176 | 455.376 | 5.919.888 |
-
-Mẫu nhập chỉ nhận ngày sinh đến hôm nay. Dòng cuối là phép đếm mở rộng đến hết phạm vi lịch. Chạy `node scripts/count-charts.js` để đếm toàn bộ hoặc `node scripts/count-charts.js 2026-12-22` để giới hạn ngày cuối. Lệnh có thể mất vài phút. Lệnh này dùng Nhật Nguyệt 0.4.0 và khóa `reading-v1` của ứng dụng, không đọc dữ liệu cá nhân, không gọi AI và không tạo nội dung trong SQLite.
-
-Mỗi cấu trúc có 1 tổng quan và 12 cung. Mở một mục chỉ tạo bản cho mục đó. Nếu đã có đủ các bản hợp lệ, máy chủ có thể trả toàn bộ từ SQLite mà không gọi AI. Điều này chỉ đúng khi giữ nguyên quy tắc và phiên bản khóa, giữ được tệp dữ liệu và mọi người dùng truy cập cùng kho lưu trữ. Bản lưu trong SQLite của máy cá nhân không đi theo `git pull`.
-
-Với giới hạn mặc định 30 lượt tạo mới mỗi giờ, một tiến trình chạy liên tục cần khoảng 22,5 năm để tạo trước 5.919.888 mục nếu mọi lần gọi đều thành công. Nên tạo theo nhu cầu và theo dõi số lần dùng lại. Có thể tắt tạo mới bằng cách bỏ khóa và khởi động lại, đồng thời giữ nguyên SQLite để đọc các mục đã có.
+Máy chủ không đọc khóa hay mở SQLite nữa. Bản cập nhật không xóa tệp `.env`, cơ sở dữ liệu và bản lưu trên máy cũ. Nếu từng tạo khóa chỉ dùng cho dự án này, có thể thu hồi khóa tại nhà cung cấp. Dừng máy chủ cũ, build và khởi động lại để dùng phiên bản mới.

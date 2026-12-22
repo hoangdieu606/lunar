@@ -1,8 +1,24 @@
-// Đếm bằng dữ liệu của thư viện, không đọc SQLite hay gửi yêu cầu AI.
+// Đếm bằng dữ liệu của thư viện.
 import { hash } from "node:crypto";
 import { castZiWei } from "@nhatnguyet/tu-vi";
-import { chartRequest, readingIdentity } from "../src/ai-contract.js";
+
 import { add, min, max, today } from "../src/calendar.js";
+
+// Cấu trúc gốc, độc lập ngày dương, tên, năm xem và thứ tự sao.
+function placementKey(chart) {
+  return JSON.stringify([
+    chart.naYin.split(" ").at(-1),
+    chart.bureau.name.split(" ")[0],
+    chart.palaces.map((p) => [
+      p.name,
+      p.branch,
+      p.isBody,
+      p.tuan,
+      p.triet,
+      p.stars.map((s) => [s.name, s.brightness, s.transformation]).sort(),
+    ]),
+  ]);
+}
 
 const now = today();
 const end = process.argv[2] || max;
@@ -23,10 +39,7 @@ for (let date = min; date <= end; date = add(date, 1)) {
   for (let hourBranch = 0; hourBranch < 12; hourBranch++) {
     for (const gender of ["male", "female"]) {
       const chart = castZiWei({ date, hourBranch, gender, lang: "vi" });
-      // Giữ cố định mục Tổng quan để chỉ đếm cấu trúc khác nhau.
-      // Mỗi cấu trúc có 12 tên cung khác nhau và Tổng quan.
-      const id = readingIdentity(chartRequest(chart, null));
-      seen.add(hash("sha256", id));
+      seen.add(hash("sha256", placementKey(chart)));
       inputs++;
     }
   }
@@ -36,7 +49,6 @@ for (let date = min; date <= end; date = add(date, 1)) {
       through: date,
       inputs,
       uniqueCharts: seen.size,
-      readingSlots: seen.size * 13,
     });
   } else if (date.endsWith("0-12-31")) {
     console.error("Đã đếm đến hết năm", date.slice(0, 4));

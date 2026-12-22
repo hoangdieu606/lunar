@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/app.js --bundle --outfile=web/app.js",
+    "build": "esbuild src/app.js --bundle --outfile=web/app.js && node scripts/embed-web.js",
     "test": "node --test",
-    "start": "node --env-file-if-exists=.env server.js",
-    "expo": "npm run build && node --env-file-if-exists=.env scripts/expo.js"
+    "start": "node server.js",
+    "expo": "npm run build && npm --prefix mobile start --"
   },
   "dependencies": {
     "@nhatnguyet/am-lich": "0.4.0",

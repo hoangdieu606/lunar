@@ -10,8 +10,10 @@ import {
   compass,
   filters,
 } from "./tuvi-ui.js";
-import { createAIReader } from "./ai-reader.js";
 import { elementOf, khoaNote } from "./star-elements.js";
+import { classicNote } from "./tuvi-classics.js";
+import { starContext } from "./tuvi-context.js";
+import { decadeReading, yearReading, yearModel } from "./tuvi-periods.js";
 import { glossary } from "./stars.js";
 import { castZiWei, decadeLuck } from "@nhatnguyet/tu-vi";
 import {
@@ -135,7 +137,9 @@ export function starInfo(c, k, j, change) {
  ${s.brightness ? `<p>Độ sáng của ${s.name} · <b>${s.brightness}</b></p>` : ""}
  ${s.transformation ? `<p>${changeText(p, s)}</p>` : ""}
  ${name === "Hóa Khoa" ? khoaNote : ""}
- ${peers.length ? `<p>Chính tinh đồng cung · ${peers.join(", ")}</p>` : ""}
+ ${!change ? starContext(c, p, s) : ""}
+ ${peers.length && change ? `<p>Chính tinh đồng cung · ${peers.join(", ")}</p>` : ""}
+ ${classicNote(name)}
  <em>${topics[p.name]}</em>
  <button class="action" data-read="${k}">Luận giải cung ${p.name}</button>`;
 }
@@ -240,7 +244,7 @@ function result({ c, date, different }) {
         <div class="readingCard panel">
           <div class="readerBar"><button id="previous">‹ Quay lại</button><button data-overview>Tổng quan</button><button id="dismiss" autofocus>Đóng ×</button></div>
           <div id="interpret"></div>
-          ${sources()}<p class="readingNote">Luận giải theo quan niệm Tử Vi để tham khảo và tự suy ngẫm.</p>
+          ${sources()}<p class="readingNote">Tử Vi là quan niệm truyền thống. Chỉ dùng để tham khảo, không dùng để quyết định về sức khỏe, tài chính hay pháp lý.</p>
         </div>
       </div>
     </aside>
@@ -273,7 +277,7 @@ export function showChart(view) {
 <div class="pair"><label>Giờ sinh<input type="time" name="time" required></label><label>Giới tính<select name="gender" required><option value="">Chọn</option><option value="male">Nam</option><option value="female">Nữ</option></select></label></div>
 <p>Giờ Tý từ 23:00 đến 00:59. Lá số giữ ngày sinh đã nhập sau 23 giờ.</p>
 <button class="action" type="submit">Xem lá số</button><div role="alert" class="red"></div></form>
-</div><details class="birthSource"><summary>Dữ liệu sinh và cách lập lá số</summary><p>Lập lá số bằng <a href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a> (UTC+7). Cách chia cát và hung tinh dùng nhóm của thư viện và bảng bổ sung của ứng dụng, có thể khác theo trường phái. Luận giải dựa trên biểu tượng chính tinh để tham khảo và tự suy ngẫm, không dự báo tương lai. Thông tin sinh chỉ giữ trong bộ nhớ khi mở trang. Nếu chủ động yêu cầu luận giải AI, ứng dụng gửi cấu trúc lá số, không gửi họ tên, ngày hay giờ sinh.</p></details></div>
+</div><details class="birthSource"><summary>Dữ liệu sinh và cách lập lá số</summary><p>Lập lá số bằng <a href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a> (UTC+7). Cách chia cát và hung tinh dùng nhóm của thư viện và bảng bổ sung của ứng dụng, có thể khác theo trường phái. Luận giải dựa trên biểu tượng chính tinh để tham khảo và tự suy ngẫm, không dự báo tương lai. Thông tin sinh chỉ giữ trong bộ nhớ khi mở trang. Toàn bộ lá số và lời luận được tạo trên thiết bị. Ứng dụng không gửi thông tin sinh hoặc lá số đi.</p></details></div>
 <div id="chart" hidden></div>`;
   applyTheme(view);
   const form = $("form"),
@@ -310,19 +314,25 @@ export function showChart(view) {
         card = $(".readingCard"),
         host = $("#readerHost");
       const controls = chartControls(out, c.lifePalace);
-      const ai = createAIReader(c);
       const content = $("#interpret");
       const previous = $("#previous");
       const trail = [];
       let current;
       function show(page) {
         current = page;
-        const { k = null, star, scroll = 0, opened = [] } = page;
+        const { k = null, star, year, decade, scroll = 0, opened = [] } = page;
+        const isOverview = k === null && year == null && decade == null;
         const p = c.palaces[k];
-        controls.select(k === null ? c.lifePalace : k);
+        const period = year != null ? yearModel(c, year) : null;
+        controls.select(
+          period?.minor.index ?? decade ?? k ?? c.lifePalace,
+          period ? (period.d?.palaceIndex ?? null) : undefined,
+        );
         previous.hidden = !trail.length;
-        $(".readerBar [data-overview]").hidden = k === null;
-        if (k === null) {
+        $(".readerBar [data-overview]").hidden = isOverview;
+        if (year != null) content.innerHTML = yearReading(c, year, period);
+        else if (decade != null) content.innerHTML = decadeReading(c, decade);
+        else if (isOverview) {
           content.innerHTML = overview(c);
           $(".readerName").textContent = name || "Lá số của bạn";
         } else if (star) {
@@ -337,17 +347,12 @@ export function showChart(view) {
             reading(c, k) +
             `<details class="starList"><summary>Tra sao trong cung</summary><div class="chips">${p.stars.map((s) => starButton(p, s) + (s.transformation ? starButton(p, s, true) : "")).join("")}</div></details>`;
         }
-        if (!star) {
-          const slot = document.createElement("div");
-          content.querySelector(".subtitle").after(slot);
-          ai(slot, k);
-        }
         card
           .querySelectorAll("details")
           .forEach((el, i) => (el.open = opened.includes(i)));
         dialog.setAttribute(
           "aria-label",
-          k === null
+          isOverview
             ? "Tổng quan lá số"
             : content.querySelector("h2").textContent,
         );
@@ -386,12 +391,25 @@ export function showChart(view) {
       };
       previous.onclick = () => show(trail.pop());
       $("#dismiss").onclick = () => dialog.close();
+      function chooseYear(year) {
+        show({ year });
+        $("#readingYear").focus({ preventScroll: true });
+      }
+      out.onchange = (e) => {
+        if (e.target.id === "readingYear") chooseYear(+e.target.value);
+      };
       out.onclick = (e) => {
         const filter = e.target.closest("[data-filter]");
         const star = e.target.closest("[data-star]");
         const cell = e.target.closest("[data-cell]");
         const read = e.target.closest("[data-read]");
-        if (filter) controls.setFilter(filter.dataset.filter);
+        const year = e.target.closest("[data-year]");
+        const step = e.target.closest("[data-step-year]");
+        const decade = e.target.closest("[data-decade]");
+        if (step) chooseYear(current.year + Number(step.dataset.stepYear));
+        else if (year) navigate({ year: +year.dataset.year });
+        else if (decade) navigate({ decade: +decade.dataset.decade });
+        else if (filter) controls.setFilter(filter.dataset.filter);
         else if (star)
           navigate({ k: +star.dataset.k, star: { ...star.dataset } });
         else if (cell) navigate({ k: +cell.dataset.cell });

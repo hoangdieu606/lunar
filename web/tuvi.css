@@ -1267,36 +1267,6 @@ body[data-theme] .action:hover {
   overflow: clip;
   margin: auto;
 }
-#interpret .aiBox {
-  margin: 0 0 9px;
-  padding: 5px 10px 10px;
-}
-#interpret .aiBox p {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-#interpret .aiBox[open] {
-  border: 1px solid var(--border-cell);
-  border-radius: 10px;
-}
-#interpret .aiBox:not([open]) {
-  border: 0;
-  padding: 0;
-}
-#interpret .aiBox summary {
-  cursor: pointer;
-  color: var(--gold);
-  font-size: 12px;
-  padding: 4px 0;
-}
-.aiBox button[disabled] {
-  opacity: 0.65;
-  cursor: wait;
-}
-.aiResult p {
-  white-space: pre-wrap;
-}
-
 /* Mobile and tablet layout */
 @media (max-width: 1200px) {
   .chartWorkspace {
@@ -1628,13 +1598,6 @@ body[data-theme] .action:hover {
 .centerCard {
   backdrop-filter: blur(5px);
 }
-#interpret .aiBox[open] .aiResult p {
-  color: var(--text-primary);
-  font-size: 13px;
-}
-#interpret .aiResult {
-  margin-top: 6px;
-}
 @media (max-width: 630px) {
   .chartTools #edit {
     grid-column: span 2;
@@ -1643,18 +1606,108 @@ body[data-theme] .action:hover {
     grid-template-columns: repeat(3, 1fr);
   }
 }
-.aiBox .saveChoice {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
-  font-size: 12px;
-  cursor: pointer;
+/* Reading on-device */
+.readingCard .finding {
+  padding: 11px 0;
+  border-top: 1px solid var(--border-divider);
 }
-.aiBox .saveChoice input {
-  width: 16px;
-  height: 16px;
-  min-height: 0;
+.readingCard h4 {
+  line-height: 1.55;
+  font-size: 14px;
+  margin: 0 0 5px;
+  color: var(--gold);
+}
+.readingCard .evidence,
+.readingCard .citation {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 6px 0;
+}
+.readingCard .evidence {
+  border-inline-start: 2px solid var(--border-active);
+  padding-inline-start: 10px;
+}
+.readingCard .citation a,
+.readingCard a.citation {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--gold);
+}
+.readingCard .jump,
+.statHeader .yearLaunch {
+  min-height: 38px;
+  border-radius: 9px;
+  color: var(--gold);
+  background: var(--gold-soft);
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#interpret .jump {
+  width: 100%;
+  margin: 4px 0 10px;
+}
+#interpret .yearPicker {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 15px;
+}
+.yearPicker select,
+.yearPicker button {
+  background: var(--bg-panel);
+  color: var(--gold);
+  font: 600 17px var(--font-sans);
+  text-align: center;
+  padding: 4px;
+  height: 44px;
   margin: 0;
-  accent-color: var(--gold);
+  border-radius: 10px;
+  border: 1px solid var(--border-cell);
+}
+.yearPicker button {
+  font-size: 24px;
+}
+.yearPicker button:disabled {
+  opacity: 0.35;
+}
+.yearGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.yearGrid button {
+  display: grid;
+  text-align: left;
+  padding: 10px 8px;
+  font-size: 11px;
+  gap: 4px;
+  background: var(--bg-soft);
+  color: var(--text-secondary);
+}
+.yearGrid b {
+  font-size: 12px;
+  color: var(--gold);
+}
+.readingCard .readingBlock .readLabel {
+  margin-bottom: 7px;
+}
+#interpret .readingBlock p + p {
+  margin-top: 8px;
+}
+.readingCard details > summary {
+  cursor: pointer;
+  padding-block: 12px;
+  line-height: 1.55;
+}
+.readingCard details[open] > summary {
+  color: var(--gold);
+}
+#explain .readingCard {
+  max-width: 100%;
+  min-width: 0;
 }

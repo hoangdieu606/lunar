@@ -1,38 +1,27 @@
 import { decadeLuck } from "@nhatnguyet/tu-vi";
-import { elementOf, elementSource, khoaNote } from "./star-elements.js";
+import { elementSource, khoaNote } from "./star-elements.js";
 import { glossary } from "./stars.js";
+import { palaceText, bodyText, traits, changeNuance } from "./palace-text.js";
+
 import {
-  advice,
-  palaceText,
-  pairText,
-  bodyText,
-  traits,
-  changeNuance,
-} from "./palace-text.js";
-
-export const major = (p) => p.stars.filter((s) => s.kind === "major");
-const other = (c, p, offset) => c.palaces[(p.index + offset) % 12];
-const color = (name) => `<b data-element="${elementOf(name)}">${name}</b>`;
+  major,
+  other,
+  principal,
+  color,
+  bridge,
+  connections,
+  synthesis,
+  practice,
+} from "./tuvi-context.js";
+import {
+  patternSection,
+  classicSource,
+  librarySource,
+} from "./tuvi-patterns.js";
+import { linkedReading } from "./tuvi-interactions.js";
+import { currentYear } from "./tuvi-periods.js";
+export { major };
 const changeOrder = ["Hóa Lộc", "Hóa Quyền", "Hóa Khoa", "Hóa Kỵ"];
-
-function principal(c, p) {
-  const own = major(p);
-  const source = own.length ? p : other(c, p, 6);
-  const stars = own.length ? own : major(source);
-  const names = stars.map((s) => s.name);
-  const pair =
-    pairText[names.join(" + ")] ||
-    pairText[names.slice().reverse().join(" + ")];
-  return {
-    source,
-    stars,
-    pair,
-    title: stars
-      .map((s) => color(s.name) + " (" + s.brightness + ")")
-      .join(" · "),
-    text: names.map((name) => palaceText[p.name][name]).join(" "),
-  };
-}
 
 export function changeText(p, s) {
   return `${color(s.name)} mang ${color(s.transformation)}. ${changeNuance[s.transformation][s.name]} ${palaceText[p.name][s.transformation]}`;
@@ -97,7 +86,7 @@ const pairs = [
   [
     "Thiên Mã",
     "Đà La",
-    "Thiên Mã muốn dịch chuyển, Đà La lại gợi sức cản kéo dài. Một bước thử nhỏ giúp bạn nhận ra việc nào thật sự đang giữ chân mình.",
+    "Khi tính đến chuyện đi xa, hãy tách thời gian di chuyển khỏi thời gian phải chờ người khác thu xếp.",
   ],
   [
     "Ân Quang",
@@ -159,22 +148,23 @@ const emphasis = [
   ],
 ];
 
-function influences(p, stars) {
+function influences(p, stars, source) {
+  const from = source !== p ? " ở " + source.name : "";
   const positive = [],
     caution = [];
   for (const { name, brightness } of stars) {
     const [strength, risk] = traits[name];
     if (brightness === "Hãm") {
       caution.push(
-        `${name} ở thế hãm, nên lưu ý xu hướng ${risk} khi chịu áp lực.`,
+        `${name}${from} ở thế hãm, nên lưu ý xu hướng ${risk} khi chịu áp lực.`,
       );
     } else if (brightness === "Bình") {
       positive.push(
-        `${name} gợi khả năng ${strength}. Ở mức bình, cần xét thêm các sao đi cùng.`,
+        `${name}${from} gợi khả năng ${strength}. Ở mức bình, cần xét thêm các sao đi cùng.`,
       );
     } else {
       positive.push(
-        `${name} ở thế ${brightness.toLowerCase()}, thuận cho việc phát huy khả năng ${strength}.`,
+        `${name}${from} ở thế ${brightness.toLowerCase()}, thuận cho việc phát huy khả năng ${strength}.`,
       );
     }
   }
@@ -243,14 +233,14 @@ function crossLink(p, kind) {
 }
 
 function block(kind, label, lines) {
-  return `<div class="readingBlock ${kind}"><div class="readLabel">${label}</div><p>${lines.join(" ")}</p></div>`;
+  return `<div class="readingBlock ${kind}"><div class="readLabel">${label}</div><p>${lines.join("</p><p>")}</p></div>`;
 }
 export function reading(c, index) {
   const p = c.palaces[index],
     house = palaceText[p.name];
   const { source, stars, title, pair, text } = principal(c, p);
   const d = decadeLuck(c).find((d) => d.palaceIndex === index);
-  const { positive, caution } = influences(p, stars);
+  const { positive, caution } = influences(p, stars, source);
   return `<div class="readBadges">${p.isBody ? '<span class="stamp">Thân</span>' : ""}${p.tuan ? '<span class="ink">Tuần</span>' : ""}${p.triet ? '<span class="ink">Triệt</span>' : ""}</div>
   <small>Luận giải · ${p.stemBranch}</small> <span class="ageLabel">· Đại vận ${d.fromAge}–${d.toAge} tuổi mụ</span>
   <h2>Cung ${p.name}</h2><p class="subtitle">${house.title}</p>
@@ -261,12 +251,31 @@ export function reading(c, index) {
   ${source !== p ? `<p><b>Vô chính diệu.</b> Tham khảo chính tinh ở cung ${source.name} đối diện. Phụ tinh và Tứ Hóa vẫn xét tại ${p.name}.</p>` : ""}
   <p>${title}${p.isBody ? ` · <b>Thân cư ${p.name}</b>` : ""}</p>
   ${pair ? `<p>${pair}</p>` : ""}<p>${text}</p>
+  ${block("insight", "Đọc các sao cùng nhau", [synthesis(c, p)])}
   ${block("positive", "Điểm sáng &amp; thế mạnh", positive)}
   ${block("caution", "Điểm cần lưu ý", caution)}
-  ${block("advice", "Lời khuyên ứng dụng", [advice[p.name]])}
+  ${block("advice", "Lời khuyên ứng dụng", [practice(p)])}
   ${p.name === "Tật Ách" ? "<p>Không dùng cung này để suy đoán bệnh tật hoặc thay thế tư vấn y tế.</p>" : ""}
-  <details><summary>Liên hệ giữa các cung</summary><p>${house.links}</p>
-  ${p.isBody ? `<p><b>Thân cư ${p.name}.</b> ${bodyText[p.name]}</p>` : ""}</details>`;
+  <button class="jump" data-decade="${index}">Đại vận ${d.fromAge}–${d.toAge} · ${d.fromYear}–${d.toYear} ›</button>
+  ${linkedReading(c, p)}
+  <details><summary>Tam phương tứ chính · 3 cung liên hệ</summary><p>${house.links}</p>${connections(c, p)}
+  ${p.isBody ? `<p><b>Thân cư ${p.name}.</b> ${bodyText[p.name]}</p>` : ""}</details>
+  ${patternSection(c, index)}
+  <details><summary>Căn cứ của cung ${p.name}</summary>
+  <p>Nhật Nguyệt an cung tại ${p.stemBranch}. ${source === p ? "Chính tinh tọa thủ" : "Chỉ tham khảo chính tinh ở " + source.name}, giữ độ sáng tại vị trí gốc. Hai cung tam hợp cách 4 và 8 ô, đối cung cách 6 ô.</p>
+  <p>${p.stars
+    .filter((s) => s.kind !== "major" && s.kind !== "growth")
+    .map((s) => color(s.name))
+    .join(" · ")}</p>
+  ${p.stars
+    .filter((s) => s.kind === "growth")
+    .map(
+      (s) =>
+        `<p>Vòng Tràng Sinh · ${color(s.name)} gợi ${glossary[s.name]}. Đây là tên giai đoạn biểu tượng.</p>`,
+    )
+    .join("")}
+  <p>Ưu tiên sao mang hóa và các bộ sao thực sự đồng cung. Cách đọc thuận, nghịch và ví dụ là gợi ý biên soạn của Lịch Việt. Có thể tra từng sao bên dưới.</p>
+  <a class="citation" href="${librarySource("chieu-sau")}" target="_blank" rel="noopener">Đối chiếu cách xác định cung chiếu</a></details>`;
 }
 
 // Read Mệnh against Thiên Di only when the two sides have their own stars.
@@ -358,6 +367,25 @@ function lifeAxis(life, away) {
   return match?.[2] || palaceText["Thiên Di"][there[0]];
 }
 
+function lifeTriangle(c, life, [work, money]) {
+  const [self, job, funds] = [life, work, money].map((p) => principal(c, p));
+  const a = self.stars[0],
+    b = job.stars[0],
+    d = funds.stars[0];
+  const facts = [self, job, funds].map(({ stars, source }, i) => {
+    const p = [life, work, money][i];
+    return (
+      p.name +
+      " · " +
+      stars.map((s) => s.name).join(", ") +
+      (source === p ? "" : " (từ " + source.name + ")")
+    );
+  });
+  return `<div class="evidence">${facts.join("<br>")}</div>
+    <p>Đặt ba cung tam hợp cạnh nhau, có thể bắt đầu từ khả năng ${traits[a.name][0]} của ${a.name}. Trong công việc, ${b.name} gợi cách ${traits[b.name][0]}. Khi chuyển công sức thành thu nhập, ${d.name} nhắc bạn tránh ${traits[d.name][1]}.</p>
+    <p>${bridge(b, d)}</p>`;
+}
+
 export function overview(c) {
   const life = c.palaces[c.lifePalace];
   const body = c.palaces[c.bodyPalace];
@@ -381,11 +409,15 @@ export function overview(c) {
   <p class="subtitle">Mệnh tại ${life.branch} · Thân cư ${body.name}</p>
   <div class="insight">
   <div>${main.source === life ? "" : "Vô chính diệu · Tham khảo Thiên Di<br>"}${main.title}</div>
-  <p>${main.pair || main.text}</p>
+  ${main.pair ? `<p>${main.pair}</p>` : ""}<p>${main.text}</p>
   <p>${bodyText[body.name]}</p>
   </div>
+  <p>${synthesis(c, life)}</p>
   <p><b>${title}.</b> ${c.naYin} gặp ${c.bureau.name}. ${description}</p>
   <div class="chips">${[...new Set([life, body])].map((p) => `<button data-read="${p.index}">Xem cung ${p.name} ›</button>`).join("")}</div>
+  <button class="jump" data-year="${currentYear()}">Vận năm · Đại vận và tiểu vận ›</button>
+  ${patternSection(c)}
+  ${linkedReading(c, life)}
   ${link(
     away,
     "Thiên Di · " +
@@ -394,6 +426,8 @@ export function overview(c) {
         .join(", ") || "Vô chính diệu"),
     lifeAxis(life, away),
   )}
+  <h3>Mệnh, Tài và Quan</h3>
+  ${lifeTriangle(c, life, fields)}
   <h3>Công việc, tiền bạc và tình cảm</h3>
   ${fields
     .map((p) => {
@@ -412,9 +446,12 @@ export function overview(c) {
 
 export function sources() {
   return `<details class="readingSources"><summary>Cách luận và nguồn tham khảo</summary>
-  <p>Vị trí cung, sao, độ sáng và Tứ Hóa lấy từ <a target="_blank" rel="noopener" href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a>. Đại vận ghi khoảng tuổi mụ ứng với cung trên lá số gốc.</p>
-  <p>Ý nghĩa sao tham khảo <a target="_blank" rel="noopener" href="https://zh.wikisource.org/wiki/紫微斗數全書/卷一">Tử Vi Đẩu Số Toàn Thư, quyển I</a>. Các ví dụ, cách kết hợp sao và lời gợi ý do ứng dụng biên soạn, có chọn lọc một số phụ tinh nổi bật.</p>
+  <p><b>Dữ liệu · <a target="_blank" rel="noopener" href="https://nhatnguyet.org">Nhật Nguyệt (nhatnguyet.org)</a>.</b> Vị trí cung, sao, độ sáng và Tứ Hóa lấy từ <a target="_blank" rel="noopener" href="https://www.npmjs.com/package/@nhatnguyet/tu-vi/v/0.4.0">Nhật Nguyệt 0.4.0</a>. Theo lối an sao Tử Vi Đẩu Số Tân Biên của gói, giờ Việt Nam UTC+7, giữ ngày đã nhập khi sinh lúc 23 giờ. Cách an Hỏa Linh và Tứ Hóa có dị bản.</p>
+  <p><b>Đối chiếu phép tính</b> · <a target="_blank" rel="noopener" href="${librarySource("cach-cuc")}">Cách cục</a> · <a target="_blank" rel="noopener" href="${librarySource("cach-cuc-toan-thu")}">Chú văn</a> · <a target="_blank" rel="noopener" href="${librarySource("chieu-sau")}">Cung chiếu và đại vận</a> · <a target="_blank" rel="noopener" href="${librarySource("luu-nien")}">Hạn năm, tháng</a> · <a target="_blank" rel="noopener" href="${librarySource("luu-sao")}">Sao lưu</a>.</p>
+  <p>Mệnh lấy hành của nạp âm năm sinh. Cục lấy hành của tên cục. Xét vòng Kim → Thủy → Mộc → Hỏa → Thổ → Kim, mỗi hành sinh hành kế tiếp và khắc hành cách hai bước.</p>
+  <p>Ý nghĩa sao tham khảo <a target="_blank" rel="noopener" href="${classicSource}">Tử Vi Đẩu Số Toàn Thư, quyển I</a>. Các ví dụ, cách kết hợp sao và lời gợi ý do ứng dụng biên soạn, có chọn lọc một số phụ tinh nổi bật.</p>
   <p>Đọc thêm trên Tra Cứu Tử Vi về <a target="_blank" rel="noopener" href="https://tracuutuvi.com/cung-than-trong-tu-vi.html">cung Thân</a>, <a target="_blank" rel="noopener" href="https://tracuutuvi.com/tam-phuong-tu-chinh.html">tam phương tứ chính</a>, <a target="_blank" rel="noopener" href="https://tracuutuvi.com/menh-vo-chinh-dieu.html">Mệnh vô chính diệu</a> và <a target="_blank" rel="noopener" href="https://tracuutuvi.com/tuan-triet.html">Tuần, Triệt</a>.</p>
+  <p>Lời giải do Lịch Việt biên soạn theo quy tắc. Chú văn cách cục trích theo gói. Phần nguồn của chính tinh và Tứ Hóa trích ngắn từ Chư tinh vấn đáp luận, quyển I. Những ví dụ hiện đại là gợi ý tự suy ngẫm, không có giá trị dự báo khoa học.</p>
   <p>Màu sao dựa trên <a href="${elementSource}" target="_blank" rel="noopener">bảng ngũ hành lasotuvi</a>, ngoại trừ Hóa Khoa.</p>
   ${khoaNote}</details>`;
 }

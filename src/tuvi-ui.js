@@ -1,3 +1,4 @@
+import { currentYear } from "./tuvi-periods.js";
 import { decadeLuck } from "@nhatnguyet/tu-vi";
 import { elementOf, elements } from "./star-elements.js";
 
@@ -83,12 +84,12 @@ export function chartStats(c) {
   const timeline = decadeLuck(c)
     .map(
       (d) =>
-        `<button data-read="${d.palaceIndex}" aria-pressed="false" title="${d.fromAge}–${d.toAge} tuổi mụ · ${d.fromYear}–${d.toYear}"><b>${d.fromAge}</b><span>${c.palaces[d.palaceIndex].name}</span></button>`,
+        `<button data-decade="${d.palaceIndex}" data-read="${d.palaceIndex}" aria-pressed="false" title="${d.fromAge}–${d.toAge} tuổi mụ · ${d.fromYear}–${d.toYear}"><b>${d.fromAge}</b><span>${c.palaces[d.palaceIndex].name}</span></button>`,
     )
     .join("");
   return `<div class="chartStats">
-    <div class="panel"><div class="statHeader"><h3>Đại vận · Tuổi mụ</h3><span>Chọn tuổi để xem cung</span></div><div class="timeline">${timeline}</div>
-      <p class="chartKey">Cát tinh và sao trung tính ở bên trái, hung tinh ở bên phải. Số góc phải là tuổi bắt đầu đại vận.</p>
+    <div class="panel"><div class="statHeader"><h3>Đại vận · Tuổi mụ</h3><button class="yearLaunch" data-year="${currentYear()}">Vận năm ${currentYear()} ›</button></div><div class="timeline">${timeline}</div>
+      <p class="chartKey">Cát tinh và sao trung tính ở bên trái, hung tinh ở bên phải. Chọn mốc tuổi để đọc từng đại vận.</p>
       <p class="chartKey">M · Miếu　V · Vượng　Đ · Đắc　B · Bình　H · Hãm</p>
     </div>
     <div class="panel balance"><div class="statHeader"><h3>Phân bố ngũ hành</h3><span>${total} sao</span></div>
@@ -134,7 +135,7 @@ export function chartControls(out, initial) {
   const $ = (q) => out.querySelector(q);
   let active = initial,
     filter = "";
-  function select(k) {
+  function select(k, decade = k) {
     if (k !== null) active = k;
     for (const cell of out.querySelectorAll("[data-cell]")) {
       const offset = (+cell.dataset.cell - active + 12) % 12;
@@ -146,7 +147,11 @@ export function chartControls(out, initial) {
     for (const button of out.querySelectorAll(
       ".quick [data-read],.timeline [data-read]",
     ))
-      button.setAttribute("aria-pressed", +button.dataset.read === active);
+      button.setAttribute(
+        "aria-pressed",
+        +button.dataset.read ===
+          (button.hasAttribute("data-decade") ? decade : active),
+      );
     const line = $(".timeline"),
       item = $('.timeline [aria-pressed="true"]');
     if (item && line.scrollWidth > line.clientWidth)

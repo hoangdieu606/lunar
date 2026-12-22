@@ -3,7 +3,6 @@ web/app.js
 
 .env
 .env.*
-!.env.example
 
 /data/
 *.sqlite
@@ -11,3 +10,4 @@ web/app.js
 
 mobile/.expo/
 mobile/dist/
+mobile/calendar.generated.js
