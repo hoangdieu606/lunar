@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createForecast } from "../server/forecast.js";
+import { checkModel, createForecast } from "../server/forecast.js";
 import { cleanFeed, vnDay, plus, monday } from "../src/forecast.js";
 
 const ref = "refs/heads/tu-vi";
@@ -16,6 +16,7 @@ const bot = {
 // from it. Publish a claim before spending quota, even on ephemeral runners.
 export async function publish({
   key,
+  checkOnly = false,
   model = "gemini-3.5-flash-lite",
   cwd = process.cwd(),
   now = Date.now(),
@@ -27,6 +28,13 @@ export async function publish({
       "::warning::Chưa có GEMINI_API_KEY. Hãy thêm Repository secret rồi chọn Run workflow.",
     );
     return "disabled";
+  }
+  if (checkOnly) {
+    await checkModel(key.trim(), model, request);
+    log(
+      "Google đã xác nhận quyền đọc mô hình và hỗ trợ generateContent. Không tạo bản tin.",
+    );
+    return "checked";
   }
   const date = vnDay(now);
   const env = {
@@ -120,6 +128,7 @@ if (
 ) {
   await publish({
     key: process.env.GEMINI_API_KEY,
+    checkOnly: process.env.CHECK_ONLY === "true",
     model: process.env.GEMINI_MODEL?.trim() || undefined,
   });
 }

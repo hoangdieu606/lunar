@@ -8,15 +8,16 @@ export function plus(date, days) {
 export function monday(date) {
   return plus(date, -((new Date(date).getUTCDay() + 6) % 7));
 }
-export function validLine(line) {
+function validText(line, min) {
   return (
     typeof line === "string" &&
-    line.trim().length >= 24 &&
+    line.trim().length >= min &&
     line.length <= 520 &&
     !/[<>]|https?:|www\.|@\w|\b\w+\.(?:com|vn|net|org|io)\b/i.test(line)
   );
 }
 
+export const validLine = (line) => validText(line, 24);
 export const topics = ["love", "career", "wealth", "health", "advice"];
 export const dailyRanges = ["day", "prev", "next"];
 
@@ -40,7 +41,7 @@ export function cleanBlock(block) {
       const entry = {};
       for (const name of topics) {
         const line = row?.[name];
-        if (!validLine(line)) return;
+        if (!validText(line, 10)) return;
         entry[name] = line.trim();
       }
       sections.push(entry);

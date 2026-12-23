@@ -27,6 +27,62 @@ const readingSchema = {
   required: readingFields,
 };
 
+class GeminiError extends Error {}
+
+// Never forward provider text, headers, request bodies or credentials to public logs.
+async function providerError(response) {
+  const { error } = (await response.json().catch(() => ({}))) ?? {};
+  const detail = [
+    error?.status,
+    error?.message,
+    error?.details?.[0]?.reason,
+  ].join(" ");
+  const message = [
+    [
+      /API_KEY_INVALID|API key not valid|API_KEY_EXPIRED|key was reported as leaked/i,
+      "Khóa API không hợp lệ hoặc đã bị thu hồi.",
+    ],
+    [
+      /API_KEY_SERVICE_BLOCKED|PERMISSION_DENIED|SERVICE_DISABLED|API_KEY_.*BLOCKED/i,
+      "Kiểm tra giới hạn khóa và quyền Gemini API của dự án.",
+    ],
+    [/location|region|country/i, "Kiểm tra khu vực hỗ trợ Gemini API."],
+    [
+      /billing|FAILED_PRECONDITION/i,
+      "Kiểm tra điều kiện sử dụng và gói dịch vụ của dự án.",
+    ],
+    [
+      /schema|constraint|too many states/i,
+      "Google không chấp nhận cấu trúc JSON yêu cầu.",
+    ],
+    [
+      /NOT_FOUND|not supported for generateContent/i,
+      "Kiểm tra tên mô hình và hỗ trợ generateContent.",
+    ],
+    [/RESOURCE_EXHAUSTED|quota/i, "Đã hết hạn mức."],
+    [/INVALID_ARGUMENT/i, "Tham số yêu cầu không hợp lệ."],
+  ].find(([pattern]) => pattern.test(detail))?.[1];
+  return new GeminiError(
+    `HTTP ${response.status}${message ? " · " + message : ""}`,
+  );
+}
+
+export async function checkModel(key, model, request = fetch) {
+  const reply = await request(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`,
+    {
+      method: "GET",
+      redirect: "error",
+      signal: AbortSignal.timeout(20000),
+      headers: { "x-goog-api-key": key },
+    },
+  );
+  if (!reply.ok) throw await providerError(reply);
+  const metadata = await reply.json();
+  if (!metadata.supportedGenerationMethods?.includes("generateContent"))
+    throw Error("Mô hình không hỗ trợ generateContent.");
+}
+
 async function generate({ key, model, request }, group, date, previous) {
   const names = categories[group];
   const ranges = { day: date, next: plus(date, 1), week: monday(date) };
@@ -41,14 +97,14 @@ async function generate({ key, model, request }, group, date, previous) {
   }
   const fields = Object.keys(ranges).filter((range) => !result[range]);
   if (!fields.length) return result;
+  // Gemini expands bounded arrays and enums into a much larger grammar.
+  // Validate the 12 distinct names in code after decoding instead.
   const schema = {
     type: "ARRAY",
-    minItems: 12,
-    maxItems: 12,
     items: {
       type: "OBJECT",
       properties: {
-        name: { type: "STRING", enum: names },
+        name: { type: "STRING" },
         ...Object.fromEntries(fields.map((k) => [k, readingSchema])),
       },
       required: ["name", ...fields],
@@ -79,7 +135,7 @@ Cho từng tên một tình huống đời thường khác nhau và một hành 
       }),
     },
   );
-  if (!reply.ok) throw Error("HTTP " + reply.status);
+  if (!reply.ok) throw await providerError(reply);
   const candidate = (await reply.json()).candidates?.[0];
   if (candidate?.finishReason !== "STOP") throw Error("Phản hồi chưa hoàn tất");
   const rows = JSON.parse(
@@ -160,8 +216,9 @@ export function createForecast({
           "Bỏ qua bản tin " +
             group +
             " · " +
-            (err.message?.match(/^HTTP \d{3}$/)?.[0] ||
-              "lỗi kết nối hoặc dữ liệu"),
+            (err instanceof GeminiError
+              ? err.message
+              : "lỗi kết nối hoặc dữ liệu"),
         );
         continue;
       }

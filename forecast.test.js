@@ -134,7 +134,7 @@ test("Hai lượt cho 24 mục dù chạy đồng thời, khởi động lại h
     assert.doesNotMatch(prompt, /1993|Hoàng Diệu|mock-key/);
     assert.deepEqual(fields, ["name", "day", "next", "week"]);
     assert.deepEqual(schema.day.required, ["overview", ...topics]);
-    assert.equal(schema.name.enum.length, 12);
+    assert.deepEqual(schema.name, { type: "STRING" });
   }
   for (const [group, list] of [
     ["west", signs],
@@ -340,4 +340,67 @@ test("Expo và máy chủ đọc cùng tệp công khai, không gửi khóa và 
     ),
     undefined,
   );
+});
+
+test("Kiểm tra mô hình chỉ dùng GET, không ghi nhánh hoặc in khóa và lỗi gốc", async (t) => {
+  const { opts, logs } = await fixture(t);
+  const check = (result) =>
+    publish({
+      ...opts,
+      checkOnly: true,
+      request: async (url, options) => {
+        assert.ok(url.endsWith("/models/mock"));
+        assert.equal(options.method, "GET");
+        assert.equal(options.headers["x-goog-api-key"], opts.key);
+        return result;
+      },
+    });
+  assert.equal(
+    await check(
+      Response.json({ supportedGenerationMethods: ["generateContent"] }),
+    ),
+    "checked",
+  );
+  await assert.rejects(
+    check(
+      Response.json(
+        { error: { message: "API key not valid mock-key" } },
+        { status: 400 },
+      ),
+    ),
+    (e) =>
+      e.message.includes("HTTP 400") &&
+      e.message.includes("Khóa API") &&
+      !e.message.includes("mock-key"),
+  );
+  assert.doesNotMatch(logs.join(" "), /mock-key/);
+});
+
+test("Không nhân bản cấu trúc JSON 12 lần trong yêu cầu, vẫn từ chối thiếu tên", async (t) => {
+  const { opts, logs } = await fixture(t, (rows, n) => {
+    if (n === 1)
+      return Response.json(
+        {
+          error: {
+            status: "INVALID_ARGUMENT",
+            message: "too many states in response schema mock-key",
+          },
+        },
+        { status: 400 },
+      );
+    rows.pop();
+  });
+  const api = createForecast({
+    ...opts,
+    request: (url, params) => {
+      const { responseSchema } = JSON.parse(params.body).generationConfig;
+      assert.equal(responseSchema.minItems, undefined);
+      assert.equal(responseSchema.maxItems, undefined);
+      return opts.request(url, params);
+    },
+  });
+  await api.run(now);
+  assert.deepEqual(api.read(), {});
+  assert.match(logs[0], /cấu trúc JSON/);
+  assert.doesNotMatch(logs.join(" "), /mock-key/);
 });

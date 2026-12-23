@@ -5,6 +5,11 @@ on:
     # 05:07 giờ Việt Nam. Tránh đầu giờ khi GitHub thường có nhiều tác vụ.
     - cron: "7 22 * * *"
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: "Chỉ kiểm tra khóa và mô hình, không tạo bản tin"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [".github/workflows/tu-vi.yml"]
@@ -29,6 +34,7 @@ jobs:
           package-manager-cache: false
       - name: Tạo bản tin cho 12 cung và 12 con giáp
         env:
+          CHECK_ONLY: ${{ github.event_name == 'push' || inputs.check_only }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: node scripts/publish-forecast.js
