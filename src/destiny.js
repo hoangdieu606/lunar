@@ -1,7 +1,8 @@
 import { skyReport } from "./sky-reading.js";
 import { weekday } from "./day-view.js";
-import { birthFields, sheet } from "./birth-fields.js";
-import { advice } from "./reading-ui.js";
+import { birthFields } from "./birth-fields.js";
+import { sheet } from "./pickers.js";
+
 import { showNumbers } from "./numbers.js";
 import * as western from "./daily-west.js";
 import * as eastern from "./daily-east.js";
@@ -110,7 +111,7 @@ export function clearDaily() {
     if (key.startsWith("lv_daily_")) localStorage.removeItem(key);
 }
 const iconSvg = (item) =>
-  `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${item.svg}</svg>`;
+  `<svg class="s-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${item.svg}</svg>`;
 const periods = [
   ["prev", "Hôm qua"],
   ["day", "Hôm nay"],
@@ -130,9 +131,9 @@ function showDaily(root, group, selected, mine) {
     list = west ? western.SIGNS : eastern.ANIMALS;
   let period = "day";
   const title = west ? "Chọn cung" : "Chọn con giáp";
-  root.innerHTML = `<div class="dailyTop"><button data-pick-sign>${title} ⌄</button><button data-mine>${west ? "Về cung của tôi" : "Về tuổi của tôi"}</button></div>
- <div class="pills periods">${periods.map(([id, t]) => `<button data-range="${id}">${t}</button>`).join("")}</div>
- <div class="readingStack dailyBody" aria-live="polite"></div>`;
+  root.innerHTML = `<div class="picker-bar"><button class="picker-chip" data-pick-sign><span></span> ▾</button><button class="back-mine-btn" data-mine>${west ? "Về cung của tôi" : "Về tuổi của tôi"}</button></div>
+ <div class="date-seg">${periods.map(([id, t]) => `<button class="date-btn" data-range="${id}">${t}</button>`).join("")}</div>
+ <div class="dailyBody" aria-live="polite"></div>`;
   const home = root.querySelector("[data-mine]");
   home.hidden = !mine;
   home.onclick = () => {
@@ -142,8 +143,8 @@ function showDaily(root, group, selected, mine) {
   root.querySelector("[data-pick-sign]").onclick = () => {
     const dialog = sheet(
       root,
-      title,
-      `<div class="signGrid">${list.map((item, i) => `<button aria-pressed="${i === selected[group]}" data-index="${i}">${iconSvg(item)}${item.name}<small>${west ? item.range : item.animal}</small></button>`).join("")}</div>`,
+      west ? "Chọn cung hoàng đạo" : title,
+      `<div class="sign-strip">${list.map((item, i) => `<button class="sign-pill" aria-pressed="${i === selected[group]}" data-index="${i}">${iconSvg(item)}<span class="s-name">${item.name}</span>${mine?.[group] === i ? '<span class="mine-dot">Của bạn</span>' : ""}</button>`).join("")}</div>`,
     );
     for (const b of dialog.querySelectorAll("[data-index]"))
       b.onclick = () => {
@@ -182,26 +183,73 @@ function showDaily(root, group, selected, mine) {
           ],
           ["Hướng tốt", d.goodDirection],
           ["Màu hợp · Số", d.luckyColor + " · " + d.luckyNumber],
-          ["Hợp / Kỵ", d.pairGood + " / " + d.pairAvoid],
+          ["Hợp / Kỵ", "+" + d.pairGood + " · -" + d.pairAvoid],
         ];
-    host.innerHTML = `<div class="surface fortune"><div class="caption">${weekly ? fmt(monday(date)) + " – " + fmt(plus(monday(date), 6)) : weekday(date).name + " · " + fmt(date)}</div>
-    <div class="fortuneId">${iconSvg(item)}<div><h2>${west ? item.name : "Tuổi " + item.name + " · " + item.animal}</h2><div class="muted">${west ? item.range + " · " + item.element : "Ngũ hành · " + item.element}</div></div>
-    <div class="score" style="--percent:${d.score}%"><strong>${d.score}<small>điểm</small></strong></div></div>
-    <b>${d.mood || d.rank}</b><p></p></div>
-    <div class="luckGrid">${meta.map(([k, v]) => `<div class="surface"><b class="caption">${k}</b>${v}</div>`).join("")}</div>
-    <div class="surface">${[
-      ["career", "Công việc"],
-      ["wealth", "Tài chính"],
-      ["love", "Tình cảm"],
-      ["health", "Sức khỏe"],
-    ]
-      .map(
-        ([key, label]) =>
-          `<div class="readingBlock"><h3 class="caption">${label}</h3><p>${d[key]}</p></div>`,
-      )
-      .join("")}</div>
-    ${advice(d.advice, "Lời khuyên")}`;
-    host.querySelector(".fortune p").textContent = prediction.generated
+    home.hidden = !mine || mine[group] === i;
+    root.querySelector("[data-pick-sign] span").textContent =
+      (west ? "" : "Tuổi ") + item.name;
+    const blocks = west
+      ? [
+          ["love", "Tình cảm", "rose"],
+          ["career", "Công việc", "accent"],
+          ["wealth", "Tài chính", "gold"],
+          ["health", "Sức khỏe", "vermilion"],
+        ]
+      : [
+          ["career", "Công việc", "accent"],
+          ["wealth", "Tài lộc", "gold"],
+          ["love", "Tình duyên", "rose"],
+          ["health", "Sức khỏe", "vermilion"],
+        ];
+    host.innerHTML = `<div class="fade-in" style="display:flex;flex-direction:column;gap:12px;">
+          <section class="surface-card">
+            <div class="editorial-head">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px;">
+                <span class="ed-badge">${weekly ? fmt(monday(date)) + " – " + fmt(plus(monday(date), 6)) : weekday(date).name + " · " + fmt(date)}</span>
+                <span class="ed-badge">
+                  <span style="width:6px;height:6px;border-radius:50%;background:${prediction.generated ? "var(--jade)" : "var(--gold)"};display:inline-block;"></span>
+                  ${prediction.generated ? "API · Cache" : "Bản mẫu offline"}
+                </span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:50px;height:50px;border-radius:16px;background:var(--theme-accent-soft);color:var(--theme-accent);border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${item.svg}</svg>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <h2 class="font-serif-vn" style="margin:0;font-size:21px;font-weight:700;color:var(--text-primary);">${west ? item.name : `Tuổi ${item.name} (${item.animal})`}</h2>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${west ? item.range + " · Nguyên tố " + item.element : "Ngũ hành bản mệnh: " + item.element}</div>
+                  <div style="font-size:10.5px;color:var(--theme-accent);font-weight:600;margin-top:3px;">${west ? d.mood : (weekly ? "Vận tuần: " : "Vận ngày: ") + d.rank}</div>
+                </div>
+                <div class="score-ring-wrap">
+                  <svg width="56" height="56" viewBox="0 0 56 56" style="transform:rotate(-90deg);">
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--bg-card-soft)" stroke-width="4.5"/>
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--theme-accent)" stroke-width="4.5" stroke-linecap="round"
+                            stroke-dasharray="138.2" stroke-dashoffset="${(138.2 * (1 - d.score / 100)).toFixed(1)}"/>
+                  </svg>
+                  <div class="score-ring-num">
+                    <span class="font-serif-vn" style="font-size:15px;font-weight:700;color:var(--text-primary);">${d.score}</span>
+                    <span style="font-size:8px;color:var(--text-muted);margin-top:1px;">điểm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="padding:13px 15px;">
+              <p style="margin:0;font-size:12.8px;line-height:1.65;color:var(--text-body);"></p>
+            </div>
+          </section>
+
+          <section class="lucky-grid">
+${meta.map(([k, v], i) => `<div class="lucky-cell"><div class="dailyLabel">${k}</div><b style="color:${i === (west ? 0 : 2) ? "var(--gold)" : i === (west ? 2 : 0) ? "var(--accent)" : "inherit"}">${v}</b></div>`).join("")}
+          </section>
+          <div class="dailyBlocks">${blocks.map(([key, label, color]) => `<section class="detail-block"><div class="dailyLabel" style="color:var(--${color})">${label}</div><p>${d[key]}</p></section>`).join("")}</div>
+          <section class="dailyTip"><div class="dailyLabel">${west ? "Lời nhắn" : "Lời khuyên"} ${weekly ? "tuần này" : west ? "trong ngày" : "hôm nay"}</div>“${d.advice}”</section>
+          <button class="btn-refresh">Làm mới dữ liệu ${weekly ? "tuần" : "ngày"} này</button>
+        </div>`;
+    host.querySelector(".btn-refresh").onclick = () => {
+      expires = 0;
+      refresh();
+    };
+    host.querySelector(".surface-card p").textContent = prediction.generated
       ? prediction.line
       : d.overview;
   }
@@ -230,7 +278,16 @@ function showDaily(root, group, selected, mine) {
 }
 
 function showSky(root, data) {
-  root.innerHTML = `<div class="skyInput"><form class="surface bioForm" id="chart-form"><div class="fields"></div>
+  root.innerHTML = `          <div class="skyInput space-y-3 pt-1">
+            <section class="surface-card p-4 text-center">
+              <div class="text-[10px] font-bold uppercase tracking-[0.16em]" style="color: var(--accent);">12 Cung · 12 Nhà · 10 Hành tinh</div>
+              <h2 class="text-[20px] font-bold mt-1" style="color: var(--text-primary);">Lập bản đồ sao cá nhân</h2>
+              <p class="text-[12px] mt-1 mb-0 leading-relaxed" style="color: var(--text-muted);">
+                Nhập ngày, giờ sinh dương lịch và nơi sinh để vẽ bánh xe Natal Chart với đầy đủ ký hiệu 12 cung & 10 hành tinh.
+              </p>
+            </section>
+
+<form class="surface-card p-4 space-y-3 bioForm" id="chart-form"><div class="fields"></div>
  <details class="coords" hidden><summary>Toạ độ và múi giờ</summary>
       <div class="skyFields">
        <label>Vĩ độ<input name="lat" type="number" min="-89.9999" max="89.9999" step="any" required></label>
@@ -240,7 +297,7 @@ function showSky(root, data) {
       <div class="muted">Bắc và Đông ghi số dương. Dùng độ lệch UTC lúc sinh, tính cả giờ mùa hè nếu có. Việt Nam hiện là +7.</div>
     </details>
     <div role="alert"></div>
-    <button class="action">Lập bản đồ sao</button>
+    <button type="submit" class="w-full py-3 rounded-2xl text-[13.5px] font-bold text-white" style="background:var(--day-bg);box-shadow:var(--day-shadow)">Lập bản đồ sao</button>
 
    </form></div><div class="toolResult" hidden></div>`;
   const form = root.querySelector("form"),
@@ -325,7 +382,7 @@ export function showDestiny(view, data = {}) {
     logo = brand.querySelector("span");
   const todayButton = document.querySelector("#today");
   const originalTitle = title.textContent;
-  let dispose;
+  let dispose, backHandler;
   function header(text) {
     title.textContent = text || originalTitle;
     back.hidden = !text;
@@ -334,6 +391,7 @@ export function showDestiny(view, data = {}) {
   function open(group, id) {
     dispose?.();
     dispose = undefined;
+    backHandler = undefined;
     header(id && groups[group].entries[id]);
     view.innerHTML = `<div class="destiny tool-${id || "home"}"></div>`;
     const root = view.firstElementChild;
@@ -346,14 +404,15 @@ export function showDestiny(view, data = {}) {
     } else {
       const host = document.createElement("div");
 
+      host.className = "template";
       root.append(host);
       if (id === "day") {
         dispose = showDaily(host, group, selected, mine);
       } else if (id === "animals" || id === "signs")
         showArticles(host, group, selected);
+      else if (id === "numbers") backHandler = showNumbers(host, data).back;
       else
         dispose = {
-          numbers: showNumbers,
           sky: showSky,
           tarot: showTarot,
           oracle: showOracle,
@@ -361,7 +420,9 @@ export function showDestiny(view, data = {}) {
     }
     view.scrollTop = 0;
   }
-  back.onclick = () => open();
+  back.onclick = () => {
+    if (!backHandler?.()) open();
+  };
   open();
   return () => {
     dispose?.();

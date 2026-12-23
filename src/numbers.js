@@ -3,7 +3,6 @@ import { numerology } from "./profiles.js";
 import { birthFields } from "./birth-fields.js";
 import { today } from "./calendar.js";
 import { fmt } from "./month-view.js";
-import { advice, poem, tags } from "./reading-ui.js";
 
 function sacredMedallionSvg(num, size = 108) {
   const sides =
@@ -23,93 +22,368 @@ function sacredMedallionSvg(num, size = 108) {
           </g>
           <circle cx="60" cy="60" r="30" fill="var(--bg-card)" stroke="var(--gold)" stroke-width="1.6"/>
           <circle cx="60" cy="60" r="25" stroke="var(--border-strong)" stroke-width="0.8"/>
-          <text x="60" y="69" text-anchor="middle" fill="var(--text-primary)" font-family="Noto Serif, Georgia, serif" font-size="${num > 9 ? "26" : "30"}" font-weight="700">${num}</text>
+          <text x="60" y="69" text-anchor="middle" fill="var(--text-primary)" font-family="inherit" font-size="${num > 9 ? "26" : "30"}" font-weight="700">${num}</text>
         </svg>`;
 }
 
-const roles = [
-  ["life", "Đường đời"],
-  ["destiny", "Sứ mệnh"],
-  ["soul", "Linh hồn"],
-  ["personality", "Nhân cách"],
-  ["birthday", "Ngày sinh"],
-  ["attitude", "Thái độ"],
-];
-const numberKeys = Object.keys(readings.life);
-const line = (title, body) =>
-  `<div class="readingBlock"><b class="caption">${title}</b><p>${body}</p></div>`;
-export function numberArticle(key, num) {
-  const text = readings[key][num];
-  const title = roles.find(([id]) => id === key)[1];
-  let content;
-  if (key === "life")
-    content = `<h2>${text.name}</h2>${tags(text.keywords)}${poem(text.poem)}
-  ${line("Tổng quan", text.overview)}${line("Tình cảm", text.love)}${line("Sự nghiệp", text.career)}
-  ${line("Nghề phù hợp", text.suitable_jobs)}${line("Tài chính", text.wealth)}
-  ${line("Điểm mạnh", text.strengths)}${line("Lưu ý", text.cautions)}${line("Số hợp", text.best_matches.join(" · "))}${advice(text.advice)}`;
-  else if (key === "destiny")
-    content = `<h2>${text.title}</h2>${poem(text.poem)}
-  ${line("Sứ mệnh", text.mission)}${line("Tài năng", text.talent)}${line("Bài học", text.lesson)}`;
-  else content = `<p>${text}</p>`;
-  return `<div class="surface numberStory" id="num-${key}"><div class="caption">${title} · Số ${num}</div>${content}</div>`;
+function renderCompactRoleCard({
+  id,
+  title,
+  subtitle,
+  num,
+  colorVar,
+  softVar,
+  text,
+}) {
+  return `
+        <section id="${id}" class="compact-role-card">
+          <div class="flex items-center gap-3 mb-2.5">
+            <div class="num-pill" style="background:${softVar}; color:${colorVar}; border:1px solid var(--border-soft);">${num}</div>
+            <div class="min-w-0">
+              <div class="text-[15px] font-bold leading-snug" style="color: var(--text-primary);">${title}</div>
+              <div class="text-[11px] font-medium mt-0.5" style="color:${colorVar};">${subtitle}</div>
+            </div>
+          </div>
+          <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${text}</p>
+        </section>`;
 }
-export function showNumbers(root, data) {
-  const scroll = root.closest("section");
-  root.innerHTML = `<div class="readingStack numInput"><form class="surface bioForm">
- <div class="fields"></div><label>Năm cá nhân<input type="number" name="year" min="1900" max="2099" required value="${today().slice(0, 4)}"></label>
- <div role="alert"></div><button class="action">Xem thần số học</button></form>
- <div class="surface"><h3>Tra cứu từng số</h3><div class="browseNums">${numberKeys.map((n) => `<button data-browse="${n}">${n}</button>`).join("")}</div></div></div>
- <div class="readingStack numResult" hidden></div>`;
-  const form = root.querySelector("form"),
-    read = birthFields(form.querySelector(".fields"), {
-      ...data,
-      mode: "numbers",
-    });
-  const panel = root.querySelector(".numInput"),
-    out = root.querySelector(".numResult");
-  function write(top, stories) {
-    panel.hidden = true;
-    out.hidden = false;
-    out.innerHTML = `<button class="textAction" data-again>‹ Nhập ngày sinh</button>${top}${stories}`;
+
+function renderLifePathFull(num) {
+  const lp = readings.life[num] || readings.life[1];
+  return `
+        <div id="sec-lifePath" class="space-y-2.5">
+          <section class="surface-card p-4 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-[0.16em]" style="color: var(--accent);">
+              1 · Con số Đường đời · Số ${num}
+            </div>
+            <div class="flex justify-center my-2">${sacredMedallionSvg(num, 110)}</div>
+            <h2 class="text-[22px] font-bold leading-tight" style="color: var(--text-primary);">${lp.name}</h2>
+            <div class="flex flex-wrap justify-center gap-1.5 mt-2">
+              ${lp.keywords.map((kw) => `<span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold" style="background:var(--accent-soft);color:var(--accent);">${kw}</span>`).join("")}
+            </div>
+            <div class="mt-3.5 pt-3 border-t" style="border-color: var(--border-soft);">
+              <div class="text-[9.5px] font-bold uppercase tracking-[0.16em] mb-1" style="color: var(--text-muted);">Thơ đường đời</div>
+              <p class="italic text-[13.5px] leading-[1.75] m-0" style="color: var(--text-primary);">${lp.poem}</p>
+            </div>
+          </section>
+
+          <section class="detail-block">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">✦ Tổng quan tính cách</div>
+            <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${lp.overview}</p>
+          </section>
+          <section class="detail-block">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--rose);">♥ Tình yêu & gắn kết</div>
+            <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${lp.love}</p>
+          </section>
+          <section class="detail-block">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--indigo);">◆ Sự nghiệp & định hướng</div>
+            <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${lp.career}</p>
+            <div class="mt-2 pt-2 border-t text-[11.5px]" style="border-color: var(--border-soft); color: var(--text-muted);">
+              <strong style="color: var(--text-primary);">Nghề phù hợp:</strong> ${lp.suitable_jobs}
+            </div>
+          </section>
+          <section class="detail-block">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--gold);">◎ Tài lộc & quản lý tiền</div>
+            <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${lp.wealth}</p>
+          </section>
+          <section class="detail-block">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Điểm mạnh nổi bật</div>
+            <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${lp.strengths}</p>
+          </section>
+          <section class="detail-block">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--vermilion);">Cần lưu ý cân bằng</div>
+            <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${lp.cautions}</p>
+          </section>
+          <section class="detail-block flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Con số hợp đôi</span>
+            <div class="flex gap-1.5 flex-wrap justify-end">
+              ${lp.best_matches.map((m) => `<span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold" style="background:var(--gold-soft);color:var(--gold);">Số ${m}</span>`).join("")}
+            </div>
+          </section>
+          <section class="p-3.5 rounded-2xl text-[12.5px] italic leading-relaxed"
+                   style="background:var(--bg-card-soft);color:var(--text-primary);border:1px solid var(--border-soft);">
+            <div class="not-italic text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--gold);">Lời khuyên đường đời</div>
+            “${lp.advice}”
+          </section>
+        </div>`;
+}
+
+function renderDestinyFull(num) {
+  const ds = readings.destiny[num] || readings.destiny[1];
+  return `
+        <div id="sec-destiny" class="space-y-2.5">
+          <div class="section-divider-label">
+            <span class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color: var(--gold);">2 · Con số Sứ mệnh</span>
+          </div>
+
+          <section class="surface-card p-4">
+            <div class="flex items-center gap-3">
+              <div class="num-pill" style="width:44px;height:44px;font-size:21px;background:var(--gold-soft);color:var(--gold);border:1px solid var(--border-strong);">${num}</div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--gold);">Tính từ họ tên đầy đủ</div>
+                <h3 class="text-[17.5px] font-bold leading-tight mt-0.5" style="color: var(--text-primary);">${ds.title}</h3>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t text-center" style="border-color: var(--border-soft);">
+              <p class="italic text-[13px] leading-[1.7] m-0" style="color: var(--text-primary);">${ds.poem}</p>
+            </div>
+
+            <div class="mt-3 pt-3 border-t space-y-2.5 text-[12.5px] leading-relaxed" style="border-color: var(--border-soft);">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5" style="color: var(--gold);">Mục tiêu cốt lõi</div>
+                <p class="m-0" style="color: var(--text-primary);">${ds.mission}</p>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5" style="color: var(--accent);">Tài năng thực thi</div>
+                <p class="m-0" style="color: var(--text-primary);">${ds.talent}</p>
+              </div>
+              <div class="p-2.5 rounded-xl text-[12px]" style="background:var(--bg-card-soft);color:var(--text-primary);">
+                <strong style="color: var(--vermilion);">Bài học rèn luyện:</strong> ${ds.lesson}
+              </div>
+            </div>
+          </section>
+        </div>`;
+}
+
+const ALL_KEYS = Object.keys(readings.life).map(Number);
+const roles = {
+  soul: ["Con số Linh hồn", "Khao khát bên trong", "rose"],
+  personality: ["Con số Nhân cách", "Ấn tượng bên ngoài", "indigo"],
+  birthday: ["Con số Ngày sinh", "Năng khiếu bẩm sinh", "vermilion"],
+  attitude: ["Con số Thái độ", "Cách phản ứng tự nhiên", "gold"],
+};
+export function numberArticle(key, num) {
+  if (key === "life") return renderLifePathFull(num);
+  if (key === "destiny") return renderDestinyFull(num);
+  const [title, subtitle, color] = roles[key];
+  return renderCompactRoleCard({
+    id: "sec-" + key,
+    title,
+    subtitle,
+    num,
+    colorVar: `var(--${color})`,
+    softVar: `var(--${color}-soft)`,
+    text: readings[key][num],
+  });
+}
+function supporting(numbers) {
+  return Object.keys(roles)
+    .map((k) => (numbers[k] ? numberArticle(k, numbers[k]) : ""))
+    .join("");
+}
+
+export function showNumbers(app, data) {
+  const scroll = app.closest("section");
+  let draft = data.profile;
+  function input() {
     scroll.scrollTop = 0;
-    out.querySelector("[data-again]").onclick = () => {
-      panel.hidden = false;
-      out.hidden = true;
-      scroll.scrollTop = 0;
+    app.innerHTML = `
+          <div class="space-y-3 pt-1">
+            <section class="surface-card p-4 text-center">
+              <div class="flex justify-center">${sacredMedallionSvg(7, 110)}</div>
+              <h2 class="text-[20px] font-bold mt-2" style="color: var(--text-primary);">
+                Giải mã bản đồ số học
+              </h2>
+              <p class="text-[12px] mt-1 mb-0 leading-relaxed" style="color: var(--text-muted);">
+                Nhập họ tên và ngày sinh dương lịch để xem chi tiết từng con số riêng biệt: Đường đời, Sứ mệnh, Linh hồn, Nhân cách, Ngày sinh & Thái độ.
+              </p>
+            </section>
+
+            <form id="num-form" class="bioForm surface-card p-4 space-y-3">
+ <div class="fields"></div><div role="alert"></div>              <button type="submit"
+                      class="w-full py-3 rounded-2xl text-[13.5px] font-bold text-white border-0 cursor-pointer transition-transform active:scale-[0.99]"
+                      style="background: var(--day-bg); box-shadow: var(--day-shadow);">
+                Xem kết quả Thần số học
+              </button>
+            </form>
+
+            <section class="surface-card p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider mb-2.5 text-center" style="color: var(--text-muted);">
+                Tra cứu nhanh các con số (1–9 & 11/22/33)
+              </div>
+              <div class="grid grid-cols-6 gap-1.5">
+                ${ALL_KEYS.map(
+                  (k) => `
+                  <button type="button" data-browse="${k}"
+                          class="py-2 rounded-xl text-[14px] font-bold cursor-pointer transition-all"
+                          style="background: var(--bg-card-soft); color: var(--text-primary); border: 1px solid var(--border-soft);">
+                    ${k}
+                  </button>
+                `,
+                ).join("")}
+              </div>
+            </section>
+          </div>`;
+    const form = app.querySelector("form");
+    const read = birthFields(form.querySelector(".fields"), {
+      mode: "numbers",
+      profile: draft,
+      relatives: data.relatives,
+      changed: (v) => (draft = v),
+    });
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      try {
+        const { name, dob } = read();
+        if (!name) throw Error("Nhập họ và tên.");
+        const year = +today().slice(0, 4);
+        const numbers = numerology(dob, name, year);
+        const value = (label) => numbers.find((x) => x.label === label)?.value;
+        result({
+          fullName: name,
+          dobText: fmt(dob),
+          year,
+          lifePath: value("Đường đời"),
+          birthday: value("Ngày sinh"),
+          attitude: value("Thái độ"),
+          personalYear: value("Năm cá nhân " + year),
+          destiny: value("Sứ mệnh"),
+          soul: value("Linh hồn"),
+          personality: value("Nhân cách"),
+        });
+      } catch (error) {
+        form.querySelector("[role=alert]").textContent = error.message;
+      }
     };
   }
-  function browse(n) {
-    write(
-      `<div class="surface browseNums">${numberKeys.map((k) => `<button data-browse="${k}" aria-pressed="${k === n}">${k}</button>`).join("")}</div>`,
-      roles.map(([key]) => numberArticle(key, n)).join(""),
-    );
+  function browse(k) {
+    scroll.scrollTop = 0;
+    app.innerHTML = `
+          <div class="space-y-3 reveal-up">
+            <section class="surface-card p-3">
+              <div class="grid grid-cols-6 gap-1.5">
+                ${ALL_KEYS.map(
+                  (n) => `
+                  <button type="button" data-browse="${n}"
+                          class="py-1.5 rounded-xl text-[13.5px] font-bold cursor-pointer transition-all"
+                          style="${
+                            k === n
+                              ? "background:var(--gold-soft);color:var(--gold);border:1.5px solid var(--gold);"
+                              : "background:var(--bg-card-soft);color:var(--text-primary);border:1px solid var(--border-soft);"
+                          }">
+                    ${n}
+                  </button>
+                `,
+                ).join("")}
+              </div>
+            </section>
+
+            ${renderLifePathFull(k)}
+            ${renderDestinyFull(k)}
+
+            <div class="section-divider-label">
+              <span class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">Ý nghĩa khi mang số ${k} ở chỉ số khác</span>
+            </div>
+            <div class="space-y-2.5">
+${supporting(Object.fromEntries(Object.keys(roles).map((key) => [key, k])))}
+ </div></div>`;
   }
-  root.onclick = (e) => {
+  function result(p) {
+    scroll.scrollTop = 0;
+    const coreCards = [
+      {
+        target: "sec-lifePath",
+        label: "Đường đời",
+        num: p.lifePath,
+        color: "var(--accent)",
+      },
+      {
+        target: "sec-destiny",
+        label: "Sứ mệnh",
+        num: p.destiny,
+        color: "var(--gold)",
+      },
+      {
+        target: "sec-soul",
+        label: "Linh hồn",
+        num: p.soul,
+        color: "var(--rose)",
+      },
+      {
+        target: "sec-personality",
+        label: "Nhân cách",
+        num: p.personality,
+        color: "var(--indigo)",
+      },
+      {
+        target: "sec-birthday",
+        label: "Ngày sinh",
+        num: p.birthday,
+        color: "var(--vermilion)",
+      },
+      {
+        target: "sec-attitude",
+        label: "Thái độ",
+        num: p.attitude,
+        color: "var(--gold)",
+      },
+    ];
+
+    app.innerHTML = `
+        <div class="space-y-3 reveal-up">
+
+          <section class="surface-card px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="num-name text-[14.5px] font-bold truncate" style="color: var(--text-primary);"></div>
+              <div class="text-[11px]" style="color: var(--text-muted);">${p.dobText} · Chạm từng ô để cuộn nhanh</div>
+            </div>
+            <button id="btn-edit" type="button"
+                    class="px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
+                    style="background: var(--bg-card-soft); color: var(--text-primary); border: 1px solid var(--border-soft);">
+              Sửa
+            </button>
+          </section>
+
+          <div class="grid grid-cols-3 gap-2">
+            ${coreCards
+              .filter((c) => c.num)
+              .map(
+                (c) => `
+              <button type="button" data-jump="${c.target}" class="core-tile">
+                <div class="text-[10px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">${c.label}</div>
+                <div class="text-[23px] font-bold leading-tight mt-0.5" style="color: ${c.color};">${c.num}</div>
+              </button>
+            `,
+              )
+              .join("")}
+          </div>
+
+          <section class="px-3.5 py-2.5 rounded-2xl text-[12px] leading-relaxed"
+                   style="background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--text-primary);">
+            <strong style="color: var(--gold);">Năm cá nhân ${p.year} · Số ${p.personalYear}:</strong>
+            ${readings.personal[p.personalYear] || ""}
+          </section>
+
+          ${renderLifePathFull(p.lifePath)}
+
+          ${p.destiny ? renderDestinyFull(p.destiny) : ""}
+
+          <div class="section-divider-label">
+            <span class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">Các chỉ số bổ trợ</span>
+          </div>
+
+          <div class="space-y-2.5">
+${supporting(p)}
+ </div></div>`;
+    app.querySelector(".num-name").textContent = p.fullName;
+  }
+  app.onclick = (e) => {
     const btn = e.target.closest("button");
-    if (btn?.dataset.browse) browse(btn.dataset.browse);
-    if (btn?.dataset.jump)
-      out
-        .querySelector("#num-" + btn.dataset.jump)
-        .scrollIntoView({ block: "start" });
+    if (!btn) return;
+    if (btn.dataset.browse) browse(+btn.dataset.browse);
+    if (btn.id === "btn-edit") input();
+    if (btn.dataset.jump)
+      app
+        .querySelector("#" + btn.dataset.jump)
+        .scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    try {
-      const { dob, name } = read(),
-        year = +form.elements.year.value;
-      const values = numerology(dob, name, year);
-      const get = (label) => values.find((r) => r.label === label)?.value;
-      const list = roles.filter(([, label]) => get(label));
-      const py = get("Năm cá nhân " + year);
-      write(
-        `<div class="surface numberHead">${sacredMedallionSvg(get("Đường đời"), 88)}<div><h2></h2><div class="muted">${fmt(dob)}</div></div></div>
-    <div class="numberGrid">${list.map(([id, label]) => `<button data-jump="${id}" class="surface"><b>${get(label)}</b>${label}</button>`).join("")}</div>
-    <div class="surface"><b class="caption">Năm cá nhân ${year} · Số ${py}</b>${readings.personal[py]}</div>`,
-        list.map(([key, label]) => numberArticle(key, get(label))).join(""),
-      );
-      out.querySelector("h2").textContent = name || "Thần số học";
-    } catch (err) {
-      form.querySelector("[role=alert]").textContent = err.message;
-    }
+  input();
+  return {
+    back: () => {
+      if (app.querySelector("#num-form")) return false;
+      input();
+      return true;
+    },
   };
 }

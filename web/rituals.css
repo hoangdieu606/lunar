@@ -1,3 +1,4 @@
+/* Realistic Shuffle Stage */
 .shuffle-stage {
   position: relative;
   height: 224px;
@@ -188,19 +189,6 @@
   background: color-mix(in srgb, var(--tarot-gold) 6%, transparent);
   transition: transform 0.4s ease;
 }
-@keyframes revealUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.reveal-up {
-  animation: revealUp 0.42s ease forwards;
-}
 @keyframes shimmer {
   0% {
     box-shadow: 0 0 0 0 rgba(214, 178, 103, 0.58);
@@ -213,6 +201,111 @@
   animation: shimmer 0.95s ease-out;
 }
 
+.tool-tarot .detail-block {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.opt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  width: fit-content;
+  margin: 0 auto;
+}
+.opt-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--theme-soft);
+}
+.opt-btn {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.18s ease;
+}
+.opt-btn.is-active {
+  background: var(--day-bg);
+  color: #fff;
+  box-shadow: 0 3px 8px var(--theme-border);
+}
+.opt-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 3px 8px 3px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.opt-switch {
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  position: relative;
+  background: rgba(120, 120, 128, 0.28);
+  transition: background 0.2s ease;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.opt-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+.opt-toggle.is-on .opt-switch {
+  background: var(--gold);
+}
+.opt-toggle.is-on .opt-switch::after {
+  transform: translateX(12px);
+}
+.mini-spread-card {
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 6px 4px;
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mini-spread-card.is-selected {
+  border-color: var(--gold);
+  box-shadow: 0 6px 16px rgba(196, 152, 64, 0.22);
+  transform: translateY(-2px);
+}
+.mini-spread-card .mini-art.is-rev {
+  transform: rotate(180deg);
+}
+
+/* Authentic temple fortune-stick tube shaking & individual stick rattle */
 @keyframes tubeShakeReal {
   0% {
     transform: rotate(0deg) translate3d(0, 0, 0);
@@ -442,189 +535,89 @@
   animation: auraFloat 1.1s ease-out infinite;
 }
 
-.tool-tarot {
-  --tarot-gold: #936b19;
-  --tarot-ink: #2c2238;
-  --tarot-front-bg: linear-gradient(165deg, #fffdf7, #f5ecdc);
-  --sign-color: var(--violet);
+.seal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
-body[data-calendar="dark"] .tool-tarot {
-  --tarot-gold: #e2be70;
-  --tarot-ink: #f7e9c6;
-  --tarot-front-bg: linear-gradient(165deg, #1b2033, #111424);
+.tool-oracle .detail-block {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
 }
-.tarotActions,
-.tool-oracle {
-  text-align: center;
+
+.lookup-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
 }
-.tarotActions {
-  margin-top: 25px;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
+.lookup-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  padding: 4px 6px;
 }
-.tarotActions .action {
-  max-width: 200px;
-  margin: 0;
+.lookup-input::placeholder {
+  color: var(--text-muted);
+}
+.lookup-btn {
+  border: 0;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--gold-soft);
+  transition: transform 0.15s ease;
+}
+.lookup-btn:active {
+  transform: scale(0.96);
+}
+.nav-chip {
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card-soft);
+  color: var(--text-primary);
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.nav-chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fan-card {
+  width: min(108px, 26cqw);
 }
 .fan-stage {
-  gap: 2.5%;
-  padding: 34px 0 12px;
+  padding-inline: 5%;
 }
-.fan-stage button {
-  width: 28%;
-  padding: 0;
+body[data-calendar] .lookup-input {
+  border: none;
+  background: transparent;
+  margin: 0;
+  min-height: 34px;
 }
-.shuffleButton,
-.castButton {
-  color: #fff;
-  border-radius: 24px;
-  padding: 12px 25px;
-  font-weight: 650;
-  font-size: 13.5px;
-  background: linear-gradient(130deg, #80549f, #513581);
-  box-shadow: 0 8px 20px #44246835;
-}
-.shuffleButton:hover {
-  background: linear-gradient(130deg, #80549f, #513581);
-}
-.castButton,
-.castButton:hover {
-  border-radius: 16px;
-  width: 100%;
-  background: linear-gradient(135deg, #b83a26, #7d2016);
-  box-shadow: 0 10px 22px #87241635;
-}
-.resultCard {
-  cursor: default;
-  width: 170px;
-  margin: 4px auto 12px;
-}
-.art-wrap svg {
-  width: 82%;
-  height: auto;
-}
-.card-front {
-  color: var(--tarot-ink);
-  line-height: 1.4;
-}
-.card-front b,
-.card-front span {
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tarot-gold);
-}
-.card-front strong {
-  font: 700 14px/1.6 var(--font-serif);
-}
-.drawn .readingTags {
-  margin-top: 0;
-  justify-content: center;
-}
-.drawn + .drawn {
-  border-top: 1px solid var(--border-strong);
-  margin-top: 10px;
-}
-.drawn .readingTitle .caption {
-  color: var(--violet);
-}
-.tubeStage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 26px 0 8px;
-}
-.tubeHalo {
-  width: 228px;
-  position: absolute;
-  opacity: 0.35;
-  pointer-events: none;
-}
-.tube-wrap,
-.tube-wrap:hover {
-  position: relative;
-  padding: 0;
-  background: none;
-}
-.tube-wrap:disabled {
-  opacity: 1 !important;
-}
-.tubeStage .caption {
-  height: 19px;
-  margin-top: 8px;
-  color: var(--gold);
-}
-.tool-oracle p.muted {
-  margin: 13px auto 0;
-}
-.tool-oracle .readingAdvice {
-  text-align: left;
-}
-.sealBadge {
-  display: inline-block;
-  letter-spacing: 0.04em;
-  background: var(--gold-soft);
-  color: var(--gold);
-  padding: 4px 10px;
-  border-radius: 20px;
-  margin-left: 8px;
-}
-.sealBadge.good {
-  background: var(--jade-soft);
-  color: var(--jade);
-}
-.sealBadge.caution {
-  background: var(--vermilion-soft);
-  color: var(--vermilion);
-}
-.sealBadge.neutral {
-  background: var(--bg-card-soft);
-  color: var(--text-body);
-}
-.hexagram h2 {
-  margin-top: 9px;
-  font-size: 21px;
-}
-.hexLines {
-  width: 132px;
-  border: 1px solid var(--border-strong);
-  border-radius: 17px;
-  display: grid;
-  gap: 8px;
-  margin: 16px auto;
-  padding: 14px;
-  background: var(--bg-card-soft);
-  color: var(--vermilion);
-}
-.hexLines i {
-  border-radius: 9px;
-  height: 8px;
-  background: currentColor;
-  position: relative;
-}
-.hexLines i.split {
-  background: linear-gradient(
-    to right,
-    currentColor 43%,
-    transparent 43% 57%,
-    currentColor 57%
-  );
-}
-.hexLines i.moving:before {
-  content: "";
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  background: var(--gold);
-  border-radius: 50%;
-  left: -10px;
-  top: 1.5px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .destiny :is(.reveal-up, .card-inner, .card-slot, .card-face) {
-    animation: none;
-    transition: none;
+@container calendar (max-width:365px) {
+  .template #btn-reveal-three,
+  .template #btn-reshuffle {
+    padding-inline: 12px;
   }
 }

@@ -1,6 +1,6 @@
+import { tapRow, openWheels } from "./pickers.js";
 import { genderPicker } from "./birth-fields.js";
 import { showDestiny } from "./destiny.js";
-import { holidays, tet } from "./planner.js";
 
 import { personal } from "./personal.js";
 import { dayPanel, rules, judge, reasons, sources } from "./almanac.js";
@@ -33,8 +33,8 @@ import {
 const $ = (s) => document.querySelector(s),
   view = $("section");
 
-const field = (title, name, val, type = "date", props = "") =>
-  `<label>${title}<input name="${name}" type="${type}" value="${val}" ${type === "date" ? 'min="' + min + '" max="' + max + '" required' : ""} ${props}></label>`;
+const field = (title, name, val, type = "number", props = "") =>
+  `<label>${title}<input name="${name}" type="${type}" value="${val}" ${props}></label>`;
 const birth = (y) =>
   field(
     "Năm sinh âm lịch (tuỳ chọn)",
@@ -124,6 +124,7 @@ view.onclick = (e) => {
 let touch;
 view.ontouchstart = (e) => (touch = e.touches[0]);
 view.ontouchend = (e) => {
+  if (view.querySelector("dialog[open]") || !touch) return;
   const t = e.changedTouches[0],
     x = t.clientX - touch.clientX;
   if (Math.abs(x) > Math.max(55, Math.abs(t.clientY - touch.clientY)))
@@ -140,30 +141,9 @@ function day() {
     go(5);
   };
 }
-function holidayPanel(y) {
-  const { d, start, end } = tet(y);
-  const entries = [...holidays(y)]
-    .map(([s, ns]) => [s, ns.filter((n) => !n.startsWith("Nghỉ Tết"))])
-    .filter(([, ns]) => ns.length);
-  return `<h3>Tết Nguyên đán ${y}</h3><button class="tag" data-day="${d}">Mùng 1 · ${fmt(d)} ›</button>
- ${start ? `<p><b>Nghỉ từ ${fmt(start)} đến hết ${fmt(end)}</b><br>Áp dụng cho công chức, viên chức nghỉ thứ Bảy và Chủ nhật. Doanh nghiệp có thể áp dụng lịch khác.</p><small>Theo Báo Chính phủ</small>` : "<p>Chưa có dữ liệu lịch nghỉ chính thức của năm này trong ứng dụng.</p>"}
- <h3>Ngày lễ và kỷ niệm</h3><p>Danh sách bao gồm cả những ngày không được nghỉ làm.</p>
- ${entries.map(([s, ns]) => `<button class="result" data-day="${s}">${fmt(s).slice(0, 5)} · ${ns.join(" · ")}<br><span>${lunarText(lunar(s))} âm</span></button>`).join("")}`;
-}
 function calendar() {
-  const y = date.slice(0, 4);
   renderMonth(view, date, data.events);
   renderConverter($("#convert"), date);
-  view.insertAdjacentHTML(
-    "beforeend",
-    `<details id="holidays" class="surface"><summary>Ngày lễ và lịch nghỉ Tết ${y}</summary>
-    ${field("Chọn năm", "holidayYear", y, "number", 'min="1900" max="2099" required')}<div id="dates">${holidayPanel(y)}</div></details>`,
-  );
-  const yearInput = $("[name=holidayYear]");
-  yearInput.oninput = () =>
-    ($("#dates").innerHTML = yearInput.validity.valid
-      ? holidayPanel(+yearInput.value)
-      : "");
 }
 function houseView(birthYear, year) {
   view.innerHTML = `<button id="back">‹ Tìm ngày tốt</button><h2>Xem tuổi làm nhà</h2>
@@ -276,15 +256,31 @@ ${arrows("<h2>" + fmt(date) + "</h2>")}
     .map((j) => "<option>" + j + "</option>")
     .join(
       "",
-    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}`;
+    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div><div class="dateRange">${tapRow("from", "Từ ngày")}${tapRow("to", "Đến ngày")}</div><button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}`;
+  const range = { from: query.from, to: query.to };
+  for (const btn of view.querySelectorAll(".dateRange button")) {
+    const key = btn.dataset.field;
+    const paint = () =>
+      (btn.querySelector(".fieldValue").textContent = fmt(range[key]));
+    paint();
+    btn.onclick = () =>
+      openWheels(
+        view,
+        "date",
+        range[key],
+        (v) => {
+          range[key] = v;
+          paint();
+          $("#results").replaceChildren();
+        },
+        btn.querySelector(".tap-label").textContent,
+      );
+  }
   $("#house").onclick = () => {
     const f = $("form");
     if (!f.elements.year.reportValidity()) return;
-    const start = f.elements.from;
-    houseView(
-      f.elements.year.value,
-      Math.max(1900, lunar(start.validity.valid ? start.value : today()).year),
-    );
+
+    houseView(f.elements.year.value, Math.max(1900, lunar(range.from).year));
   };
   $("#tools").onclick = toolsView;
   $("select").value = query.job;
@@ -299,7 +295,7 @@ ${arrows("<h2>" + fmt(date) + "</h2>")}
   $("form").oninput = () => $("#results").replaceChildren();
   $("form").onsubmit = (e) => {
     e.preventDefault();
-    query = Object.fromEntries(new FormData(e.target));
+    query = { ...Object.fromEntries(new FormData(e.target)), ...range };
     const { from, to, year, job } = query;
     if (job === "Cưới hỏi" && year && query.partner && from <= to) {
       const bride = +query.partner;
@@ -370,6 +366,15 @@ refreshAlarms(data);
 webReminder(data, today());
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) webReminder(data, today());
+});
+
+window.addEventListener("native-back", () => {
+  const dialog = Array.from(view.querySelectorAll("dialog[open]")).at(-1);
+  const back = document.querySelector("[data-back]:not([hidden]),#back");
+  if (dialog) dialog.close();
+  else if (back) back.click();
+  else if (page !== 0) go(0);
+  else window.ReactNativeWebView?.postMessage("exit");
 });
 
 go(0);

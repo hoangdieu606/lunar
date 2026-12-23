@@ -8,7 +8,14 @@ import { build } from "esbuild";
 import { profileSigns, numerology } from "./src/profiles.js";
 import { numberArticle } from "./src/numbers.js";
 import { dailyReading } from "./src/destiny.js";
-import { defaults, notificationPlan } from "./src/reminders.js";
+import { wheelMonthLength } from "./src/pickers.js";
+import { monthContent, convertDate } from "./src/month-view.js";
+import {
+  defaults,
+  notificationPlan,
+  reminderTime,
+  reminderRows,
+} from "./src/reminders.js";
 import { upcoming, occurs } from "./src/planner.js";
 import { lunar, add } from "./src/calendar.js";
 import { articles } from "./src/sign-articles.js";
@@ -176,4 +183,44 @@ test("Chỉ gửi lời nhắc đã bật trước một ngày, giữ nguyên l�
   assert.equal(items.length, 60);
   assert.equal(items[0].date, "2026-12-31");
   assert.equal(items[0].title, "Tết Dương lịch");
+});
+
+test("Bộ chọn ngày giới hạn tháng ngắn và phân biệt tháng nhuận", () => {
+  assert.equal(wheelMonthLength(2, 1900), 28);
+  assert.equal(wheelMonthLength(2, 2000), 29);
+  assert.equal(wheelMonthLength(2), 29);
+  assert.equal(wheelMonthLength(4, 2099), 30);
+  assert.equal(wheelMonthLength(2, undefined, true), 30);
+  const date = { year: 2025, month: 6, day: 1 };
+  assert.equal(convertDate({ ...date, leap: true }, true), "2025-07-25");
+  assert.equal(convertDate({ ...date, leap: false }, true), "2025-06-25");
+  const month = monthContent("2025-07-25", []);
+  assert.match(month, /id="convert"/);
+  assert.doesNotMatch(month, /id="holidays"|lịch nghỉ Tết/i);
+});
+
+test("Nhắc buổi sáng lưu được giờ riêng và chỉ nhận giờ hợp lệ", () => {
+  for (const dailyTime of ["00:00", "09:15", "23:59"])
+    assert.equal(reminderTime({ dailyTime }), dailyTime);
+  for (const dailyTime of [undefined, "24:00", "07:60", "8:15"])
+    assert.equal(reminderTime({ dailyTime }), "07:00");
+});
+
+test("Nhắc nhở xếp sự kiện hôm nay trước sự kiện sắp tới và đã qua", () => {
+  const rows = reminderRows(
+    {
+      events: [
+        { date: "2025-07-24", title: "Cũ" },
+        { date: "2025-07-25", title: "Hôm nay" },
+        { date: "2025-07-26", title: "Sắp tới" },
+      ],
+    },
+    "2025-07-25",
+  );
+  const own = rows.filter((r) => r.e.cat === "personal");
+  assert.deepEqual(
+    own.map((r) => r.n),
+    [0, 1, -1],
+  );
+  assert.equal(rows[0].n, 0);
 });

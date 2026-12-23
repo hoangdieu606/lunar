@@ -28,12 +28,12 @@
 .destiny summary {
   font-size: 13px;
 }
-.destiny :is(h1, h2, h3) {
+.destinyGroups :is(h1, h2, h3) {
   margin: 0;
   overflow-wrap: anywhere;
 }
 .destiny :is(h1, h2) {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
 }
 .destiny {
   margin: 0 auto;
@@ -60,11 +60,9 @@
   padding: 26px 20px;
   display: flex;
   align-items: center;
-  background: linear-gradient(115deg, #212948, #353d61 74%, #212746);
+  background: var(--day-bg);
 }
-.east .groupTitle {
-  background: linear-gradient(115deg, #123f3e, #225853 70%, #163936);
-}
+
 .destiny .groupTitle h2 {
   font-size: clamp(17px, 4.8cqw, 20px);
   color: #fff2d8;

@@ -1,9 +1,15 @@
 import { registerRootComponent } from "expo";
 import React, { useRef, useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, StatusBar, View } from "react-native";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  StatusBar,
+  BackHandler,
+} from "react-native";
 import {
   SafeAreaProvider,
-  useSafeAreaInsets,
+  SafeAreaView,
+  initialWindowMetrics,
 } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { schedule } from "./alarms";
@@ -16,7 +22,7 @@ const source = { html, baseUrl: "https://lich-viet.invalid/" };
 const feedHost = process.env.EXPO_PUBLIC_FORECAST_ORIGIN;
 function App() {
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <Calendar />
     </SafeAreaProvider>
   );
@@ -25,20 +31,22 @@ function Calendar() {
   const web = useRef(null);
   const queue = useRef(Promise.resolve());
   const [dark, setDark] = useState(false);
-  const insets = useSafeAreaInsets();
-  // One edge-to-edge WebView. Replace the browser insets, never add to them.
-  const insetScript =
-    ["top", "bottom", "left", "right"]
-      .map(
-        (edge) =>
-          `document.body.style.setProperty("--safe-${edge}","${insets[edge]}px");`,
-      )
-      .join("") + "true;";
   useEffect(() => {
-    web.current?.injectJavaScript(`if(document.body){${insetScript}}true;`);
-  }, [insetScript]);
+    const handler = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!web.current) return false;
+      web.current.injectJavaScript(
+        'window.dispatchEvent(new Event("native-back"));true;',
+      );
+      return true;
+    });
+    return () => handler.remove();
+  }, []);
   async function onMessage(event) {
     const message = event.nativeEvent.data;
+    if (message === "exit") {
+      BackHandler.exitApp();
+      return;
+    }
     if (message === "theme:dark" || message === "theme:light") {
       setDark(message === "theme:dark");
       return;
@@ -75,14 +83,14 @@ function Calendar() {
     }
   }
   return (
-    <View style={[styles.page, dark && styles.dark]}>
+    <SafeAreaView style={[styles.page, dark && styles.dark]}>
       <StatusBar barStyle={dark ? "light-content" : "dark-content"} />
       <WebView
         ref={web}
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
         bounces={false}
-        injectedJavaScript={insetScript}
+        textZoom={100}
         onMessage={onMessage}
         source={source}
         originWhitelist={["https://lich-viet.invalid", "about:blank"]}
@@ -92,7 +100,7 @@ function Calendar() {
           <ActivityIndicator style={StyleSheet.absoluteFill} color="#a93422" />
         )}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 

@@ -1,4 +1,5 @@
 import { add, branches, info, min, max } from "./calendar.js";
+import { sheet } from "./pickers.js";
 import { holidays, occurs } from "./planner.js";
 import { quoteForDay } from "./quotes.js";
 import { weekdayThemes } from "./weekday-themes.js";
@@ -81,7 +82,7 @@ export function dayContent({
       </div>
     </div>
   </div>
-  <div id="due" class="surface"></div>
+  <button type="button" id="due" class="surface"></button>
   <div class="day-facts">
     <div class="surface">
       <svg class="fact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
@@ -135,11 +136,29 @@ export function renderDay(view, s, events) {
   const data = info(s);
   view.innerHTML = dayContent(data);
   const due = view.querySelector("#due");
-  for (const [label, title] of dayNotices(s, data.l, events)) {
+  const notices = dayNotices(s, data.l, events);
+  if (!notices.length) return;
+  const [[label, title]] = notices;
+  const badge = document.createElement("span");
+  badge.textContent = label;
+  const name = document.createElement("b");
+  name.textContent = title;
+  due.append(badge, name);
+  if (notices.length > 1) {
+    const count = document.createElement("strong");
+    count.textContent = "+" + (notices.length - 1);
+    due.append(count);
+  }
+  due.onclick = () => showNotices(view, notices);
+}
+
+export function showNotices(view, notices) {
+  const dlg = sheet(view, "Sự kiện", '<div class="noticeList"></div>');
+  for (const [label, title] of notices) {
     const row = document.createElement("div");
-    const badge = document.createElement("span");
+    const badge = document.createElement("b");
     badge.textContent = label;
     row.append(badge, title);
-    due.append(row);
+    dlg.lastElementChild.append(row);
   }
 }

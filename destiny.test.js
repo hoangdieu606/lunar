@@ -115,7 +115,7 @@ test("Tarot có 78 lá khác nhau, rút không trùng và có hai chiều giải
     const cards = draw(3, reversed, () => 0);
     assert.equal(new Set(cards.map((x) => x.index)).size, 3);
     cards.forEach((c) => assert.equal(c.reversed, reversed));
-    assert.equal(spread(cards).match(/class="drawn readingStack"/g).length, 3);
+    assert.equal(spread(cards).match(/data-select3=/g).length, 3);
   }
   assert.equal(draw(1, false).length, 1);
   assert.throws(() => draw(0, true));

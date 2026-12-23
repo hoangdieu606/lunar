@@ -37,7 +37,7 @@ Mở [http://localhost:3000](http://localhost:3000). Sau khi sửa mã giao di�
 
 ## Danh mục Tử vi
 
-Lịch và Tử vi dùng cùng nút sáng/tối, phông chữ và thanh điều hướng. Trên điện thoại, nền thanh điều hướng chạm đáy màn hình. Các nút chừa khoảng trống cho vùng cử chỉ của hệ điều hành.
+Lịch và Tử vi dùng cùng nút sáng/tối, phông chữ và thanh điều hướng. Expo đặt nội dung trong vùng an toàn của Android và iOS. Màn hình Ngày và Tháng tự điều chỉnh theo phần còn trống giữa thanh đầu và menu dưới. Nhấn phím quay lại của Android để đóng bộ chọn hoặc trở về trang trước.
 
 Nội dung và hình vẽ được tích hợp từ các mẫu HTML cung cấp cho dự án. Các công cụ hoạt động trên máy và dùng chung giao diện của lịch. Chỉ bản tin tổng quan ngày hoặc tuần mới có thể tải thêm dữ liệu chung từ máy chủ.
 
@@ -55,7 +55,7 @@ Hồ sơ, danh sách tra hộ và lời nhắc được lưu trên thiết bị 
 
 Trong **Nhắc**, có thể lọc ngày lễ, lịch âm hoặc ngày cá nhân. Thêm ngày lặp hằng năm theo âm hoặc dương lịch, hoặc nhắc một lần theo dương lịch. Ngày 29/2 dương chỉ lặp vào năm nhuận. Lời nhắc âm ngày 30 chuyển về 29 nếu tháng thiếu. Mặc định dùng tháng thường, có thể ưu tiên tháng nhuận. Rằm và mùng 1 tính cả tháng nhuận.
 
-- Trên điện thoại, bật chuông để nhận thông báo cục bộ vào 7 giờ sáng hôm trước theo giờ thiết bị. Công tắc nhắc xem tử vi đặt thông báo 7 giờ sáng mỗi ngày. Hãy cấp quyền thông báo khi bật lần đầu. Ứng dụng đặt tối đa 60 kỳ sự kiện sắp tới và cập nhật khi mở lại hoặc thay đổi cài đặt. Giờ nhận thực tế phụ thuộc hệ điều hành.
+- Trên điện thoại, bật chuông để nhận thông báo cục bộ vào 7 giờ sáng hôm trước theo giờ thiết bị. Chạm vào giờ nhắc tử vi để chọn giờ thông báo mỗi ngày (mặc định 7 giờ sáng). Hãy cấp quyền thông báo khi bật lần đầu. Ứng dụng đặt tối đa 60 kỳ sự kiện sắp tới và cập nhật khi mở lại hoặc thay đổi cài đặt. Giờ nhận thực tế phụ thuộc hệ điều hành.
 - Trên web, thông báo hiện khi trang đang mở. Có thể tải tệp `.ics` cho sự kiện cá nhân và nhập vào ứng dụng lịch để nhận nhắc khi đóng trang. Các kỳ lặp được xuất đến hết năm 2099, kèm nhắc lúc 9 giờ sáng hôm trước nếu ứng dụng lịch hỗ trợ. Sau khi xóa trên web cần xóa riêng những sự kiện đã nhập vào lịch thiết bị.
 
 ## Bản tin hằng ngày và hằng tuần
@@ -101,7 +101,7 @@ Tệp `data/forecast/current.json` được thay thế sau khi kiểm tra dữ l
 - Bộ lọc riêng yêu cầu hoàng đạo, trực trong bảng jobs, không kiêng theo Hiệp Kỷ, không vướng ngày kỵ (kể cả Thọ Tử vốn là cảnh báo ở VN v1), không trực xung với tuổi nhập. Lục hợp và tam hợp không xóa điều kỵ. Quan hệ hai tuổi và tú chỉ tham khảo. Không có phần trăm dự đoán.
 - [Quy tắc tuổi](https://github.com/mnoyd/amlich/tree/4023aeb46123201defbe7a3abf0f938ca3e3918c/docs/reference) cho Kim Lâu cô dâu, Tam Tai, Cửu Diệu và tên sáu cung Hoang Ốc. App đếm từ mốc chục cho Hoang Ốc thay vì rút gọn chữ số. Mượn tuổi gợi ý 21–90 tuổi mụ. [Bát Trạch](https://www.npmjs.com/package/@nhatnguyet/fengshui/v/0.4.0) theo năm sinh âm lịch, tra từ 1900. Các tập tục này chỉ để tham khảo.
 - Tờ lịch đổi màu theo thứ, có chế độ sáng và tối. Các câu đã lưu từ phiên bản cũ vẫn nằm trong mục Cá nhân.
-- Chạm một ô trong lịch tháng để chọn ngày, sau đó bấm Xem ngày hoặc chạm lại ô đã chọn để mở tờ lịch. Lịch tháng có đổi lịch hai chiều, danh sách ngày lễ và lịch nghỉ Tết công chức, viên chức 2025–2027. Đối chiếu Báo Chính phủ các năm [2025](https://baochinhphu.vn/tet-nguyen-dan-at-ty-2025-thu-tuong-dong-y-nghi-9-ngay-lien-tuc-102241126202134613.htm), [2026](https://baochinhphu.vn/bo-noi-vu-thong-bao-lich-nghi-tet-am-lich-va-nghi-le-quoc-khanh-nam-2026-102251017095507785.htm), [2027](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm). Các năm khác chỉ tính ngày lễ, không suy diễn ngày nghỉ bù. Các mốc kỷ niệm lặp hằng năm theo lịch hiện đại, không tái hiện quy định lịch sử.
+- Chạm một ô trong lịch tháng để chọn ngày, sau đó bấm Xem ngày hoặc chạm lại ô đã chọn để mở tờ lịch. Trong **Tháng**, chạm ngày trong ô Đổi ngày để cuộn chọn ngày dương hoặc âm. Tháng có hai kỳ sẽ hiện ô chọn tháng nhuận. Vào **Nhắc → Lễ Tết → Ngày lễ và lịch nghỉ Tết** để xem danh sách theo năm và lịch nghỉ Tết của công chức, viên chức 2025–2027. Đối chiếu Báo Chính phủ các năm [2025](https://baochinhphu.vn/tet-nguyen-dan-at-ty-2025-thu-tuong-dong-y-nghi-9-ngay-lien-tuc-102241126202134613.htm), [2026](https://baochinhphu.vn/bo-noi-vu-thong-bao-lich-nghi-tet-am-lich-va-nghi-le-quoc-khanh-nam-2026-102251017095507785.htm), [2027](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm). Các năm khác chỉ tính ngày lễ, không suy diễn ngày nghỉ bù. Các mốc kỷ niệm lặp hằng năm theo lịch hiện đại, không tái hiện quy định lịch sử.
 
 ## Tra ngày
 

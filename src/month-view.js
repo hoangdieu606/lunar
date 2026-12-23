@@ -1,6 +1,7 @@
+import { tapRow, openWheels } from "./pickers.js";
 import { add, info, iso, lunar, max, min, today } from "./calendar.js";
 import { holidays, occurs, solar } from "./planner.js";
-import { lunarLabel, weekday } from "./day-view.js";
+import { lunarLabel, weekday, showNotices } from "./day-view.js";
 
 export const fmt = (s) => s.split("-").reverse().join("/");
 export const lunarText = (l) =>
@@ -52,7 +53,7 @@ export function monthContent(date, events) {
   <div class="row surface selected-date">
     <div>${weekday(date).name} · ${fmt(date)}
       <b class="serif">Âm lịch · ${lunarLabel(selected)}</b>
-      <div id="month-notices"></div>
+      <button type="button" id="month-notices" hidden></button>
     </div>
     <button class="primary" data-day="${date}">Xem ngày</button>
   </div>
@@ -64,7 +65,14 @@ export function renderMonth(view, date, events) {
   const l = lunar(date);
   const notices = [...(holidays(date.slice(0, 4)).get(date) || [])];
   for (const e of events) if (occurs(e, date, l)) notices.push(e.title);
-  view.querySelector("#month-notices").textContent = notices.join(" · ");
+  const btn = view.querySelector("#month-notices");
+  btn.hidden = !notices.length;
+  btn.textContent = notices.join(" · ");
+  btn.onclick = () =>
+    showNotices(
+      view,
+      notices.map((name) => [fmt(date), name]),
+    );
 }
 
 export function convertDate({ year, month, day, leap }, fromLunar) {
@@ -77,62 +85,53 @@ export function convertDate({ year, month, day, leap }, fromLunar) {
 
 export function renderConverter(root, date, fromLunar = false) {
   const l = lunar(date);
-  const [y, m, d] = date.split("-").map(Number);
-  root.innerHTML = `<div class="row">
-    <b>Đổi ngày</b>
+  const kind = fromLunar ? "lunarDate" : "date";
+  const label = fromLunar ? "Âm lịch" : "Dương lịch";
+  let selected = fromLunar
+      ? [
+          l.year,
+          String(l.month).padStart(2, "0"),
+          String(l.day).padStart(2, "0"),
+        ].join("-")
+      : date,
+    leap = l.leap;
+  root.innerHTML = `<div class="row"><b>Đổi ngày</b>
     <div class="switch">
       <button aria-pressed="${!fromLunar}">Dương → Âm</button>
       <button aria-pressed="${fromLunar}">Âm → Dương</button>
     </div>
   </div>
-  <form>
-    <div class="date-fields">
-      <label>Ngày<input type="number" inputmode="numeric" name="day" min="1" max="${fromLunar ? 30 : 31}" value="${fromLunar ? l.day : d}" required></label>
-      <label>Tháng<input type="number" inputmode="numeric" name="month" min="1" max="12" value="${fromLunar ? l.month : m}" required></label>
-      <label>Năm<input type="number" inputmode="numeric" name="year" min="${fromLunar ? 1899 : 1900}" max="2099" value="${fromLunar ? l.year : y}" required></label>
-    </div>
-    ${fromLunar ? `<label class="leap-option"><input type="checkbox" name="leap" ${l.leap ? "checked" : ""}>Tháng nhuận</label>` : ""}
+  <div class="conversion-pair">${tapRow(kind, label)}
     <div id="conversion" aria-live="polite"></div>
-  </form>`;
-  const form = root.querySelector("form");
+  </div>`;
+  const button = root.querySelector("[data-field]");
   const output = root.querySelector("#conversion");
   let lastValid = date;
   root.querySelector('[aria-pressed="false"]').onclick = () =>
     renderConverter(root, lastValid, !fromLunar);
-  form.onsubmit = (event) => event.preventDefault();
-  form.oninput = () => {
-    if (!form.checkValidity()) {
-      output.textContent = "Nhập đủ ngày, tháng và năm trong phạm vi lịch.";
-      return;
-    }
-    const fields = form.elements;
-    let s;
-    try {
-      s = convertDate(
-        {
-          day: +fields.day.value,
-          month: +fields.month.value,
-          year: +fields.year.value,
-          leap: !!fields.leap?.checked,
-        },
-        fromLunar,
-      );
-    } catch {
-      output.textContent = fromLunar
-        ? "Ngày âm không tồn tại. Kiểm tra ngày và tháng nhuận."
-        : "Ngày dương lịch không tồn tại.";
-      return;
-    }
-    if (s < min || s > max) {
-      output.textContent = "Ngoài khoảng 1900–2099.";
-      return;
-    }
+  button.onclick = () =>
+    openWheels(
+      root,
+      kind,
+      selected,
+      show,
+      "Chọn ngày " + label.toLowerCase(),
+      leap,
+    );
+  function show(value, isLeap) {
+    const [year, month, day] = value.split("-").map(Number);
+    const s = convertDate({ year, month, day, leap: isLeap }, fromLunar);
+    if (s < min || s > max) throw Error("Ngoài khoảng 1900–2099.");
+    selected = value;
+    leap = isLeap;
+    button.querySelector(".fieldValue").textContent =
+      fmt(value) + (fromLunar && leap ? " nhuận" : "");
     lastValid = s;
     const result = lunar(s);
     output.innerHTML = `<div><b class="eyebrow">${fromLunar ? "Dương lịch" : "Âm lịch"}</b>
       <b class="serif">${fromLunar ? fmt(s) : lunarText(result)}</b>
       ${weekday(s).name} · Ngày ${result.getDayName()} · Năm ${result.getYearName()}</div>
       <button type="button" data-day="${s}">Mở</button>`;
-  };
-  form.oninput();
+  }
+  show(selected, leap);
 }

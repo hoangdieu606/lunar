@@ -22,6 +22,7 @@ body[data-calendar] .brand [data-back],
 body[data-calendar] #calendar-theme {
   width: 36px;
   height: 36px;
+  min-height: 0;
 }
 body[data-calendar] .brand [data-back]::before,
 body[data-calendar] #calendar-theme::before {
@@ -38,85 +39,6 @@ body[data-calendar] .brand [data-back]::before,
 body[data-calendar] #calendar-theme::before {
   inset: -5px;
 }
-.pageStack,
-.bioForm,
-.fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  text-align: left;
-}
-.pageStack,
-.bioForm,
-.reminders {
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.pageStack h2,
-.pageStack h3 {
-  margin: 0;
-  font-size: 17px;
-}
-.bioForm,
-.destiny .bioForm {
-  padding: 16px;
-  gap: 15px;
-}
-.bioForm .action {
-  margin: 0;
-  font-size: 14px;
-}
-.bioForm :is(label, .bioRow > span) {
-  display: block;
-  font: 600 12px/1.6 var(--font-sans);
-  color: var(--text-body);
-  text-align: left;
-}
-.bioForm .fieldHint {
-  color: var(--text-muted);
-  font-weight: 400;
-}
-.bioForm :is(input, select),
-.bioRow > button {
-  width: 100%;
-  min-height: 45px;
-  margin: 5px 0 0;
-  height: auto;
-  padding: 10px 12px;
-  border-radius: 13px;
-  font: 400 16px/1.4 var(--font-sans);
-  color: var(--text-primary);
-}
-.bioRow > button,
-body[data-calendar] .bioForm :is(input, select) {
-  background: var(--bg-app);
-  border: 1px solid var(--border-soft);
-}
-.bioRow > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: left;
-  font-size: 14px;
-  gap: 5px;
-}
-.bioRow > button.empty strong {
-  color: var(--text-muted);
-  font-weight: 400;
-}
-.bioRow i {
-  font-size: 18px;
-  font-style: normal;
-  color: var(--jade);
-  line-height: 1;
-}
-.bioForm .pills {
-  margin-top: 6px;
-}
-.bioForm .coords {
-  padding: 0;
-  margin: 0;
-}
 .bioForm [role="alert"]:empty,
 .pickerSheet [role="alert"]:empty,
 .pageStack [role="status"]:empty {
@@ -127,114 +49,6 @@ body[data-calendar] .bioForm :is(input, select) {
 .pageStack [role="status"] {
   color: var(--vermilion);
   font-size: 13px;
-}
-.pills {
-  display: flex;
-  align-items: stretch;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--bg-card-soft);
-  border: 1px solid var(--border-soft);
-}
-.pills button {
-  flex: 1;
-  min-height: 38px;
-  font-size: clamp(11px, 3.2vw, 13px);
-  padding: 4px 1px;
-  line-height: 1.4;
-  border-radius: 10px;
-  color: var(--text-muted);
-}
-.pills button[aria-pressed="true"] {
-  background: var(--bg-card);
-  color: var(--day-accent);
-  box-shadow: var(--shadow-card);
-}
-.textAction,
-.dailyTop button,
-.oracleSteps button,
-.clearChoice {
-  color: var(--day-accent);
-  font-weight: 600;
-  font-size: 13px;
-}
-.userBanner,
-.numberHead {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.userBanner {
-  border-radius: 21px;
-  background: var(--day-bg);
-  color: white;
-  padding: 18px 16px;
-}
-.userBanner h2,
-.numberHead h2 {
-  overflow-wrap: anywhere;
-  font-size: 20px;
-  line-height: 1.35;
-}
-.pageStack small,
-.signGrid small,
-.threeCards small,
-.score small {
-  display: block;
-  font: 400 11.5px/1.5 var(--font-sans);
-  text-transform: none;
-  letter-spacing: 0;
-  margin-top: 3px;
-}
-body[data-calendar] main .pageStack small {
-  color: var(--text-muted);
-}
-body[data-calendar] main .pageStack .userBanner small,
-.nextEvent span {
-  color: inherit;
-  opacity: 0.91;
-}
-.avatar,
-.counter {
-  width: 56px;
-  height: 56px;
-  background: #ffffff1c;
-  border: 1px solid #ffffff60;
-  display: grid;
-  place-content: center;
-  flex: none;
-  border-radius: 50%;
-  font: 700 27px var(--font-serif);
-  text-align: center;
-}
-.facts,
-.luckGrid,
-.dayMonth,
-.cityOptions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.facts .surface {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-.facts strong {
-  display: block;
-  font: 700 clamp(15px, 4vw, 18px)/1.6 var(--font-serif);
-  color: var(--jade);
-}
-.relatives > .row {
-  border-top: 1px solid var(--border-soft);
-  padding-block: 8px;
-}
-.relatives button {
-  flex: none;
-}
-body[data-calendar] .pageStack .sources {
-  margin: 0;
-  font-size: 12px;
 }
 .pickerSheet {
   margin: auto auto 0;
@@ -265,7 +79,7 @@ body[data-calendar] .pageStack .sources {
   gap: 4px;
 }
 .sheetTitle strong {
-  font: 700 17px var(--font-serif);
+  font: 700 17px var(--font-sans);
 }
 .sheetTitle button {
   color: var(--day-accent);
@@ -279,328 +93,6 @@ body[data-calendar] .pageStack .sources {
 .sheetTitle button:last-child {
   text-align: right;
 }
-.wheelSet {
-  --step: 44px;
-  display: flex;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-}
-.wheelSet > div {
-  flex: 1;
-  min-width: 0;
-}
-.wheelSet b {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.drum {
-  height: calc(5 * var(--step));
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  padding-block: calc(2 * var(--step));
-  background: linear-gradient(
-    transparent 40%,
-    var(--jade-soft) 40% 60%,
-    transparent 60%
-  );
-  mask-image: linear-gradient(transparent, #000 30% 70%, transparent);
-}
-.drum::-webkit-scrollbar {
-  display: none;
-}
-.drum div {
-  user-select: none;
-  height: var(--step);
-  line-height: var(--step);
-  scroll-snap-align: center;
-  font-size: 19px;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-.drum .current {
-  font-weight: 700;
-  color: var(--jade);
-  font-size: 22px;
-}
-.cityOptions button,
-.signGrid button,
-.browseNums button,
-.threeCards button {
-  background: var(--bg-card-soft);
-  font-size: 13px;
-  padding: 9px 5px;
-  border: 1px solid transparent;
-}
-:is(.cityOptions, .signGrid, .browseNums, .threeCards)
-  button[aria-pressed="true"] {
-  border-color: var(--day-accent);
-  color: var(--day-accent);
-  background: var(--jade-soft);
-}
-@media (max-height: 440px) {
-  .drum {
-    height: calc(3 * var(--step));
-    padding-block: var(--step);
-    background: linear-gradient(
-      transparent 33%,
-      var(--jade-soft) 33% 67%,
-      transparent 67%
-    );
-  }
-}
-@media (min-width: 760px) {
-  .pickerSheet {
-    margin: auto;
-    border-radius: 26px;
-  }
-}
-/* Daily readings and numerology */
-.dailyTop,
-.tarotOptions,
-.oracleLookup,
-.reminderActions,
-.reminderLine,
-.fortuneId {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.dailyTop button:first-child {
-  padding: 0 15px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-soft);
-}
-.periods {
-  margin: 10px 0 12px;
-}
-.signGrid,
-.threeCards,
-.numberGrid,
-.browseNums {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-.signGrid button {
-  font-size: 12px;
-}
-.signGrid small {
-  font-size: 10px;
-}
-.signGrid svg,
-.fortuneId svg {
-  display: block;
-  margin: 0 auto 5px;
-  width: 28px;
-  height: 28px;
-  color: var(--day-accent);
-}
-.fortuneId {
-  justify-content: start;
-  margin: 6px 0 10px;
-}
-.fortuneId svg {
-  margin: 0;
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-.fortuneId h2 {
-  font-size: clamp(17px, 4.9vw, 22px);
-}
-.fortuneId .muted {
-  font-size: 11px;
-}
-.fortune .caption,
-.dailyBody .readingBlock .caption,
-.numberStory .caption {
-  color: var(--day-accent);
-}
-.fortune > b {
-  color: var(--day-accent);
-}
-.fortune p {
-  margin: 6px 0 0;
-  font-size: 13px;
-  line-height: 1.7;
-}
-.score {
-  margin-left: auto;
-  background: conic-gradient(
-    var(--day-accent) var(--percent),
-    var(--bg-card-soft) 0
-  );
-  padding: 4px;
-  flex: none;
-  border-radius: 50%;
-}
-.score strong {
-  background: var(--bg-card);
-  display: grid;
-  place-content: center;
-  text-align: center;
-  font-size: 18px;
-  width: 50px;
-  height: 50px;
-  line-height: 1.1;
-  border-radius: 50%;
-}
-.score small {
-  font-size: 10px;
-  margin: 0;
-}
-.luckGrid .surface {
-  font-size: 13px;
-  font-weight: 600;
-  padding: 10px 12px;
-}
-.browseNums {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 10px;
-}
-.browseNums button {
-  padding: 4px 0;
-  font: 700 15px var(--font-serif);
-}
-.numResult .textAction {
-  justify-self: start;
-}
-.numResult .numberGrid button {
-  text-align: center;
-  font-size: 11px;
-  padding: 9px 2px;
-}
-.numberGrid b {
-  display: block;
-  font: 700 24px var(--font-serif);
-  color: var(--day-accent);
-}
-.numberStory h2 {
-  font-size: 20px;
-}
-.numberStory {
-  scroll-margin-top: 5px;
-}
-.numberStory .readingAdvice {
-  margin-top: 8px;
-}
-.numberHead svg {
-  flex: none;
-}
-/* Reminders */
-.counter {
-  font-size: 12px;
-  border-radius: 16px;
-  line-height: 1.1;
-}
-.counter b {
-  font-size: 24px;
-}
-.nextEvent h2 {
-  font-size: 17px;
-  margin: 3px 0;
-}
-.reminders .surface {
-  padding: 11px 13px;
-}
-#morning,
-.reverseToggle i {
-  width: 43px;
-  height: 26px;
-  min-height: 0;
-  border-radius: 20px;
-  background: var(--text-muted);
-  display: flex;
-  align-items: center;
-  padding: 3px;
-  flex: none;
-}
-#morning::after,
-.reverseToggle i::after {
-  content: "";
-  display: block;
-  width: 20px;
-  height: 20px;
-  background: white;
-  border-radius: 100%;
-  box-shadow: 0 1px 3px #07172140;
-}
-#morning[aria-checked="true"],
-.reverseToggle[aria-pressed="true"] i {
-  background: var(--day-accent);
-  justify-content: flex-end;
-}
-.addNew {
-  border: 1px dashed var(--jade-border);
-  background: var(--jade-soft);
-  color: var(--jade);
-  padding: 10px;
-}
-.reminderLine > div {
-  flex: 1;
-  min-width: 0;
-}
-.reminderDate,
-.bell {
-  background: var(--jade-soft);
-  color: var(--jade);
-  flex: none;
-}
-.reminderDate {
-  padding: 8px 2px;
-  min-width: 50px;
-  font-size: 18px;
-  line-height: 1.1;
-}
-.holiday .reminderDate {
-  color: var(--vermilion);
-  background: var(--vermilion-soft);
-}
-.lunar .reminderDate {
-  color: var(--gold);
-  background: var(--gold-soft);
-}
-body[data-calendar] main .pageStack .reminderDate small {
-  color: inherit;
-  font-size: 10px;
-}
-.bell {
-  width: 42px;
-  display: grid;
-  place-content: center;
-}
-.bell[aria-pressed="false"] {
-  background: transparent;
-  color: var(--text-muted);
-}
-.reminderActions {
-  border-top: 1px solid var(--border-soft);
-  margin-top: 10px;
-  font-size: 12px;
-}
-.reminderActions details {
-  padding: 0;
-  margin: 0;
-  border: none;
-}
-.reminderActions button {
-  padding-inline: 4px;
-}
-.leapOption {
-  display: flex !important;
-  align-items: center;
-  gap: 7px;
-}
-.leapOption input {
-  width: 19px;
-  min-height: 19px;
-  margin: 0;
-}
 .noticeBanner {
   position: fixed;
   z-index: 10;
@@ -612,86 +104,365 @@ body[data-calendar] main .pageStack .reminderDate small {
   padding: 14px;
   width: min(92%, 450px);
 }
-/* Tarot and oracle */
-.tarotOptions,
-.oracleLookup {
-  margin-bottom: 14px;
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  padding: 14px;
+  margin-bottom: 12px;
 }
-.tarotOptions .pills {
-  flex: 1;
-  max-width: 260px;
-}
-.reverseToggle {
+.tap-row {
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card-soft);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13px;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color 0.15s ease;
 }
-.threeCards button {
-  font-size: 11px;
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 4px;
+.tap-row:active {
+  border-color: var(--day-accent);
+  transform: scale(0.995);
 }
-.threeCards svg {
-  width: 80%;
-  max-width: 80px;
-  color: var(--tarot-ink);
-  background: var(--tarot-front-bg);
-  border-radius: 8px;
-}
-.reverseArt {
-  transform: rotate(180deg);
-}
-.threeCards small {
+.tap-label {
   font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 2px;
 }
-.oracleLookup input {
-  margin: 0;
+.tap-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.tap-placeholder {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.tap-chev {
+  color: var(--text-muted);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.wheelSet {
+  position: relative;
+  height: 220px;
+  display: flex;
+  gap: 6px;
+  user-select: none;
+  overflow: hidden;
+}
+.wheelSet::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 88px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--theme-soft);
+  border: 1px solid var(--theme-border);
+  pointer-events: none;
+  z-index: 1;
+}
+.drum {
+  flex: 1;
+  height: 220px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  position: relative;
+  z-index: 2;
+  -webkit-overflow-scrolling: touch;
+  padding: 88px 0;
+}
+.drum::-webkit-scrollbar {
+  display: none;
+}
+.drum div {
+  height: 44px;
+  line-height: 44px;
+  text-align: center;
+  scroll-snap-align: center;
   font-size: 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    color 0.12s ease,
+    transform 0.12s ease;
 }
-.oracleLookup button {
-  flex: none;
-  background: var(--day-bg);
-  color: white;
-  padding: 0 16px;
+.drum div.current {
+  color: var(--text-primary);
+  font-weight: 700;
+  transform: scale(1.06);
+}
+
+.cityOptions button {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.cityOptions button:last-child {
+  border-bottom: 0;
+}
+
+.reminders {
+  margin: 4px 4px 24px;
+  text-align: left;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+.tap-row span {
+  display: block;
+}
+.cityOptions button[aria-pressed="true"] {
+  color: var(--day-accent);
+}
+.pickerSheet::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 4px;
+  background: var(--border-strong);
+  border-radius: 99px;
+  margin: 3px auto 0;
+}
+.drum {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.pickerSheet .sheetTitle button {
+  min-height: 42px;
+  padding: 0;
+  font-weight: 600;
+}
+.pickerSheet .sheetTitle strong {
+  font-size: 15px;
+}
+.pickerSheet .clearChoice {
+  margin-top: 8px;
+}
+
+@media (max-height: 440px) {
+  .wheelSet,
+  .drum {
+    height: 132px;
+  }
+  .drum {
+    padding: 44px 0;
+  }
+  .wheelSet::before {
+    top: 44px;
+  }
+}
+@media (min-width: 760px) {
+  .pickerSheet {
+    margin: auto;
+    border-radius: 26px;
+  }
+}
+.pageStack,
+.bioForm,
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  text-align: left;
+}
+.pageStack,
+.bioForm,
+.bioRow {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pageStack h2,
+.pageStack h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.bioForm:not(.surface-card) {
+  padding: 16px;
+  gap: 15px;
+}
+.bioForm .action {
+  margin: 0;
+  font-size: 14px;
+}
+.bioForm :is(label, .bioRow > span) {
+  display: block;
+  font: 600 12px/1.6 var(--font-sans);
+  color: var(--text-body);
+  text-align: left;
+}
+.bioForm .fieldHint {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.bioForm :is(input, select),
+.bioRow > button {
+  width: 100%;
+  min-height: 45px;
+  margin: 5px 0 0;
+  height: auto;
+  padding: 10px 12px;
+  border-radius: 13px;
+  font: 400 16px/1.4 var(--font-sans);
+  color: var(--text-primary);
+}
+.bioRow > button,
+body[data-calendar] .bioForm .profilesList select {
+  background: var(--bg-app);
+  border: 1px solid var(--border-soft);
+}
+.bioRow > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 14px;
+  gap: 5px;
+}
+.bioRow > button.empty strong {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.bioRow i {
+  font-size: 18px;
+  font-style: normal;
+  color: var(--jade);
+  line-height: 1;
+}
+.bioForm .pills {
+  margin-top: 6px;
+}
+.bioForm .coords {
+  padding: 0;
+  margin: 0;
+}
+.pills {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+}
+.pills button {
+  flex: 1;
+  min-height: 38px;
+  font-size: clamp(11px, 3.2vw, 13px);
+  padding: 4px 1px;
+  line-height: 1.4;
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+.pills button[aria-pressed="true"] {
+  background: var(--bg-card);
+  color: var(--day-accent);
+  box-shadow: var(--shadow-card);
+}
+.textAction,
+.clearChoice {
+  color: var(--day-accent);
+  font-weight: 600;
   font-size: 13px;
 }
-.oracleSteps {
-  margin: -12px 0 4px;
+.pageStack small {
+  display: block;
+  font: 400 11.5px/1.5 var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 3px;
 }
-.oracleSteps button:disabled {
-  opacity: 0.4;
+body[data-calendar] main .pageStack small {
+  color: var(--text-muted);
 }
-@container calendar (min-width:640px) {
-  .pageStack:not(.reminders) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  .userBanner,
-  .pageStack .sources,
-  .pageStack #clearDaily {
-    grid-column: 1/-1;
-  }
-  #ownProfile {
-    grid-row: span 2;
-  }
-  .reminders #items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  .skyInput,
-  .numInput,
-  .tool-oracle,
-  .tool-tarot {
-    max-width: 540px;
-    margin-inline: auto;
-  }
-  .skyWheel {
-    max-height: 480px;
-  }
-  .luckGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.facts .surface {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.facts strong {
+  display: block;
+  font: 700 clamp(15px, 4vw, 18px)/1.6 var(--font-sans);
+  color: var(--jade);
+}
+.relatives > .row {
+  border-top: 1px solid var(--border-soft);
+  padding-block: 8px;
+}
+
+#ownProfile {
+  padding: 14px;
+}
+.userBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.userBanner > div {
+  min-width: 0;
+}
+.userBanner h2 {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.userBanner small {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--jade-soft);
+  color: var(--jade);
+  border: 1px solid var(--jade-border);
+  font: 700 20px/1.5 var(--font-sans);
+}
+body[data-calendar] .pageStack .sources {
+  margin: 0;
+  font-size: 12px;
+}
+.relatives button {
+  flex: none;
+}
+body[data-calendar] .template .bioName input {
+  background: var(--bg-card-soft);
 }

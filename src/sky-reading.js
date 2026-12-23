@@ -780,7 +780,6 @@ function renderWheelSvg(chart) {
           <circle cx="${cx}" cy="${cy}" r="${rHouseInner}" fill="var(--bg-card)" stroke="var(--border-soft)" stroke-width="0.9"/>
           <circle cx="${cx}" cy="${cy}" r="${rAspect}" fill="none" stroke="var(--border-strong)" stroke-width="0.75" stroke-dasharray="2.5 3"/>
 
-          <!-- ASC — DSC & MC axes -->
           <line x1="${cx - rSignInner}" y1="${cy}" x2="${cx - rAspect}" y2="${cy}" stroke="var(--gold)" stroke-width="1.6"/>
           <line x1="${cx + rAspect}" y1="${cy}" x2="${cx + rSignInner}" y2="${cy}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3"/>
           <line x1="${mcx1.toFixed(1)}" y1="${mcy1.toFixed(1)}" x2="${mcx2.toFixed(1)}" y2="${mcy2.toFixed(1)}" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.85"/>
@@ -815,78 +814,216 @@ export function skyReport({ planets: positions, aspects, rising, midheaven }) {
     ascSignIdx: rising.sign,
     mc: midheaven.longitude,
   };
-  const first = [
-    ...planets.slice(0, 2),
-    {
-      name: "Cung Mọc",
-      key: "asc",
-      sign: SIGNS[rising.sign],
-      degree: rising.degree,
-      color: "var(--accent)",
-    },
-  ];
-  const elements = [
-    ["fire", "Lửa"],
-    ["earth", "Đất"],
-    ["air", "Khí"],
-    ["water", "Nước"],
-  ];
-  const badge = (s) =>
-    `<span class="skyBadge" style="color:var(--${s.element})">${zodiacIcon(s.id, 15)}${s.vi}</span>`;
-  return `<div class="readingStack reveal-up">
-  <div class="surface skyInfo"><div><h2 class="skyName"></h2><div class="muted skyBirth"></div></div><button id="btn-edit">Đổi ngày giờ</button></div>
-  <div class="surface natalWheel">
-   <b class="caption">Bản đồ sao cá nhân</b>
-   ${renderWheelSvg(chart)}
-   <div class="muted">Thiên Đỉnh · ${SIGNS[midheaven.sign].vi} ${midheaven.degree}<br>Hoàng đạo nhiệt đới · Nhà nguyên cung</div>
-  </div>
-  <div class="skyTrio">${first.map((p) => `<div class="surface"><b class="caption">${p.name}</b>${zodiacIcon(p.sign.id, 24, p.color)}<strong>${p.sign.vi}</strong><div class="muted">${p.degree}${p.house ? ` · Nhà ${p.house}` : ""}</div></div>`).join("")}</div>
-  <div class="surface">${first.map((p) => `<div class="readingBlock"><h3 class="caption" style="color:${p.color}">${p.name} · ${p.sign.vi}</h3><p>${p.sign[p.key]}</p></div>`).join("")}</div>
-  <div class="surface">
-   <b class="caption">Cân bằng 4 nguyên tố</b>
-   <div class="muted">10 thiên thể và cung Mọc</div>
-   ${elements
-     .map(([key, label]) => {
-       const n = [...planets, first[2]].filter(
-         (p) => p.sign.element === key,
-       ).length;
-       const pct = Math.round((n * 100) / 11);
-       return `<div class="elementBar" style="color:var(--${key})"><b>${label}</b><div><i style="width:${pct}%"></i></div><span>${pct}%</span><span>${n}/11</span></div>`;
-     })
-     .join("")}
-  </div>
-  <div class="surface skyList"><h2>10 thiên thể</h2><p class="muted">Chạm một dòng để xem luận giải.</p>
-   ${planets
-     .map(
-       (
-         p,
-       ) => `<details><summary>${planetIcon(p.key, 20, p.color)}<strong>${p.name}<small>${p.degree} · Nhà ${p.house}</small></strong>${badge(p.sign)}</summary>
-    <b class="caption" style="color:${p.color}">${p.role}</b>
-    <p>${getPlanetInSignText(p.key, p.sign)}</p>
-    <p>${p.desc}</p><p class="readingAdvice">${p.tip}</p></details>`,
-     )
-     .join("")}
-  </div>
-  <div class="surface skyList"><h2>12 nhà</h2>
-   ${HOUSES.map((h) => {
-     const sign = SIGNS[(rising.sign + h.no - 1) % 12];
-     return `<details><summary><b class="houseNo">${h.no}</b><strong>${h.title}</strong>${badge(sign)}</summary>
-    <p>${getHouseInSignText(h.no, sign)}</p>
-    <p>${h.desc}</p><p class="readingAdvice">${h.tip}</p></details>`;
-   }).join("")}
-  </div>
-  <div class="surface skyList"><h2>Góc chiếu</h2>
-    <details><summary><strong>Cẩm nang 5 góc chiếu chính</strong></summary>
-    ${ASPECT_GUIDE.map((g) => `<p><b style="color:${g.color}">${g.name} ${g.deg}°</b> · ${g.short}</p>`).join("")}</details>
-    ${
-      links
-        .map(
-          (
-            as,
-          ) => `<details><summary>${planetIcon(as.a.key, 17, as.a.color)}<strong>${as.a.name} và ${as.b.name}<small style="color:${as.color}">${as.name} ${as.deg}° · Lệch ${as.orb.toFixed(1)}°</small></strong>${planetIcon(as.b.key, 17, as.b.color)}</summary>
-      <p>${getAspectText(as)}</p></details>`,
-        )
-        .join("") || "<p>Không có góc chính trong sai số 5°.</p>"
-    }
-  </div></div>`;
+
+  chart.ascSign = SIGNS[rising.sign];
+  chart.ascDeg = rising.degree;
+  chart.elements = { fire: 0, earth: 0, air: 0, water: 0 };
+  for (const sign of [...planets.map((p) => p.sign), chart.ascSign])
+    chart.elements[sign.element]++;
+  const sunP = chart.planets.find((p) => p.key === "sun");
+  const moonP = chart.planets.find((p) => p.key === "moon");
+  const totalPts = 11;
+  const elemColor = {
+    fire: "var(--fire)",
+    earth: "var(--earth)",
+    air: "var(--air)",
+    water: "var(--water)",
+  };
+
+  return `
+        <div class="space-y-3 reveal-up">
+
+          <section class="surface-card px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="skyName text-[14.5px] font-bold" style="color: var(--text-primary);"></div>
+              <div class="skyBirth text-[11px]" style="color: var(--text-muted);"></div>
+            </div>
+            <button id="btn-edit" type="button"
+                    class="px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
+                    style="background: var(--bg-card-soft); color: var(--text-primary); border: 1px solid var(--border-soft);">
+              Đổi ngày giờ
+            </button>
+          </section>
+
+          <section class="surface-card p-3.5 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-[0.16em] mb-1.5" style="color: var(--gold);">
+              Bánh xe 12 Cung · 12 Nhà · 10 Hành tinh
+            </div>
+            ${renderWheelSvg(chart)}
+
+            <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-2 pt-2 border-t text-[10px]" style="border-color: var(--border-soft); color: var(--text-muted);">
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--fire);"></i>Lửa</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--earth);"></i>Đất</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--air);"></i>Khí</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--water);"></i>Nước</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-[1.5px] inline-block" style="background:var(--gold);"></i>Trùng tụ</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 h-[1.5px] inline-block" style="background:var(--earth);"></i>Hợp góc</span>
+              <span class="inline-flex items-center gap-1"><i class="w-3 border-t border-dashed inline-block" style="border-color:var(--fire);"></i>Xung góc</span>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="surface-card p-2.5 text-center">
+              <div class="text-[9.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--gold);">Mặt Trời</div>
+              <div class="glyph-medallion">${zodiacIcon(sunP.sign.id, 18, "var(--gold)")}</div>
+              <div class="text-[13px] font-bold mt-1 leading-tight" style="color: var(--text-primary);">${sunP.sign.vi}</div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">${sunP.degree} · Nhà ${sunP.house}</div>
+            </div>
+            <div class="surface-card p-2.5 text-center">
+              <div class="text-[9.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--air);">Mặt Trăng</div>
+              <div class="glyph-medallion">${zodiacIcon(moonP.sign.id, 18, "var(--air)")}</div>
+              <div class="text-[13px] font-bold mt-1 leading-tight" style="color: var(--text-primary);">${moonP.sign.vi}</div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">${moonP.degree} · Nhà ${moonP.house}</div>
+            </div>
+            <div class="surface-card p-2.5 text-center">
+              <div class="text-[9.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Cung Mọc</div>
+              <div class="glyph-medallion">${zodiacIcon(chart.ascSign.id, 18, "var(--accent)")}</div>
+              <div class="text-[13px] font-bold mt-1 leading-tight" style="color: var(--text-primary);">${chart.ascSign.vi}</div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">${chart.ascDeg} · ASC</div>
+            </div>
+          </div>
+
+          <section class="surface-card p-3.5 space-y-2.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5" style="color: var(--gold);">Mặt Trời tại ${sunP.sign.vi} (Bản ngã cốt lõi)</div>
+              <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${sunP.sign.sun}</p>
+            </div>
+            <div class="pt-2 border-t" style="border-color: var(--border-soft);">
+              <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5" style="color: var(--air);">Mặt Trăng tại ${moonP.sign.vi} (Cảm xúc nội tâm)</div>
+              <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${moonP.sign.moon}</p>
+            </div>
+            <div class="pt-2 border-t" style="border-color: var(--border-soft);">
+              <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5" style="color: var(--accent);">Cung Mọc ${chart.ascSign.vi} (Ấn tượng bên ngoài)</div>
+              <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--text-primary);">${chart.ascSign.asc}</p>
+            </div>
+          </section>
+
+          <section class="surface-card p-3.5 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Cân bằng 4 nguyên tố (10 hành tinh + ASC)</div>
+            ${[
+              { k: "fire", label: "Lửa", color: "var(--fire)" },
+              { k: "earth", label: "Đất", color: "var(--earth)" },
+              { k: "air", label: "Khí", color: "var(--air)" },
+              { k: "water", label: "Nước", color: "var(--water)" },
+            ]
+              .map((el) => {
+                const cnt = chart.elements[el.k];
+                const pct = Math.round((cnt / totalPts) * 100);
+                return `
+                <div class="flex items-center gap-2 text-[11.5px]">
+                  <span class="w-10 font-semibold" style="color:${el.color};">${el.label}</span>
+                  <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: var(--bg-card-soft);">
+                    <div class="h-full rounded-full" style="width:${pct}%; background:${el.color};"></div>
+                  </div>
+                  <span class="w-6 text-right font-semibold" style="color: var(--text-muted);">${cnt}</span>
+                </div>`;
+              })
+              .join("")}
+          </section>
+
+          <div class="section-divider-label">
+            <span class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">Vị trí 10 hành tinh</span>
+          </div>
+          <div class="space-y-2.5">
+            ${chart.planets
+              .map(
+                (p) => `
+              <article class="surface-card p-3 space-y-1.5">
+                <div class="flex items-center gap-2.5">
+                  <div class="planet-badge">${planetIcon(p.key, 19, p.color)}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13.5px] font-bold" style="color: var(--text-primary);">${p.name}</span>
+                      <span class="inline-flex items-center gap-1 text-[11px] font-semibold shrink-0" style="color:${elemColor[p.sign.element]};">
+                        ${zodiacIcon(p.sign.id, 13, elemColor[p.sign.element])}
+                        <span>${p.sign.vi} ${p.degree} · N${p.house}</span>
+                      </span>
+                    </div>
+                    <div class="text-[10.5px] font-semibold" style="color: ${p.color};">${p.role}</div>
+                  </div>
+                </div>
+                <div class="text-[11.5px] font-bold" style="color: var(--text-primary);">${p.name} ở ${p.sign.vi} (Nhà ${p.house})</div>
+                <p class="text-[12px] leading-relaxed m-0" style="color: var(--text-body);">${getPlanetInSignText(p.key, p.sign)}</p>
+                <div class="text-[11px] italic pt-1 border-t" style="border-color: var(--border-soft); color: var(--text-muted);">
+                  Vai trò gốc: ${p.desc.split(".")[0]}.
+                </div>
+              </article>
+            `,
+              )
+              .join("")}
+          </div>
+
+          <div class="section-divider-label">
+            <span class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">Ý nghĩa 12 Nhà trên bản đồ</span>
+          </div>
+          <div class="space-y-2">
+            ${HOUSES.map((h) => {
+              const cuspSign = SIGNS[(chart.ascSignIdx + h.no - 1) % 12];
+              return `
+                <article class="surface-card p-3 space-y-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="planet-badge text-[13px] font-bold" style="color: var(--gold); width:32px; height:32px;"><span class="houseNo">${h.no}</span></div>
+                    <div class="min-w-0 flex-1 flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-bold" style="color: var(--text-primary);">Nhà ${h.no} · ${h.title}</span>
+                      <span class="inline-flex items-center gap-1 text-[10.5px] font-semibold shrink-0" style="color:${elemColor[cuspSign.element]};">
+                        ${zodiacIcon(cuspSign.id, 13, elemColor[cuspSign.element])}
+                        <span>${cuspSign.vi}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="text-[11.5px] font-bold" style="color: var(--text-primary);">Nhà ${h.no} có ${cuspSign.vi}</div>
+                  <p class="text-[12px] leading-relaxed m-0" style="color: var(--text-body);">${getHouseInSignText(h.no, cuspSign)}</p>
+                  <div class="pt-1.5 mt-1 border-t space-y-1 text-[11px] leading-snug" style="border-color: var(--border-soft); color: var(--text-muted);">
+                    <div><strong style="color: var(--text-primary);">Vai trò gốc:</strong> ${h.desc}</div>
+                    <div class="italic">Gợi ý: ${h.tip}</div>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>
+
+          <div class="section-divider-label">
+            <span class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">Góc chiếu nổi bật</span>
+          </div>
+          <section class="surface-card p-3 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--gold);">Cẩm nang 5 góc chiếu chính</div>
+            ${ASPECT_GUIDE.map(
+              (g) => `
+              <div class="flex items-baseline gap-2 text-[11.5px] leading-snug">
+                <span class="font-bold shrink-0 w-[86px]" style="color:${g.color};">${g.name} (${g.deg}°)</span>
+                <span style="color: var(--text-body);">${g.short}</span>
+              </div>
+            `,
+            ).join("")}
+          </section>
+          ${
+            chart.aspects.length
+              ? `
+            <div class="space-y-2">
+              ${chart.aspects
+                .map(
+                  (as) => `
+                <article class="surface-card p-3 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-[12.5px] font-bold" style="color: var(--text-primary);">
+                      ${planetIcon(as.a.key, 14, as.a.color)}
+                      <span>${as.a.name} — ${as.b.name}</span>
+                      ${planetIcon(as.b.key, 14, as.b.color)}
+                    </span>
+                    <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0" style="color:${as.color}; background:var(--bg-card-soft); border:1px solid var(--border-soft);">${as.name} ${as.deg}°</span>
+                  </div>
+                  <p class="text-[12px] leading-relaxed m-0" style="color: var(--text-body);">${getAspectText(as)}</p>
+                </article>
+              `,
+                )
+                .join("")}
+            </div>
+          `
+              : `
+            <section class="surface-card p-3 text-[12px] text-center" style="color: var(--text-muted);">
+              Không có góc chiếu chính nổi bật trong ngưỡng sai số hẹp của lá số này.
+            </section>
+          `
+          }
+
+</div>`;
 }

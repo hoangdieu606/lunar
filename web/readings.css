@@ -1,408 +1,506 @@
-/* Shared calendar header, palette and reading components */
-.brand [data-back] {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  min-height: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border-soft);
-  border-radius: 50%;
-  color: var(--day-accent);
-}
-.brand [data-back]:not([hidden]) ~ h1 {
-  font-size: clamp(17px, 4.8cqw, 20px);
-}
-.destiny {
-  --fire: #b83a26;
+/* Template content stays inside the calendar's scroll area. */
+.template {
+  --accent: var(--day-accent);
+  --accent-soft: var(--theme-soft);
+  --theme-accent: var(--day-accent);
+  --theme-accent-soft: var(--theme-soft);
+  --theme-hero-bg: var(--day-bg);
+  --theme-shadow: var(--day-shadow);
+  --rose: var(--vermilion);
+  --rose-soft: var(--vermilion-soft);
+  --violet: #715295;
+  --indigo: #46539e;
+  --indigo-soft: color-mix(in srgb, var(--indigo) 11%, transparent);
+  --fire: var(--vermilion);
   --earth: #4e7540;
-  --air: #30619e;
+  --air: #3f6ab2;
   --water: #227987;
-  --accent: #3d4d8f;
-  --rose: #ae3958;
-  --violet: #704492;
-  --wheel-bg: #fcf8f0;
+  --wheel-bg: var(--bg-app);
+  --hex-line: var(--vermilion);
+  --tarot-front-bg: linear-gradient(
+    165deg,
+    var(--bg-card),
+    var(--bg-card-soft)
+  );
+  --tarot-ink: var(--text-primary);
+  --tarot-gold: var(--gold);
+  margin: 4px 4px 24px;
+  color: var(--text-body);
+  font-size: 16px;
+  line-height: 1.5;
 }
-body[data-calendar="dark"] .destiny {
-  --fire: #f0826d;
+body[data-calendar="dark"] .template {
+  --violet: #bfa0f5;
+  --indigo: #9cb0f5;
   --earth: #8fc372;
   --air: #8ab4f8;
   --water: #6cd0dc;
-  --accent: #9bb0ff;
-  --rose: #ff9baa;
-  --violet: #c7a2f0;
-  --wheel-bg: #0f1524;
+  --hex-line: var(--gold);
 }
-.destiny .surface {
-  padding: 14px;
-  font-size: 13px;
-  line-height: 1.65;
+.template :where(section, p, h1, h2, h3, h4, ul, blockquote) {
+  margin: 0;
+  padding: 0;
+  text-align: inherit;
+  font: inherit;
+  color: inherit;
+  flex: initial;
+}
+.template :where(button) {
+  border-radius: 0;
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+  background: transparent;
+}
+.template :where(button, div, p, section, span) {
+  border-width: 0;
+  border-style: solid;
+}
+.template svg {
+  display: block;
+  vertical-align: middle;
+}
+.template :where(div, section, button) {
   min-width: 0;
 }
-.destiny .caption {
-  display: block;
-  font: 700 10.5px/1.6 var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  margin: 0 0 4px;
+.template .bioForm .fields {
+  gap: 12px;
 }
-.destiny .muted,
-.readingTitle p {
+.template .coords {
   font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin: 4px 0 0;
 }
-.readingStack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 11px;
-}
-.destiny .readingTitle {
-  text-align: center;
-  padding: 20px 10px 10px;
-}
-.readingTitle h2 {
-  font-size: 19px;
-  line-height: 1.36;
-}
-.destiny .surface.readingTitle {
-  padding: 16px 12px;
-}
-.destiny .readingTitle .caption,
-.skyInput .caption {
-  color: var(--accent);
-}
-.readingBlock + .readingBlock,
-.articleIntro > p,
-.articleIntro .verse {
-  border-top: 1px solid var(--border-soft);
-  padding-top: 10px;
-  margin-top: 10px;
-}
-.readingBlock p,
-.articleIntro p,
-.articleTips p,
-.skyList p {
-  font-size: 13px;
-  line-height: 1.7;
-  margin-bottom: 0;
-}
-.readingBlock p {
-  margin-top: 2px;
-}
-.destiny .verse {
-  text-align: center;
-}
-.destiny .verse p {
-  margin: 0;
-  font: italic 500 clamp(12.5px, 3.55cqw, 15px)/1.8 var(--font-serif);
-  color: var(--text-primary);
-  white-space: pre-line;
-}
-.readingAdvice {
-  border-radius: 14px;
-  padding: 11px 13px;
-  font-size: 13px;
-  line-height: 1.7;
-  background: var(--bg-card-soft);
-  color: var(--text-primary);
-}
-.readingAdvice .caption {
-  color: var(--gold);
-}
-.readingTags {
+.skyFields {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
+  gap: 10px;
 }
-.readingTags span,
-.skyBadge {
-  padding: 3px 9px;
-  border-radius: 20px;
-  background: var(--bg-card-soft);
-  font-weight: 600;
-  font-size: 11px;
+.skyFields label {
+  flex: 1;
 }
-.readingTags span:first-child,
-.articleSelector button[aria-pressed="true"],
-.medallion,
-.skyBadge {
-  color: var(--sign-color);
-  background: color-mix(in srgb, currentColor 10%, var(--bg-card));
+.template .skyFields input {
+  margin: 4px 0;
 }
-.articleSelector {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin: 2px 0 11px;
+.template .skyInput [role="alert"] {
+  margin-block: 6px;
 }
-.articleSelector.east {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+.template .pickerSheet .tap-row {
+  min-height: 50px;
 }
-.articleSelector button {
-  min-height: 36px;
-  font-size: clamp(10.5px, 3cqw, 12px);
-  padding: 5px 1px;
-  border: 1px solid var(--border-soft);
-  background: var(--bg-card);
-  border-radius: 12px;
-  color: var(--text-body);
-  line-height: 1.35;
-}
-.articleSelector button[aria-pressed="true"] {
-  border-color: currentColor;
-  box-shadow: inset 0 0 0 0.5px currentColor;
-  font-weight: 700;
-}
-.articleIdentity {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  justify-content: space-between;
-}
-.articleIdentity span {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.articleIdentity h2 {
-  font-size: 25px;
-  line-height: 1.35;
-}
-.articleIdentity .caption {
-  color: var(--sign-color);
-  letter-spacing: 0.1em;
-}
-.medallion {
-  display: grid;
-  place-items: center;
-  width: clamp(64px, 19cqw, 82px);
-  border-radius: 50%;
-  flex: none;
-}
-.medallion svg {
-  width: 100%;
-}
-.relations,
-.skyTrio {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
-.relations.east {
-  grid-template-columns: 1fr 0.75fr 1.2fr;
-}
-.destiny .relations .surface {
-  padding: 11px;
-  font-size: 12px;
-}
-.destiny .relations.east .surface {
-  padding: 10px 4px;
-  text-align: center;
-  font-size: 11.5px;
-}
-.destiny .relations.east .caption {
-  font-size: 10px;
-  letter-spacing: 0.02em;
-}
-.articleTips p {
-  margin: 0 0 9px;
-}
-.articleTips b {
-  color: var(--jade);
-}
-.articleTips p:nth-child(2) b {
-  color: var(--vermilion);
-}
-.articleTips p:nth-child(3) b {
-  color: var(--gold);
-}
-.articleTips p:nth-child(4) b {
-  color: var(--air);
-}
-@container calendar (max-width:355px) {
-  .articleSelector.west {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .destiny .surface {
-    padding: 11px;
-  }
-  .articleIdentity h2 {
-    font-size: 22px;
-  }
-}
-@container calendar (max-height:720px) {
-  .destinyGroup button {
-    min-height: 43px;
-    padding-block: 5px;
-  }
-  .groupTitle {
-    padding-block: 10px;
-  }
-}
-@container calendar (min-height:780px) {
-  .destinyGroup button {
-    min-height: 55px;
-  }
-  .groupTitle {
-    padding-block: 18px;
-  }
-  .destinyGroups {
-    gap: 16px;
+@media (prefers-reduced-motion: reduce) {
+  .template * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
-.skyFields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+.surface-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
 }
-.skyInput .skyFields input {
+.medallion {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.medallion-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fadeUp 0.2s ease;
+}
+.core-tile {
+  padding: 9px 8px 8px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
   text-align: center;
-  padding-inline: 3px;
-}
-.skyInput .coords .skyFields {
-  margin: 10px 0;
-}
-.skyInput summary {
-  color: var(--jade);
   cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
 }
-.skyInput .muted {
-  text-align: center;
+.core-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
 }
-.skyInput .action {
-  background: linear-gradient(120deg, #485fa8, #383870);
+.tool-numbers .detail-block {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
 }
-.skyInfo,
-.skyBadge,
-.skyList summary {
+.compact-role-card {
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+.num-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.section-divider-label {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: 8px;
+  padding: 0 2px;
 }
-.skyInfo div {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.section-divider-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
 }
-.skyInfo button {
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal-up {
+  animation: revealUp 0.36s ease forwards;
+}
+@keyframes gentleSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sacred-ring {
+  transform-origin: 50% 50%;
+  animation: gentleSpin 48s linear infinite;
+}
+
+.planet-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+.planet-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   background: var(--bg-card-soft);
   border: 1px solid var(--border-soft);
-  font-size: 11.5px;
-  min-height: 34px;
-  padding-inline: 10px;
-  margin-left: auto;
-  flex: none;
 }
-.destiny .skyInfo h2 {
-  font-size: 16px;
+.glyph-medallion {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  margin: 0 auto;
 }
-.destiny .natalWheel,
-.destiny .skyTrio .surface {
-  text-align: center;
-  padding: 12px 4px;
+
+.tool-day .surface-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.tool-day .detail-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-card);
+}
+.picker-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.picker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+}
+.back-mine-btn {
+  border: 0;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.date-seg {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  margin-bottom: 11px;
+}
+.date-btn {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.lucky-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.lucky-cell {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 15px;
+  padding: 9px 11px;
+  box-shadow: var(--shadow-card);
+}
+.btn-refresh {
+  width: 100%;
+  padding: 11px;
+  border-radius: 15px;
+  border: 0;
+  background: var(--theme-hero-bg);
+  color: #fff9f2;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--theme-shadow);
+}
+.sign-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+.sign-pill {
+  min-width: 0;
+  padding: 7px 3px;
+  border-radius: 13px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card-soft);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.16s ease;
+}
+.sign-pill[aria-pressed="true"] {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+.sign-pill .s-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+.sign-pill[aria-pressed="true"] .s-icon {
+  color: var(--theme-accent);
+}
+.sign-pill .s-name {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mine-dot {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--theme-accent);
+  margin-top: -1px;
+}
+
+.fade-in {
+  animation: fadeIn 0.24s ease;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.editorial-head {
+  padding: 15px 15px 13px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-soft);
+}
+.ed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
+}
+.score-ring-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.score-ring-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.date-btn[aria-pressed="true"] {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+.btn-refresh {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.dailyLabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.lucky-cell b {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+}
+.dailyBlocks {
+  display: grid;
+  gap: 9px;
+}
+.dailyBlocks .dailyLabel {
+  font-size: 10.5px;
+  margin-bottom: 4px;
+}
+.dailyBlocks p {
+  font-size: 12.8px;
+  line-height: 1.6;
+}
+.dailyTip {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  font-size: 12.5px;
+  font-style: italic;
+  line-height: 1.6;
+}
+.dailyTip .dailyLabel {
+  font-style: normal;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.skyName,
+.skyBirth {
+  overflow-wrap: anywhere;
 }
 .skyWheel {
-  width: min(100%, 336px);
-  display: block;
+  width: 100%;
+  max-width: 480px;
   margin: auto;
 }
-.skyTrio {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.template article {
+  margin: 0;
 }
-.skyTrio svg {
-  margin: auto auto 4px;
+.template article .justify-between {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
-.skyTrio strong {
-  font: 700 13px/1.5 var(--font-serif);
+.template article .shrink-0 {
+  flex-shrink: 1;
 }
-.skyTrio .muted {
-  font-size: 10.5px;
-}
-.elementBar {
-  display: grid;
-  grid-template-columns: 42px auto 34px 32px;
-  gap: 7px;
-  align-items: center;
-  font-size: 12px;
-  margin-top: 9px;
-}
-.elementBar > div {
-  background: var(--bg-card-soft);
-  border-radius: 8px;
-  overflow: hidden;
-  height: 7px;
-}
-.elementBar i {
-  display: block;
-  height: 100%;
-  background: currentColor;
-  border-radius: 8px;
-}
-.elementBar span {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.elementBar span:last-child {
-  color: var(--text-muted);
-}
-.skyList h2 {
-  font-size: 18px;
-}
-.skyList details {
-  border: 0;
-  border-top: 1px solid var(--border-soft);
-  margin: 8px 0 0;
-  padding: 0;
-}
-.skyList details + details {
-  margin-top: 0;
-}
-.skyList summary {
-  padding: 11px 0;
-  list-style: none;
-  cursor: pointer;
-  line-height: 1.5;
-}
-.skyList summary::-webkit-details-marker {
-  display: none;
-}
-.skyList summary:after {
-  content: "›";
-  font-size: 18px;
-  color: var(--text-muted);
-}
-.skyList details[open] summary:after {
-  transform: rotate(90deg);
-}
-.skyList summary > strong {
-  font-size: 12.5px;
-  flex: 1;
-}
-.skyList summary small {
-  font: 400 11px/1.45 var(--font-sans);
-  color: var(--text-muted);
-  display: block;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.skyBadge {
-  gap: 4px;
-  padding: 4px 7px;
-}
-.skyList details p {
-  margin: 0 0 12px;
-}
-.houseNo {
-  display: grid;
-  place-items: center;
-  width: 23px;
-  aspect-ratio: 1;
-  background: var(--bg-card-soft);
-  color: var(--gold);
-  border-radius: 7px;
-  font-size: 12px;
+.template section {
+  touch-action: auto;
 }

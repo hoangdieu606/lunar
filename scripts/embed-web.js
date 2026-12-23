@@ -4,17 +4,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 const read = (name, encoding = "utf8") =>
   readFileSync(new URL("../web/" + name, import.meta.url), encoding);
 
-const notices = [
-  "THIRD-PARTY.txt",
-  "Inter-LICENSE.txt",
-  "NotoSerif-LICENSE.txt",
-  "../OFL.txt",
-]
+const notices = ["THIRD-PARTY.txt", "Tailwind-LICENSE.txt", "../OFL.txt"]
   .map((file) => read(file))
   .join("\n")
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;");
 const html = read("index.html")
+  .replace("<html ", "<html data-native ")
   .replace(
     "</body>",
     () => "<template id=third-party-notices>" + notices + "</template></body>",

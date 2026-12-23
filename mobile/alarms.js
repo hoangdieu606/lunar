@@ -9,10 +9,11 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false,
   }),
 });
-export async function schedule({ daily, events, ask }) {
+export async function schedule({ daily, events, ask, dailyTime = "07:00" }) {
   const wanted = new Map();
+  const [hour, minute] = dailyTime.split(":").map(Number);
   if (daily)
-    wanted.set("morning", {
+    wanted.set("morning-" + dailyTime, {
       content: {
         title: "Lịch Việt",
         body: "Xem tử vi hôm nay",
@@ -20,8 +21,8 @@ export async function schedule({ daily, events, ask }) {
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour: 7,
-        minute: 0,
+        hour,
+        minute,
         channelId,
       },
     });

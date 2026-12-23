@@ -1,6 +1,6 @@
-import { today, lunar, add, max, min } from "./calendar.js";
-import { upcoming, ics } from "./planner.js";
-import { sheet } from "./birth-fields.js";
+import { today, lunar, add } from "./calendar.js";
+import { upcoming, ics, holidays, tet } from "./planner.js";
+import { sheet, openWheels } from "./pickers.js";
 import { fmt, lunarText } from "./month-view.js";
 
 const BELL_SVG_ON =
@@ -138,7 +138,12 @@ function sync(data, ask) {
     const timer = setTimeout(() => end(false), 60000);
     window.addEventListener("alarm", receive);
     window.ReactNativeWebView.postMessage(
-      JSON.stringify({ seq, ask, ...notificationPlan(data, today()) }),
+      JSON.stringify({
+        seq,
+        ask,
+        dailyTime: reminderTime(data),
+        ...notificationPlan(data, today()),
+      }),
     );
   });
 }
@@ -146,105 +151,40 @@ export function refreshAlarms(data) {
   if (data.daily || Object.values(data.bells || {}).some(Boolean))
     sync(data, false);
 }
+export function reminderTime(data) {
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.dailyTime)
+    ? data.dailyTime
+    : "07:00";
+}
 export function webReminder(data, date) {
-  if (
-    window.ReactNativeWebView ||
-    document.hidden ||
-    new Date(Date.now() + 7 * 3600000).getUTCHours() < 7
-  )
-    return;
+  if (window.ReactNativeWebView || document.hidden) return;
   if (!data.daily && !Object.values(data.bells || {}).some(Boolean)) return;
-  const plan = notificationPlan(data, date);
-  const titles = plan.events
-    .filter((ev) => ev.date === date)
-    .map((ev) => "Ngày mai · " + ev.title);
-  if (plan.daily) titles.unshift("Xem tử vi hôm nay");
-  if (!titles.length) return;
+  const time = new Date(Date.now() + 7 * 3600000).toISOString().slice(11, 16);
+  const messages = [];
   try {
-    if (localStorage.alarmDate === date) return;
-    localStorage.alarmDate = date;
+    if (
+      data.daily &&
+      time >= reminderTime(data) &&
+      localStorage.dailySeen !== date
+    ) {
+      messages.push("Xem tử vi hôm nay");
+      localStorage.dailySeen = date;
+    }
+    if (time >= "07:00" && localStorage.alarmDate !== date) {
+      for (const event of notificationPlan(data, date).events)
+        if (event.date === date) messages.push("Ngày mai · " + event.title);
+      localStorage.alarmDate = date;
+    }
   } catch {
     return;
   }
+  if (!messages.length) return;
   const banner = document.createElement("button");
   banner.className = "noticeBanner";
-  banner.textContent = titles.join(" · ") + " ×";
+  banner.textContent = messages.join(" · ") + " ×";
   banner.onclick = () => banner.remove();
   document.body.append(banner);
   setTimeout(() => banner.remove(), 10000);
-}
-function addReminder(view, date, save) {
-  const dialog = sheet(
-    view,
-    "Thêm nhắc nhở",
-    `<form class="bioForm">
- <label>Tên sự kiện<input name="title" required maxlength="80" placeholder="Sinh nhật, ngày giỗ…"></label>
- <div class="pills"><button type="button" data-mode="solar">Dương lịch</button><button type="button" data-mode="lunar">Âm lịch</button><button type="button" data-mode="once">Một lần</button></div>
- <div class="when"></div><div class="nextDate"></div><div role="alert"></div><button class="action">Lưu nhắc nhở</button></form>`,
-  );
-  const form = dialog.querySelector("form"),
-    fields = form.elements,
-    when = form.querySelector(".when"),
-    hint = form.querySelector(".nextDate");
-  let mode;
-  function read() {
-    if (mode === "once") return { date: fields.date.value };
-    const day = +fields.day.value,
-      month = +fields.month.value;
-    if (
-      mode === "solar" &&
-      day > new Date(Date.UTC(2000, month, 0)).getUTCDate()
-    )
-      return null;
-    return mode === "lunar"
-      ? { day, month, annual: true, preferLeap: fields.preferLeap.checked }
-      : { day, month, solarAnnual: true };
-  }
-  function preview() {
-    const e = read();
-    if (!e || when.querySelector(":invalid")) {
-      hint.textContent = "";
-      return;
-    }
-    const s = upcoming(e, today())[0];
-    hint.textContent = s
-      ? `${mode === "once" ? "" : "Hằng năm · Kỳ tới "}${fmt(s)} · ${lunarText(lunar(s))} âm`
-      : "";
-  }
-  function setMode(key) {
-    mode = key;
-    for (const b of dialog.querySelectorAll("[data-mode]"))
-      b.setAttribute("aria-pressed", b.dataset.mode === key);
-    const l = lunar(date),
-      isLunar = key === "lunar";
-    when.innerHTML =
-      key === "once"
-        ? `<label>Ngày dương lịch<input name="date" type="date" required min="${min}" max="${max}" value="${date}"></label>`
-        : `<div class="dayMonth"><label>Ngày<input type="number" min="1" max="${isLunar ? 30 : 31}" name="day" value="${isLunar ? l.day : +date.slice(8)}" inputmode="numeric" required></label>
-    <label>Tháng<input type="number" min="1" max="12" name="month" value="${isLunar ? l.month : +date.slice(5, 7)}" inputmode="numeric" required></label></div>
-    ${isLunar ? `<label class="leapOption"><input type="checkbox" name="preferLeap" ${l.leap ? "checked" : ""}> Ưu tiên tháng nhuận nếu có</label>` : ""}`;
-    preview();
-  }
-  for (const b of dialog.querySelectorAll("[data-mode]"))
-    b.onclick = () => setMode(b.dataset.mode);
-  setMode("solar");
-  form.oninput = () => {
-    form.querySelector("[role=alert]").textContent = "";
-    preview();
-  };
-  form.onsubmit = (ev) => {
-    ev.preventDefault();
-    const event = read(),
-      title = fields.title.value.trim();
-    if (!event || !title || !upcoming(event, today()).length) {
-      form.querySelector("[role=alert]").textContent = title
-        ? "Kiểm tra lại ngày, tháng của sự kiện."
-        : "Nhập tên sự kiện.";
-      return;
-    }
-    dialog.close();
-    save({ ...event, title, id: Date.now() });
-  };
 }
 function download(e, dates) {
   const a = document.createElement("a");
@@ -257,136 +197,325 @@ function download(e, dates) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
+
+const pad = (n) => String(n).padStart(2, "0");
+const parts = (s) => s.split("-").map(Number);
+function lunarDate(s) {
+  const d = lunar(s);
+  return `${d.day}/${d.month}${d.leap ? " nhuận" : ""} ÂL`;
+}
+const count = (n) =>
+  n === 0
+    ? "Hôm nay"
+    : n === 1
+      ? "Ngày mai"
+      : n < 0
+        ? "Đã qua"
+        : "Còn " + n + " ngày";
+export function reminderRows(data, now) {
+  return all(data)
+    .map((e) => {
+      const dates = upcoming(e, now);
+      return {
+        e,
+        dates,
+        n: (Date.parse(dates[0]) - Date.parse(now)) / 86400000,
+      };
+    })
+    .filter((x) => x.dates.length)
+    .sort((a, b) => (a.n < 0 ? 1e6 - a.n : a.n) - (b.n < 0 ? 1e6 - b.n : b.n));
+}
+function addReminder(view, date, save) {
+  const dlg = sheet(
+    view,
+    "Thêm nhắc nhở mới",
+    `<form class="remForm">
+   <label><span class="field-label">Tên sự kiện</span><input class="field-input" name="title" required maxlength="80" placeholder="Ví dụ: Sinh nhật Mẹ, Ngày giỗ Ông..."></label>
+   <div><select name="repeat" aria-label="Kiểu lặp">
+     <option value="annual">Loại lịch lặp hằng năm</option><option value="once">Một lần · Dương lịch</option>
+   </select>
+   <div class="seg-2"><button type="button" data-mode="solar">Dương lịch</button><button type="button" data-mode="lunar">Âm lịch</button></div></div>
+   <div class="dayMonth"></div>
+   <label class="leapOption" hidden><input type="checkbox" name="preferLeap"> Ưu tiên tháng nhuận nếu có</label>
+   <div role="alert"></div><button class="btn-primary">Lưu nhắc nhở</button></form>`,
+  );
+  dlg.classList.add("addSheet");
+  const close = dlg.querySelector("[data-cancel]");
+  close.textContent = "✕";
+  close.setAttribute("aria-label", "Đóng");
+  const form = dlg.querySelector("form"),
+    fields = form.elements,
+    when = form.querySelector(".dayMonth");
+  const l = lunar(date),
+    values = {
+      once: date,
+      solar: date,
+      lunar: `${l.year}-${pad(l.month)}-${pad(l.day)}`,
+    };
+  let mode = "solar";
+  fields.preferLeap.checked = !!l.leap;
+  function paint() {
+    form.querySelector("[role=alert]").textContent = "";
+    const once = mode === "once";
+    form.querySelector(".seg-2").hidden = once;
+    for (const b of form.querySelectorAll("[data-mode]"))
+      b.setAttribute("aria-pressed", b.dataset.mode === mode);
+    form.querySelector(".leapOption").hidden = mode !== "lunar";
+    const [y, m, d] = parts(values[mode]);
+    when.innerHTML = (
+      once
+        ? [
+            ["Ngày", d],
+            ["Tháng", m],
+            ["Năm", y],
+          ]
+        : [
+            ["Ngày", d],
+            ["Tháng", m],
+          ]
+    )
+      .map(
+        ([label, v]) =>
+          `<button type="button" class="tap-row"><span><span class="tap-label">${label}</span><strong>${pad(v)}</strong></span><span class="tap-chev">▾</span></button>`,
+      )
+      .join("");
+    for (const b of when.querySelectorAll("button"))
+      b.onclick = () =>
+        openWheels(dlg, mode, values[mode], (v) => {
+          values[mode] = v;
+          paint();
+        });
+  }
+  fields.repeat.onchange = () => {
+    mode = fields.repeat.value === "once" ? "once" : "solar";
+    paint();
+  };
+  for (const b of form.querySelectorAll("[data-mode]"))
+    b.onclick = () => {
+      mode = b.dataset.mode;
+      paint();
+    };
+  paint();
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    const title = fields.title.value.trim();
+    const [, month, day] = parts(values[mode]);
+    const e =
+      mode === "once"
+        ? { date: values.once }
+        : mode === "solar"
+          ? { solarAnnual: true, month, day }
+          : { annual: true, month, day, preferLeap: fields.preferLeap.checked };
+    if (!title || !upcoming(e, today()).length) {
+      form.querySelector("[role=alert]").textContent = title
+        ? "Không còn kỳ nào đến năm 2099."
+        : "Nhập tên sự kiện.";
+      return;
+    }
+    dlg.close();
+    save({ ...e, title, id: Date.now() });
+  };
+}
+
+function highlight(host, rows) {
+  const nearest = rows.find((row) => row.n >= 0);
+  host.hidden = !nearest;
+  if (!nearest) return;
+  const {
+    e,
+    dates: [s],
+    n,
+  } = nearest;
+  const after = n === 0 && rows.find((row) => row.n > 0);
+  host.classList.toggle("is-today", n === 0);
+  host.innerHTML = `<div class="next-count">${n === 0 ? "Hôm<br>nay" : n === 1 ? "Ngày<br>mai" : `<b>${n}</b><span>ngày nữa</span>`}</div>
+ <div class="rem-copy"><div class="next-label">${n === 0 ? "Diễn ra hôm nay" : "Sắp tới gần nhất"}</div>
+ <div class="next-name"></div><div class="next-date">${fmt(s)} · ${lunarDate(s)}</div>
+ ${after ? `<div class="next-after">Tiếp theo: <strong></strong> (${count(after.n)})</div>` : ""}</div>`;
+  host.querySelector(".next-name").textContent = e.title;
+  if (after) host.querySelector("strong").textContent = after.e.title;
+}
+function details(view, e, dates) {
+  const dlg = sheet(
+    view,
+    "Ngày nhắc",
+    `<div class="remDetails"><strong></strong>${dates
+      .slice(0, 3)
+      .map(
+        (d) => `<button data-day="${d}">${fmt(d)} · ${lunarDate(d)}</button>`,
+      )
+      .join("")}</div>`,
+  );
+  dlg.querySelector("strong").textContent = e.title;
+  if (!window.ReactNativeWebView) {
+    const btn = document.createElement("button");
+    btn.textContent = "Tải lịch (.ics)";
+    btn.onclick = () => download(e, dates);
+    dlg.querySelector(".remDetails").append(btn);
+  }
+}
+
+function holidayPanel(y) {
+  const { d, start, end } = tet(y);
+  const entries = [...holidays(y)]
+    .map(([s, ns]) => [s, ns.filter((n) => !n.startsWith("Nghỉ Tết"))])
+    .filter(([, ns]) => ns.length);
+  return `<h3>Tết Nguyên đán ${y}</h3><button class="tag" data-day="${d}">Mùng 1 · ${fmt(d)} ›</button>
+ ${start ? `<p><b>Nghỉ từ ${fmt(start)} đến hết ${fmt(end)}</b><br>Áp dụng cho công chức, viên chức nghỉ thứ Bảy và Chủ nhật. Doanh nghiệp có thể áp dụng lịch khác.</p><small>Theo Báo Chính phủ</small>` : "<p>Chưa có dữ liệu lịch nghỉ chính thức của năm này trong ứng dụng.</p>"}
+ <h3>Ngày lễ và kỷ niệm</h3><p>Danh sách bao gồm cả những ngày không được nghỉ làm.</p>
+ ${entries.map(([s, ns]) => `<button class="result" data-day="${s}">${fmt(s).slice(0, 5)} · ${ns.join(" · ")}<br><span>${lunarText(lunar(s))} âm</span></button>`).join("")}`;
+}
 export function showReminders(view, data, save, date) {
-  const filters = [
+  let filter = "all",
+    busy = false,
+    timer;
+  data.bells ??= {};
+  const q = (s) => view.querySelector(s);
+  view.innerHTML = `<div class="reminders">
+  <div class="morning-card card">
+   <div><b>Nhắc xem tử vi sáng</b><div>Thông báo nhẹ mỗi ngày lúc <button id="alarmTime" aria-label="Chọn giờ nhắc"></button></div></div>
+   <button id="morning" role="switch" aria-label="Bật tắt nhắc tử vi sáng"></button>
+  </div>
+  <div class="next-card"></div>
+  <div class="seg-bar">${[
     ["all", "Tất cả"],
     ["personal", "Cá nhân"],
     ["holiday", "Lễ Tết"],
     ["lunar", "Âm lịch"],
-  ];
-  let filter = "all",
-    busy = false;
-  data.bells ??= {};
-  const q = (s) => view.querySelector(s);
-  view.innerHTML = `<div class="pageStack reminders">
- <div class="nextEvent userBanner"><div class="counter"></div><div><small>Sắp tới</small><h2></h2><span></span></div></div>
- <div class="surface row"><div><b>Nhắc xem tử vi sáng</b><small>07:00 hằng ngày${window.ReactNativeWebView ? "" : " · Khi mở web"}</small></div><button role="switch" aria-label="Nhắc xem tử vi sáng" id="morning"></button></div>
- <div class="pills">${filters.map(([id, text]) => `<button data-cat="${id}">${text}</button>`).join("")}</div>
- <button id="addReminder" class="addNew">＋ Thêm ngày kỷ niệm / giỗ chạp</button>
- <div role="status"></div><div id="items" class="pageStack"></div></div>`;
+  ]
+    .map(([cat, t]) => `<button data-cat="${cat}">${t}</button>`)
+    .join("")}</div>
+  <button class="btn-add" id="holidays" hidden>Ngày lễ và lịch nghỉ Tết ›</button>
+  <div id="items"></div>
+  <button id="addReminder" class="btn-add">+ Thêm ngày kỷ niệm / giỗ chạp</button>
+  <div role="status" hidden></div>
+ </div>`;
   const status = q("[role=status]");
-  async function commit(next) {
+  function toast(text) {
+    clearTimeout(timer);
+    status.textContent = text;
+    status.hidden = false;
+    timer = setTimeout(() => (status.hidden = true), 2700);
+  }
+  async function commit(changes, message) {
     if (busy) return;
     busy = true;
     const button = q("#addReminder");
     button.disabled = true;
     try {
-      if (await sync(next, true)) {
-        Object.assign(data, {
-          bells: next.bells,
-          daily: next.daily,
-          events: next.events,
-        });
-        save();
-        status.textContent = "";
-      } else
-        status.textContent =
-          "Chưa đặt được lịch nhắc. Kiểm tra quyền thông báo của ứng dụng.";
+      const next = { ...data, ...changes };
+      const ok = await sync(
+        next,
+        changes.daily === true ||
+          Object.keys(changes.bells || {}).some(
+            (id) => changes.bells[id] && !data.bells[id],
+          ),
+      );
+      if (ok) {
+        Object.assign(data, changes);
+        if (save()) toast(message);
+      } else {
+        if (changes.events) {
+          data.events = changes.events;
+          for (const id of Object.keys(data.bells))
+            if (!changes.bells[id]) delete data.bells[id];
+          save();
+        }
+        toast("Chưa bật được chuông. Kiểm tra quyền thông báo trên thiết bị.");
+      }
       if (view.contains(status)) render();
     } finally {
       busy = false;
       button.disabled = false;
     }
   }
-  const count = (n) =>
-    n === 0
-      ? "Hôm nay"
-      : n === 1
-        ? "Ngày mai"
-        : n < 0
-          ? "Đã qua"
-          : "Còn " + n + " ngày";
   function render() {
-    const now = today();
+    const rows = reminderRows(data, today());
     q("#morning").setAttribute("aria-checked", !!data.daily);
+    q("#alarmTime").textContent = reminderTime(data);
+    highlight(q(".next-card"), rows);
     for (const b of view.querySelectorAll("[data-cat]"))
-      b.setAttribute("aria-pressed", filter === b.dataset.cat);
-    const rows = all(data)
-      .filter((e) => filter === "all" || filter === e.cat)
-      .map((e) => {
-        const dates = upcoming(e, now),
-          n = (Date.parse(dates[0]) - Date.parse(now)) / 86400000;
-        return { e, dates, n };
-      })
-      .filter((x) => x.dates.length)
-      .sort(
-        (a, b) => (a.n < 0 ? 1e6 - a.n : a.n) - (b.n < 0 ? 1e6 - b.n : b.n),
-      );
-    const first = rows[0];
-    q(".nextEvent").hidden = !first || first.n < 0;
-    if (first && first.n >= 0) {
-      q(".counter").innerHTML = first.n
-        ? `<b>${first.n}</b>ngày`
-        : "Hôm<br>nay";
-      q(".nextEvent h2").textContent = first.e.title;
-      q(".nextEvent span").textContent =
-        fmt(first.dates[0]) + " · " + lunarText(lunar(first.dates[0])) + " âm";
-    }
+      b.setAttribute("aria-pressed", b.dataset.cat === filter);
+    q("#holidays").hidden = filter !== "holiday";
     const list = q("#items");
     list.replaceChildren();
-    if (!rows.length) list.textContent = "Chưa có ngày nhắc.";
     for (const { e, dates, n } of rows) {
+      if (filter !== "all" && e.cat !== filter) continue;
       const s = dates[0],
-        enabled = !!data.bells[e.id],
-        own = e.cat === "personal";
+        own = e.cat === "personal",
+        enabled = !!data.bells[e.id];
       const row = document.createElement("div");
-      row.className = "surface reminderRow " + e.cat;
-      row.innerHTML = `<div class="reminderLine"><button class="reminderDate" data-day="${s}">${s.slice(8)}<small>Thg ${+s.slice(5, 7)}</small></button>
-    <div><b class="eventName"></b><small>${lunarText(lunar(s))} âm · ${count(n)}</small>
-    <small>${own ? (e.annual ? "Hằng năm · Âm lịch" + (e.preferLeap ? " · Ưu tiên nhuận" : "") : e.solarAnnual ? "Hằng năm · Dương lịch" : "Một lần") : e.note}</small></div>
-    <button class="bell" aria-pressed="${enabled}" aria-label="Nhắc trước một ngày" ${n < 0 ? "disabled" : ""}>${enabled ? BELL_SVG_ON : BELL_SVG_OFF}</button></div>`;
-      row.querySelector(".eventName").textContent = e.title;
+      row.className = "rem-item " + e.cat;
+      const note =
+        e.note ||
+        (e.annual
+          ? "Lặp Âm lịch" + (e.preferLeap ? " · Ưu tiên nhuận" : "")
+          : e.solarAnnual
+            ? "Lặp Dương lịch"
+            : "Một lần");
+      row.innerHTML = `<button class="date-badge" data-day="${s}"><b>${s.slice(8)}</b><span>TH${s.slice(5, 7)}</span></button>
+    <div class="rem-copy">
+     <${own ? "button" : "div"} class="rem-title"></${own ? "button" : "div"}>
+     <div class="rem-sub">${lunarDate(s)} · ${note}</div>
+     <div><span class="cd-pill ${n >= 0 && n <= 3 ? "soon" : ""}">${count(n)}</span>${own ? '<button class="del-link">Xóa</button>' : ""}</div>
+    </div>
+    <button aria-pressed="${enabled}" class="bell" aria-label="Bật tắt nhắc chuông" ${n < 0 ? "disabled" : ""}>${enabled ? BELL_SVG_ON : BELL_SVG_OFF}</button>`;
+      const title = row.querySelector(".rem-title");
+      title.textContent = e.title;
       row.querySelector(".bell").onclick = () =>
-        commit({ ...data, bells: { ...data.bells, [e.id]: !enabled } });
+        commit(
+          { bells: { ...data.bells, [e.id]: !enabled } },
+          enabled ? "Đã tắt chuông nhắc" : "Đã bật chuông nhắc trước 1 ngày",
+        );
       if (own) {
-        const actions = document.createElement("div");
-        actions.className = "reminderActions";
-        if (dates.length > 1)
-          actions.innerHTML = `<details><summary>Các kỳ tới</summary>${dates
-            .slice(0, 3)
-            .map((d) => `<button data-day="${d}">${fmt(d)}</button>`)
-            .join("")}</details>`;
-        if (!window.ReactNativeWebView) {
-          const btn = document.createElement("button");
-          btn.textContent = "Tải lịch (.ics)";
-          btn.onclick = () => download(e, dates);
-          actions.append(btn);
-        }
-        const del = document.createElement("button");
-        del.className = "red";
-        del.textContent = "Xóa";
-        del.onclick = () => {
+        title.onclick = () => details(view, e, dates);
+        row.querySelector(".del-link").onclick = () => {
           const bells = { ...data.bells };
           delete bells[e.id];
-          commit({
-            ...data,
-            bells,
-            events: data.events.filter((item) => item.id !== e.id),
-          });
+          commit(
+            { bells, events: data.events.filter((item) => item.id !== e.id) },
+            "Đã xóa nhắc nhở cá nhân",
+          );
         };
-        actions.append(del);
-        row.append(actions);
       }
       list.append(row);
     }
   }
-  q("#morning").onclick = () => commit({ ...data, daily: !data.daily });
+  q("#holidays").onclick = () => {
+    const y = today().slice(0, 4);
+    const dlg = sheet(
+      view,
+      "Ngày lễ và lịch nghỉ Tết",
+      `<label>Chọn năm<input name="holidayYear" type="number" min="1900" max="2099" value="${y}" required></label><div id="dates">${holidayPanel(y)}</div>`,
+    );
+    const input = dlg.querySelector("input");
+    input.oninput = () =>
+      (dlg.querySelector("#dates").innerHTML = input.validity.valid
+        ? holidayPanel(+input.value)
+        : "");
+  };
+  q("#morning").onclick = () =>
+    commit(
+      { daily: !data.daily },
+      data.daily
+        ? "Đã tắt nhắc tử vi sáng"
+        : "Đã bật nhắc tử vi lúc " + reminderTime(data),
+    );
+  q("#alarmTime").onclick = () =>
+    openWheels(view, "alarm", reminderTime(data), (dailyTime) =>
+      commit({ dailyTime }, "Đã chọn " + dailyTime),
+    );
   q("#addReminder").onclick = () =>
     addReminder(view, date, (event) => {
-      data.events.push(event);
-      filter = "personal";
-      save();
-      render();
+      if (filter !== "all") filter = "personal";
+      const notify = upcoming(event, today()).some((d) => d > today());
+      commit(
+        {
+          events: [...data.events, event],
+          bells: { ...data.bells, [event.id]: notify },
+        },
+        "Đã thêm " + event.title + (notify ? " và bật chuông nhắc" : ""),
+      );
     });
   for (const b of view.querySelectorAll("[data-cat]"))
     b.onclick = () => {

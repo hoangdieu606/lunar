@@ -1,0 +1,417 @@
+.reminders button,
+.remForm button {
+  padding: 0;
+  min-height: 0;
+}
+.next-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  padding: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.next-count {
+  min-width: 60px;
+  padding: 9px 6px;
+  border-radius: 15px;
+  background: var(--theme-soft);
+  color: var(--day-accent);
+  border: 1px solid var(--theme-border);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.rem-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 17px;
+  box-shadow: var(--shadow-card);
+  padding: 11px 12px;
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.date-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.rem-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.rem-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.cd-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.bell {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card-soft);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s ease;
+}
+.bell[aria-pressed="true"] {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border-color: rgba(154, 109, 32, 0.28);
+}
+
+#morning {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--border-strong);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+#morning::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+#morning[aria-checked="true"] {
+  background: var(--day-accent);
+}
+#morning[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+
+.btn-add {
+  width: 100%;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 2px;
+}
+.remForm .btn-primary {
+  width: 100%;
+  height: 40px;
+  border-radius: 13px;
+  border: 0;
+  background: var(--day-bg);
+  color: white;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remForm .field-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+body[data-calendar] .remForm .field-input {
+  width: 100%;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card-soft);
+  color: var(--text-primary);
+  padding: 0 11px;
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+body[data-calendar] .remForm .field-input:focus {
+  border-color: var(--day-accent);
+}
+.seg-2 {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  gap: 3px;
+}
+.seg-2 button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 6px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.seg-2 button[aria-pressed="true"] {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.del-link {
+  border: 0;
+  background: transparent;
+  color: var(--vermilion);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+  margin-left: 4px;
+}
+.seg-bar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  margin-bottom: 12px;
+}
+.seg-bar button {
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  outline: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.seg-bar button[aria-pressed="true"] {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-weight: 700;
+}
+
+.morning-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  font-size: 12.5px;
+}
+.morning-card b + div {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+#alarmTime {
+  color: var(--day-accent);
+  font-variant-numeric: tabular-nums;
+}
+#alarmTime,
+.bell,
+.del-link,
+#morning {
+  position: relative;
+}
+#alarmTime::before,
+.bell::before,
+.del-link::before,
+#morning::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+}
+.rem-copy {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.rem-title {
+  display: block;
+  text-align: left;
+}
+.next-count {
+  font-weight: 700;
+  line-height: 1.15;
+  font-size: 12.5px;
+}
+.next-count b {
+  display: block;
+  font-size: 22px;
+}
+.next-count span {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.next-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.next-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.next-date,
+.next-after {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.next-after {
+  font-size: 10px;
+  margin-top: 4px;
+}
+.is-today .next-label {
+  color: var(--vermilion);
+}
+.date-badge {
+  background: var(--theme-soft);
+  color: var(--day-accent);
+}
+.lunar .date-badge {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.date-badge b {
+  font-size: 14px;
+}
+.date-badge span {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.cd-pill {
+  background: var(--bg-card-soft);
+  color: var(--text-muted);
+}
+.is-today .next-count,
+.holiday .date-badge,
+.cd-pill.soon {
+  background: var(--vermilion-soft);
+  color: var(--vermilion);
+  border-color: currentColor;
+}
+.remForm,
+.remDetails {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.remForm .field-input {
+  margin: 0;
+}
+body[data-calendar] .remForm select {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  width: auto;
+  min-height: 24px;
+  margin: 0;
+}
+.dayMonth {
+  display: flex;
+  gap: 8px;
+}
+.dayMonth button.tap-row {
+  min-width: 0;
+  padding: 8px;
+  gap: 0;
+}
+.leapOption:not([hidden]) {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 6px;
+}
+.leapOption input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+}
+.addSheet .sheetTitle {
+  display: flex;
+  justify-content: space-between;
+}
+.addSheet .sheetTitle [data-cancel] {
+  order: 1;
+}
+.addSheet .sheetTitle span {
+  display: none;
+}
+.reminders [role="status"] {
+  position: fixed;
+  bottom: calc(86px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  background: var(--text-primary);
+  color: var(--bg-card);
+  font-size: 12px;
+  padding: 10px 14px;
+  max-width: 90%;
+  width: max-content;
+  z-index: 3;
+}
+
+.reminders #holidays {
+  margin: 0 0 10px;
+  border-style: solid;
+  color: var(--day-accent);
+}

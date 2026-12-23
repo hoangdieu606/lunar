@@ -1,4 +1,5 @@
-import { birthFields, sheet } from "./birth-fields.js";
+import { birthFields } from "./birth-fields.js";
+import { sheet } from "./pickers.js";
 import { profileSigns, numerology } from "./profiles.js";
 import { clearDaily } from "./destiny.js";
 import { today, lunar } from "./calendar.js";
@@ -8,8 +9,11 @@ import { sources } from "./almanac.js";
 
 export function showProfile(view, data, save) {
   view.innerHTML = `<div class="pageStack">
- <div class="userBanner"><span class="avatar"></span><div><h2></h2><small></small></div></div>
- <form class="bioForm surface" id="ownProfile"><div class="fields"></div><button class="action">Lưu hồ sơ cá nhân</button></form>
+ <form class="bioForm surface" id="ownProfile">
+   <div class="userBanner"><span class="avatar"></span><div><h2></h2><small></small></div></div>
+   <div class="fields"></div>
+   <button class="action">Lưu hồ sơ cá nhân</button>
+ </form>
  <div class="facts"></div>
  <div class="surface"><div class="row"><h3>Danh sách tra hộ</h3><button class="textAction" id="addRelative">＋ Thêm</button></div><div class="relatives"></div></div>
  <button class="textAction" id="clearDaily">Xóa bộ nhớ đệm tử vi</button>${sources}</div>`;
@@ -21,7 +25,7 @@ export function showProfile(view, data, save) {
     changed: (d) => {
       q(".avatar").textContent =
         d.name?.split(/\s+/).at(-1)?.[0]?.toUpperCase() || "?";
-      q("h2").textContent = d.name || "Cá nhân";
+      q("h2").textContent = d.name || "Chưa nhập tên";
       const sub = q(".userBanner small");
       form.querySelector(".action").textContent = "Lưu hồ sơ cá nhân";
       const facts = q(".facts");
