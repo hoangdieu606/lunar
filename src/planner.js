@@ -13,11 +13,36 @@ export function memorial(e, year) {
   return solar(d);
 }
 export function occurs(e, s, l = lunar(s)) {
+  if (e.monthly) return l.day === e.day;
+  if (e.solarAnnual) return +s.slice(5, 7) === e.month && +s.slice(8) === e.day;
   return e.annual
     ? +e.month === l.month && memorial(e, l.year) === s
     : e.date === s;
 }
 export function upcoming(e, from) {
+  if (e.solarAnnual) {
+    const dates = [];
+    for (let y = +from.slice(0, 4); y <= 2099; y++) {
+      const date = `${y}-${pad(e.month)}-${pad(e.day)}`;
+      if (
+        date >= from &&
+        date <= max &&
+        new Date(date).toISOString().startsWith(date)
+      )
+        dates.push(date);
+    }
+    return dates;
+  }
+  if (e.monthly) {
+    const dates = [];
+    for (let s = from; s <= max && dates.length < 12;) {
+      const day = lunar(s).day;
+      if (day === e.day) dates.push(s);
+      const jump = day < e.day ? e.day - day : Math.max(1, 30 - day);
+      s = add(s, jump);
+    }
+    return dates;
+  }
   if (!e.annual) return [e.date];
   const result = [];
   for (let y = lunar(from).year; y <= 2099; y++) {

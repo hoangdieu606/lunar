@@ -110,8 +110,8 @@ export function dayNotices(s, l, events) {
   ]);
   for (const event of events) {
     if (occurs(event, s, l)) notices.push(["Nhắc lịch", event.title]);
-    else if (event.annual)
-      for (const n of [1, 7]) {
+    else if (event.annual || event.solarAnnual || event.monthly)
+      for (const n of event.cat ? [1] : [1, 7]) {
         const target = add(s, n);
         if (target <= max && occurs(event, target))
           notices.push([n === 1 ? "Ngày mai" : "Còn 7 ngày", event.title]);

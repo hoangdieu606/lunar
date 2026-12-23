@@ -463,36 +463,6 @@ body[data-calendar="dark"] .tool-tarot {
   justify-items: center;
   gap: 8px;
 }
-.tarotActions details,
-.tool-oracle details {
-  width: 100%;
-  border: 0;
-  margin: 8px auto;
-}
-.tarotActions summary,
-.tool-oracle summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--jade);
-  padding: 9px;
-}
-.tool-oracle .destinyForm {
-  padding: 12px;
-}
-.tarotActions label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  justify-content: center;
-  margin: 7px 0;
-}
-.tarotActions input {
-  width: 20px;
-  min-height: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--violet);
-}
 .tarotActions .action {
   max-width: 200px;
   margin: 0;

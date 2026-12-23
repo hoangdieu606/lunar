@@ -9,7 +9,7 @@ const sections = [
   ["career", "Công việc", "jade", "◆"],
   ["wealth", "Tài chính", "gold", "◎"],
 ];
-const positions = ["Hoàn cảnh", "Điều cần chú ý", "Gợi ý hành động"];
+const positions = ["Quá khứ", "Hiện tại", "Tương lai"];
 
 export function draw(count, reverse, random = Math.random) {
   if (![1, 3].includes(count)) throw Error("Chọn một hoặc ba lá.");
@@ -56,6 +56,41 @@ export function showTarot(root) {
     reverse = true;
   const timers = [];
   const scroll = root.closest("section");
+  function options() {
+    return `<div class="tarotOptions"><div class="pills"><button data-three="false" aria-pressed="${!three}">1 lá</button><button data-three="true" aria-pressed="${three}">3 lá</button></div>
+     <button class="reverseToggle" data-reverse aria-pressed="${reverse}">Lá ngược <i></i></button></div>`;
+  }
+  function bind() {
+    for (const b of root.querySelectorAll("[data-three]"))
+      b.onclick = () => {
+        const next = b.dataset.three === "true";
+        if (three !== next) {
+          three = next;
+          deal();
+        }
+      };
+    root.querySelector("[data-reverse]").onclick = () => {
+      reverse = !reverse;
+      deal();
+    };
+  }
+  function result(chosen, selected = 0, animate = true) {
+    const choices = three
+      ? `<div class="threeCards">${chosen.map(({ index, reversed }, i) => `<button data-card="${i}" aria-pressed="${i === selected}">${positions[i]}<svg viewBox="0 0 120 120" fill="none" class="${reversed ? "reverseArt" : ""}">${deck[index].art}</svg>${deck[index].vi}<small>${reversed ? "Ngược" : "Xuôi"}</small></button>`).join("")}</div>`
+      : "";
+    root.innerHTML = `${options()}<div class="readingStack reveal-up">${choices}${message(chosen[selected], three ? positions[selected] : "")}<button id="btn-redraw" class="shuffleButton">Xào bài và rút lại</button></div>`;
+    bind();
+    scroll.scrollTop = 0;
+    if (animate && !reduceMotion()) {
+      const slot = root.querySelector(".resultCard");
+      slot.classList.remove("is-flipped");
+      slot.getBoundingClientRect();
+      slot.classList.add("is-flipped", "is-picked-glow");
+    }
+    for (const b of root.querySelectorAll("[data-card]"))
+      b.onclick = () => result(chosen, +b.dataset.card, false);
+    root.querySelector("#btn-redraw").onclick = shuffle;
+  }
   function deal(animate = false) {
     scroll.scrollTop = 0;
     const cards = draw(3, reverse);
@@ -64,8 +99,8 @@ export function showTarot(root) {
       "translateY(-4px)",
       "rotate(6deg) translateY(8px)",
     ];
-    root.innerHTML = `<div class="readingTitle"><h2>${three ? "Trải ba lá bài" : "Chọn một lá bài"}</h2>
-     <p>Hãy nghĩ về điều bạn muốn hỏi. ${three ? "Ba lá lần lượt gợi ý hoàn cảnh, điều cần chú ý và hành động." : "Chạm vào lá bài bạn cảm thấy thu hút nhất."}</p></div>
+    root.innerHTML = `${options()}<div class="readingTitle"><h2>${three ? "Trải ba lá bài" : "Chọn một lá bài"}</h2>
+     <p>Hãy nghĩ về điều bạn muốn hỏi. ${three ? "Quá khứ · Hiện tại · Tương lai." : "Chạm vào lá bài bạn cảm thấy thu hút nhất."}</p></div>
      <div class="fan-stage">${cards
        .map(
          (
@@ -78,32 +113,13 @@ export function showTarot(root) {
      <div class="tarotActions">
      ${three ? '<button class="action" data-pick="0">Mở ba lá bài</button>' : ""}
      <button class="shuffleButton" id="btn-reshuffle">Xào lại bài</button>
-     <div class="muted">78 lá Tarot · 22 lá Ẩn chính và 56 lá Ẩn phụ</div>
-     <details><summary>Tuỳ chọn trải bài</summary>
-       <label><input type="checkbox" name="three" ${three ? "checked" : ""}> Trải cả ba lá</label>
-       <label><input type="checkbox" name="reverse" ${reverse ? "checked" : ""}> Cho phép lá ngược</label>
-     </details></div>`;
-    root.querySelector("[name=three]").onchange = (e) => {
-      three = e.target.checked;
-      deal();
-    };
-    root.querySelector("[name=reverse]").onchange = (e) => {
-      reverse = e.target.checked;
-      deal();
-    };
+     </div>`;
+    bind();
     root.querySelector("#btn-reshuffle").onclick = shuffle;
     for (const button of root.querySelectorAll("[data-pick]"))
       button.onclick = () => {
         const chosen = three ? cards : [cards[Number(button.dataset.pick)]];
-        root.innerHTML = `<div class="readingStack reveal-up">${spread(chosen)}<button id="btn-redraw" class="shuffleButton">Xào bài và rút lại</button></div>`;
-        scroll.scrollTop = 0;
-        if (!reduceMotion()) {
-          const slot = root.querySelector(".resultCard");
-          slot.classList.remove("is-flipped");
-          slot.getBoundingClientRect();
-          slot.classList.add("is-flipped", "is-picked-glow");
-        }
-        root.querySelector("#btn-redraw").onclick = shuffle;
+        result(chosen);
       };
   }
   function shuffle() {

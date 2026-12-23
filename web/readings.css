@@ -255,39 +255,14 @@ body[data-calendar="dark"] .destiny {
   }
 }
 
-.skyInput .destinyForm {
-  padding: 16px;
-  gap: 15px;
-}
-.skyInput fieldset {
-  min-width: 0;
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.skyInput :is(label, legend) {
-  font: 600 12px/1.45 var(--font-sans);
-  color: var(--text-body);
-}
-.skyInput legend {
-  padding: 0 0 5px;
-}
-.skyFields,
-.birthPlace {
+.skyFields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
 }
-.skyInput fieldset:first-of-type > .skyFields:has(:nth-child(3)) {
-  grid-template-columns: 1fr 1fr 1.18fr;
-}
 .skyInput .skyFields input {
   text-align: center;
   padding-inline: 3px;
-}
-.skyInput .birthPlace {
-  grid-template-columns: 1fr 1.15fr;
-  align-items: end;
 }
 .skyInput .coords .skyFields {
   margin: 10px 0;

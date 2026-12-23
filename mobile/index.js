@@ -1,12 +1,12 @@
 import { registerRootComponent } from "expo";
 import React, { useRef, useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, StatusBar } from "react-native";
+import { ActivityIndicator, StyleSheet, StatusBar, View } from "react-native";
 import {
   SafeAreaProvider,
-  SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
+import { schedule } from "./alarms";
 import html from "./calendar.generated";
 
 // Stable storage origin for local reminders. The document itself is bundled.
@@ -23,17 +23,41 @@ function App() {
 }
 function Calendar() {
   const web = useRef(null);
+  const queue = useRef(Promise.resolve());
   const [dark, setDark] = useState(false);
-  const { bottom } = useSafeAreaInsets();
-  // Keep the dock background edge to edge. Pad its buttons only once.
-  const insetScript = `document.documentElement.style.setProperty("--native-bottom","${bottom}px");true;`;
+  const insets = useSafeAreaInsets();
+  // One edge-to-edge WebView. Replace the browser insets, never add to them.
+  const insetScript =
+    ["top", "bottom", "left", "right"]
+      .map(
+        (edge) =>
+          `document.body.style.setProperty("--safe-${edge}","${insets[edge]}px");`,
+      )
+      .join("") + "true;";
   useEffect(() => {
-    web.current?.injectJavaScript(insetScript);
+    web.current?.injectJavaScript(`if(document.body){${insetScript}}true;`);
   }, [insetScript]);
   async function onMessage(event) {
     const message = event.nativeEvent.data;
     if (message === "theme:dark" || message === "theme:light") {
       setDark(message === "theme:dark");
+      return;
+    }
+    if (message.startsWith("{")) {
+      let plan;
+      try {
+        plan = JSON.parse(message);
+      } catch {
+        return;
+      }
+      if (!Number.isInteger(plan.seq) || !Array.isArray(plan.events)) return;
+      queue.current = queue.current
+        .then(() => schedule(plan))
+        .catch(() => false);
+      const ok = await queue.current;
+      web.current?.injectJavaScript(
+        `window.dispatchEvent(new CustomEvent("alarm",{detail:{seq:${plan.seq},ok:${ok}}}));true;`,
+      );
       return;
     }
     if (message !== "van" || !feedHost?.startsWith("https://")) return;
@@ -51,14 +75,13 @@ function Calendar() {
     }
   }
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={[styles.page, dark && styles.dark]}
-    >
+    <View style={[styles.page, dark && styles.dark]}>
       <StatusBar barStyle={dark ? "light-content" : "dark-content"} />
       <WebView
         ref={web}
         contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustContentInsets={false}
+        bounces={false}
         injectedJavaScript={insetScript}
         onMessage={onMessage}
         source={source}
@@ -69,7 +92,7 @@ function Calendar() {
           <ActivityIndicator style={StyleSheet.absoluteFill} color="#a93422" />
         )}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

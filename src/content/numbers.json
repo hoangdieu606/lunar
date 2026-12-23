@@ -1,0 +1,431 @@
+{
+  "life": {
+    "1": {
+      "name": "Người Tiên Phong",
+      "keywords": [
+        "Độc lập",
+        "Bản lĩnh",
+        "Dẫn đầu"
+      ],
+      "poem": "Đứng đầu một dải nắng mai,<br>Tự tay mở lối dẫu dài đường xa.<br>Vững tâm chẳng ngại phong ba,<br>Một khi quyết chí, ắt là thành công.",
+      "overview": "Bạn mang năng lượng khởi nguồn mạnh mẽ, thích tự chủ và luôn muốn tạo dấu ấn riêng thay vì đi theo lối mòn sẵn có. Khi có mục tiêu rõ ràng, bạn tiến rất nhanh và truyền cảm hứng bằng hành động thực tế.",
+      "love": "Yêu chân thành nhưng rất cần được tôn trọng không gian cá nhân và tiếng nói riêng. Hợp với người vừa tinh tế lắng nghe, vừa độc lập để cùng phát triển.",
+      "career": "Phát huy tốt nhất ở vai trò tự chủ, quản lý dự án, khởi nghiệp hoặc làm chuyên môn mũi nhọn nơi quyết định của bạn tạo ra kết quả rõ ràng.",
+      "suitable_jobs": "Quản lý sản phẩm, Kiến trúc sư, Kỹ sư trưởng, Chủ doanh nghiệp, Tư vấn chiến lược, Nhà sáng tạo độc lập.",
+      "wealth": "Có khả năng tự tạo nguồn thu tốt nhờ năng lực cá nhân; cần tránh chi tiêu hoặc đầu tư quá nhanh khi mới thấy hứng thú.",
+      "strengths": "Quyết đoán, sáng tạo, chịu trách nhiệm tốt và không ngại bắt đầu từ con số không.",
+      "cautions": "Đôi khi hơi cứng đầu, khó nhờ vả người khác hoặc dễ sốt ruột khi tiến độ chậm hơn kỳ vọng.",
+      "advice": "Mạnh mẽ dẫn đường, nhưng nhớ ngoảnh lại lắng nghe để đi được xa và bền hơn.",
+      "best_matches": [
+        3,
+        5,
+        6
+      ]
+    },
+    "2": {
+      "name": "Sứ Giả Hòa Hợp",
+      "keywords": [
+        "Tinh tế",
+        "Đồng cảm",
+        "Kết nối"
+      ],
+      "poem": "Nước mềm chẳng sợ đá mòn,<br>Dịu dàng giữ lấy sắc son nghĩa tình.<br>Lắng nghe giữa chốn lặng thinh,<br>Gắn kết muôn nhịp, yên bình nở hoa.",
+      "overview": "Bạn nhạy bén với cảm xúc, giỏi quan sát và mang lại cảm giác an toàn cho mọi cuộc trò chuyện. Sức mạnh thật sự nằm ở sự kiên nhẫn, khả năng hòa giải và chiều sâu tâm hồn.",
+      "love": "Sống rất tình cảm, trân trọng những quan tâm nhỏ bé và bền bỉ mỗi ngày. Khi yêu, bạn thường đặt sự hòa thuận của cả hai lên hàng đầu.",
+      "career": "Tỏa sáng trong môi trường đề cao sự phối hợp, chăm sóc trải nghiệm con người, cố vấn hoặc hậu phương điều phối để tập thể chạy mượt mà.",
+      "suitable_jobs": "Nhân sự, Chăm sóc khách hàng, Tâm lý học, Giáo dục, Thiết kế UX, Điều phối dự án, Ngoại giao.",
+      "wealth": "Hợp tích lũy an toàn, chia sẻ tài chính minh bạch và tránh các quyết định tiền bạc mang tính mạo hiểm cao.",
+      "strengths": "Chu đáo, biết lắng nghe, giữ hòa khí tốt và có trực giác xã hội nhạy cảm.",
+      "cautions": "Dễ cả nể, hay tự ôm áp lực vào lòng vì sợ làm người khác buồn.",
+      "advice": "Học cách nói lời từ chối nhẹ nhàng để bảo vệ năng lượng của chính mình.",
+      "best_matches": [
+        4,
+        6,
+        8,
+        9
+      ]
+    },
+    "3": {
+      "name": "Người Truyền Cảm Hứng",
+      "keywords": [
+        "Sáng tạo",
+        "Hoạt ngôn",
+        "Lạc quan"
+      ],
+      "poem": "Tiếng cười vang giữa trời xanh,<br>Ý thơ nảy nở trên cành nắng tươi.<br>Gieo niềm vui khắp muôn nơi,<br>Chạm vào cảm xúc, sáng ngời ước mơ.",
+      "overview": "Bạn sở hữu năng lượng tươi sáng, giàu trí tưởng tượng và khả năng biểu đạt tự nhiên qua lời nói, hình ảnh hoặc câu chuyện. Ở đâu có bạn, không khí thường nhẹ nhàng và giàu sức sống hơn.",
+      "love": "Yêu bằng sự vui vẻ, lãng mạn và những cuộc trò chuyện thú vị không bao giờ cạn. Bạn dễ thu hút đối phương nhờ sự duyên dáng và chân thành.",
+      "career": "Rất hợp công việc cần sáng tạo nội dung, giao tiếp, thiết kế, giảng dạy hoặc xây dựng thương hiệu cá nhân.",
+      "suitable_jobs": "Thiết kế đồ họa, Viết lách, Marketing, MC/Diễn giả, Lập trình giao diện sáng tạo, Giáo viên nghệ thuật.",
+      "wealth": "Tiền bạc đến dễ hơn khi bạn làm đúng việc yêu thích; nên lập quỹ tiết kiệm tự động để tránh mua sắm theo cảm xúc.",
+      "strengths": "Linh hoạt, lạc quan, giàu ý tưởng mới và kết nối nhanh với nhiều nhóm người.",
+      "cautions": "Dễ phân tán vào quá nhiều sở thích cùng lúc khiến dự án hay dừng giữa chừng.",
+      "advice": "Giữ ngọn lửa sáng tạo, nhưng chọn một việc quan trọng nhất để đi tới đích trọn vẹn.",
+      "best_matches": [
+        1,
+        5,
+        6,
+        9
+      ]
+    },
+    "4": {
+      "name": "Người Kiến Tạo Bền Vững",
+      "keywords": [
+        "Kỷ luật",
+        "Thực tế",
+        "Vững chãi"
+      ],
+      "poem": "Từng viên gạch xếp nên nhà,<br>Bền tâm chẳng quản đường xa nắng dài.<br>Vững nền mới vươn tầng mai,<br>Chăm chút từng bước, tương lai rạng ngời.",
+      "overview": "Bạn là chỗ dựa đáng tin cậy, làm việc có nguyên tắc, rõ ràng và coi trọng giá trị lâu dài hơn sự hào nhoáng nhất thời. Nhờ tư duy hệ thống, bạn biến ý tưởng mơ hồ thành kết quả cầm nắm được.",
+      "love": "Không quá hoa mỹ nhưng rất chân thành, thủy chung và thể hiện tình yêu qua hành động thiết thực để người thương cảm thấy yên tâm.",
+      "career": "Xuất sắc trong lĩnh vực đòi hỏi quy trình chuẩn, tính chính xác cao, xây dựng hệ thống và quản lý chất lượng.",
+      "suitable_jobs": "Kỹ sư phần mềm, Kế toán – Tài chính, Quản trị vận hành, Xây dựng, Phân tích dữ liệu, Quản lý chất lượng.",
+      "wealth": "Rất giỏi tích lũy bền bỉ và giữ nền tảng tài chính an toàn theo kế hoạch dài hạn.",
+      "strengths": "Kiên định, trung thực, quản lý chi tiết giỏi và làm việc đến nơi đến chốn.",
+      "cautions": "Đôi khi quá nguyên tắc hoặc khắt khe với bản thân khi mọi việc chưa hoàn hảo.",
+      "advice": "Cho phép bản thân linh hoạt thêm một chút để hành trình thêm nhẹ nhàng và rộng mở.",
+      "best_matches": [
+        2,
+        6,
+        7,
+        8
+      ]
+    },
+    "5": {
+      "name": "Người Khám Phá Tự Do",
+      "keywords": [
+        "Linh hoạt",
+        "Trải nghiệm",
+        "Tự do"
+      ],
+      "poem": "Cánh chim bay giữa mây ngàn,<br>Gió đưa lối mới, thênh thang chân trời.<br>Đổi thay làm đẹp cuộc đời,<br>Trải nghiệm muôn chốn, rạng ngời tự do.",
+      "overview": "Bạn yêu sự mới mẻ, thích ứng cực nhanh và luôn muốn tự mình trải nghiệm thế giới theo nhiều góc nhìn khác nhau. Nhịp sống lặp lại nhàm chán dễ làm giảm động lực của bạn.",
+      "love": "Mối quan hệ lý tưởng là vừa có sự đồng điệu sâu sắc, vừa giữ được sự tôn trọng tự do và cùng nhau khám phá điều mới.",
+      "career": "Hợp môi trường năng động, thay đổi linh hoạt, được đi lại, giao tiếp hoặc thử nghiệm sản phẩm mới.",
+      "suitable_jobs": "Kinh doanh, Du lịch, Truyền thông, Thiết kế sản phẩm, Công nghệ mới, Nhiếp ảnh, Tư vấn tự do.",
+      "wealth": "Kiếm tiền năng động từ nhiều nguồn; nên đặt giới hạn ngân sách rõ ràng để luôn có khoản dự phòng chắc chắn.",
+      "strengths": "Nhạy bén, tháo vát, cởi mở và dũng cảm trước những bước chuyển lớn.",
+      "cautions": "Dễ nhanh chán hoặc đổi hướng quá sớm khi vừa chạm vào giai đoạn lặp lại cần kiên trì.",
+      "advice": "Giữ đôi cánh tự do nhưng neo lại bằng vài thói quen kỷ luật quan trọng.",
+      "best_matches": [
+        1,
+        3,
+        7
+      ]
+    },
+    "6": {
+      "name": "Người Chăm Sóc Yêu Thương",
+      "keywords": [
+        "Trách nhiệm",
+        "Ấm áp",
+        "Thẩm mỹ"
+      ],
+      "poem": "Ánh đèn sưởi ấm mái nhà,<br>Lòng thương lan tỏa như hoa giữa đời.<br>Chở che chẳng ngại nói lời,<br>Gieo mầm tử tế, rạng ngời bình an.",
+      "overview": "Bạn giàu lòng nhân ái, có gu thẩm mỹ tinh tế và luôn mang cảm giác ấm áp đến cho gia đình lẫn tập thể. Bạn hạnh phúc nhất khi thấy những người mình yêu quý được bình an và đủ đầy.",
+      "love": "Rất chu đáo, chung thủy và trân trọng giá trị gia đình. Bạn thích xây dựng tổ ấm êm đẹp bằng sự quan tâm bền bỉ.",
+      "career": "Phù hợp công việc liên quan đến chăm sóc sức khỏe, giáo dục, tư vấn, thiết kế không gian hoặc quản lý đội ngũ.",
+      "suitable_jobs": "Giáo viên, Bác sĩ/Y tế, Thiết kế nội thất, Ẩm thực, Tư vấn tâm lý, Quản trị nhân sự, Nghệ thuật ứng dụng.",
+      "wealth": "Có xu hướng chi tiền cho người thân và chất lượng sống; cân bằng thêm mục tiêu tích lũy riêng sẽ càng vững vàng.",
+      "strengths": "Tận tâm, tinh tế, biết quan tâm và có tinh thần trách nhiệm cao.",
+      "cautions": "Dễ lo lắng thay phần người khác hoặc kỳ vọng quá nhiều rồi tự thấy chạnh lòng.",
+      "advice": "Chăm sóc bản thân tốt ngang với cách bạn vẫn đang chăm sóc mọi người xung quanh.",
+      "best_matches": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ]
+    },
+    "7": {
+      "name": "Nhà Tư Duy Huyền Học",
+      "keywords": [
+        "Chiều sâu",
+        "Phân tích",
+        "Trực giác"
+      ],
+      "poem": "Đêm sâu lặng ngắm trời sao,<br>Tìm câu giải đáp ẩn vào hư không.<br>Trí sâu soi thấu cõi lòng,<br>Tĩnh tâm một phút, sáng trong muôn đường.",
+      "overview": "Bạn ham học hỏi, tư duy sắc bén và luôn muốn tìm hiểu bản chất thật sự đằng sau mọi hiện tượng. Khoảng thời gian tĩnh lặng một mình là lúc bạn nạp năng lượng và nảy sinh nhiều ý tưởng sâu sắc nhất.",
+      "love": "Không dễ mở lòng vội vàng, nhưng một khi đã tin tưởng sẽ rất chân thành và sâu sắc. Bạn cần người tôn trọng sự riêng tư và thích trò chuyện có chiều sâu.",
+      "career": "Xuất sắc trong nghiên cứu, công nghệ, phân tích chiến lược, viết lách chuyên sâu hoặc lĩnh vực đòi hỏi tập trung cao độ.",
+      "suitable_jobs": "Kỹ sư dữ liệu, Lập trình viên, Nhà nghiên cứu, Triết học/Tâm lý, Biên tập viên, Kiến trúc sư hệ thống.",
+      "wealth": "Không chạy theo vẻ ngoài hào nhoáng mà ưu tiên đầu tư vào tri thức và công cụ mang lại giá trị thật.",
+      "strengths": "Thông thái, quan sát tinh tường, độc lập tư duy và kiên nhẫn tìm lời giải.",
+      "cautions": "Đôi khi suy nghĩ quá nhiều hoặc khép mình khiến người thân khó hiểu.",
+      "advice": "Chia sẻ suy nghĩ ra ngoài nhiều hơn để trí tuệ của bạn chạm tới nhiều người hơn.",
+      "best_matches": [
+        4,
+        5,
+        7,
+        9
+      ]
+    },
+    "8": {
+      "name": "Nhà Điều Hành Bản Lĩnh",
+      "keywords": [
+        "Quyết đoán",
+        "Thành tựu",
+        "Quản trị"
+      ],
+      "poem": "Gió lớn mới thử cánh bay,<br>Chí bền rèn luyện mỗi ngày vững thêm.<br>Quản tài giữ chữ tín êm,<br>Thành công bền vững, ấm êm dài lâu.",
+      "overview": "Bạn sở hữu tư duy thực tế, tầm nhìn tổ chức tốt và khả năng tạo dựng thành quả rõ ràng về sự nghiệp lẫn tài chính. Càng trải qua thử thách, nội lực và bản lĩnh càng vững vàng.",
+      "love": "Thể hiện tình cảm qua sự bảo vệ, đồng hành và tạo nền tảng ổn định cho người thương. Học cách mềm mỏng chia sẻ cảm xúc giúp mối quan hệ thêm gắn kết.",
+      "career": "Rất hợp quản trị doanh nghiệp, tài chính, kinh doanh, điều hành dự án lớn hoặc xây dựng hệ sinh thái sản phẩm.",
+      "suitable_jobs": "Quản trị kinh doanh, Tài chính – Đầu tư, Bất động sản, Luật, Điều hành sản xuất, Quản lý cấp cao.",
+      "wealth": "Nhạy bén tự nhiên với dòng tiền và giá trị; giữ minh bạch và cân bằng rủi ro giúp tài chính đi xa.",
+      "strengths": "Mạnh mẽ, công bằng, tổ chức giỏi và kiên cường trước áp lực.",
+      "cautions": "Tránh cuốn quá sâu vào công việc mà quên nghỉ ngơi hoặc xem nhẹ cảm xúc người thân.",
+      "advice": "Thành công trọn vẹn nhất là khi bạn giữ được sự bình an ngay bên trong mình.",
+      "best_matches": [
+        2,
+        4,
+        6
+      ]
+    },
+    "9": {
+      "name": "Người Nhân Ái Lý Tưởng",
+      "keywords": [
+        "Bao dung",
+        "Cống hiến",
+        "Tầm nhìn"
+      ],
+      "poem": "Trăng tròn soi khắp nhân gian,<br>Tâm rộng như biển, chứa chan nghĩa tình.<br>Cho đi chẳng tính thiệt mình,<br>Gieo hương nhân ái, bình minh rạng ngời.",
+      "overview": "Bạn có trái tim rộng mở, lý tưởng sống đẹp và luôn mong muốn đóng góp giá trị tích cực cho cộng đồng. Khả năng nhìn bức tranh lớn giúp bạn cảm thông sâu sắc với nhiều hoàn cảnh.",
+      "love": "Yêu bao dung, sâu sắc và sẵn sàng tha thứ khi thấy sự chân thành. Hợp với người có cùng hệ giá trị nhân văn và biết trân trọng sự tử tế.",
+      "career": "Phát huy tốt ở lĩnh vực giáo dục, cộng đồng, nghệ thuật, sáng tạo nhân văn hoặc tư vấn định hướng.",
+      "suitable_jobs": "Giáo dục, Hoạt động cộng đồng, Nghệ sĩ, Tư vấn định hướng, Y tế, Truyền thông nhân văn.",
+      "wealth": "Thường xem tiền bạc là phương tiện để sống ý nghĩa; lập kế hoạch tài chính rõ ràng giúp bạn lan tỏa nhiều hơn.",
+      "strengths": "Giàu lòng trắc ẩn, sáng suốt, rộng lượng và có sức lan tỏa tích cực.",
+      "cautions": "Dễ ôm đồm nỗi lo của người khác hoặc khó buông bỏ chuyện đã qua.",
+      "advice": "Học cách buông nhẹ điều không thuộc tầm kiểm soát để giữ trái tim luôn thanh thản.",
+      "best_matches": [
+        2,
+        3,
+        6,
+        7
+      ]
+    },
+    "11": {
+      "name": "Bậc Thầy Trực Giác",
+      "keywords": [
+        "Cảm hứng",
+        "Nhạy bén",
+        "Ánh sáng"
+      ],
+      "poem": "Hai vầng sáng rọi song đôi,<br>Trực giác sâu thẳm dẫn lối ngàn mây.<br>Chạm vào rung động mỗi ngày,<br>Soi đèn tâm trí, đắp xây an lành.",
+      "overview": "Con số Bậc thầy mang nguồn năng lượng trực giác và sáng tạo rất cao (kết hợp chiều sâu số 2 và sự đột phá số 1). Bạn thường cảm nhận được xu hướng và cảm xúc tinh tế rất sớm.",
+      "love": "Khao khát sự kết nối tinh thần sâu sắc và chân thật hơn là vẻ ngoài hào nhoáng.",
+      "career": "Tỏa sáng trong lĩnh vực sáng tạo, nghệ thuật, tư vấn, giáo dục, công nghệ nhân văn hoặc truyền cảm hứng.",
+      "suitable_jobs": "Nhà thiết kế, Diễn giả, Cố vấn chiến lược, Tâm lý học, Nghệ sĩ, Biên tập nội dung chiều sâu.",
+      "wealth": "Tài chính phát triển tốt khi bạn tin vào giá trị thật của bản thân và giữ nhịp sống cân bằng.",
+      "strengths": "Trực giác mạnh, giàu ý tưởng độc đáo và dễ chạm tới trái tim người khác.",
+      "cautions": "Nhạy cảm cao nên dễ bị ảnh hưởng bởi môi trường ồn ào hoặc căng thẳng kéo dài.",
+      "advice": "Giữ đôi chân vững trên mặt đất bằng thói quen sinh hoạt đều đặn để trực giác luôn sáng rõ.",
+      "best_matches": [
+        2,
+        4,
+        6,
+        22
+      ]
+    },
+    "22": {
+      "name": "Kiến Trúc Sư Tầm Vóc",
+      "keywords": [
+        "Tầm nhìn",
+        "Xây dựng",
+        "Thực thi"
+      ],
+      "poem": "Ước mơ vươn tới trời cao,<br>Bàn tay thực tế dựng bao công trình.<br>Chí lớn chẳng ngại hành trình,<br>Biến điều không thể thành hình đẹp tươi.",
+      "overview": "Con số Bậc thầy 22 kết hợp tầm nhìn rộng lớn của số 11 với năng lực tổ chức vững chãi của số 4. Bạn có tiềm năng biến ý tưởng dài hạn thành sản phẩm hoặc hệ thống phục vụ nhiều người.",
+      "love": "Cần người bạn đời thực sự thấu hiểu hoài bão, đồng hành bền bỉ và biết tạo cảm giác ấm áp sau giờ làm việc.",
+      "career": "Rất hợp xây dựng sản phẩm, quản trị hệ thống, kiến trúc, công nghệ hoặc khởi xướng dự án cộng đồng quy mô.",
+      "suitable_jobs": "Kiến trúc sư hệ thống, Nhà sáng lập, Giám đốc sản phẩm, Quản trị dự án lớn, Kỹ sư giải pháp.",
+      "wealth": "Có khả năng tạo giá trị tài chính bền vững và lâu dài nhờ tư duy bài bản.",
+      "strengths": "Tầm nhìn xa, thực thi chắc chắn, kiên nhẫn và chịu áp lực tốt.",
+      "cautions": "Dễ tự đặt tiêu chuẩn quá cao khiến bản thân căng thẳng khi thiếu thời gian nghỉ.",
+      "advice": "Chia giấc mơ lớn thành từng cột mốc nhỏ và trân trọng mỗi bước tiến đã đạt được.",
+      "best_matches": [
+        4,
+        6,
+        8,
+        11
+      ]
+    },
+    "33": {
+      "name": "Người Chữa Lành Từ Ái",
+      "keywords": [
+        "Từ bi",
+        "Dẫn dắt",
+        "Lan tỏa"
+      ],
+      "poem": "Ánh dương sưởi ấm muôn loài,<br>Lời hay ý đẹp tỏa ngoài gió xanh.<br>Yêu thương chẳng quản nhọc nhằn,<br>Đắp xây hạnh phúc, an lành nhân gian.",
+      "overview": "Con số Bậc thầy 33 hiếm gặp, kết tinh sự sáng tạo của số 3 và trái tim chăm sóc của số 6. Bạn mang năng lượng giáo hóa, nâng đỡ tinh thần và lan tỏa sự tử tế tự nhiên.",
+      "love": "Yêu bằng sự bao dung, tôn trọng và mong muốn cùng nhau trở thành phiên bản tốt hơn mỗi ngày.",
+      "career": "Rất hợp giáo dục, chữa lành, tư vấn, nghệ thuật cộng đồng hoặc lãnh đạo hướng về con người.",
+      "suitable_jobs": "Giảng viên, Chuyên gia tâm lý, Lãnh đạo cộng đồng, Y tế, Nhà văn, Cố vấn phát triển bản thân.",
+      "wealth": "Nguồn lực thường đến dồi dào khi bạn tập trung phụng sự bằng sự chân thành và kỷ luật.",
+      "strengths": "Ấm áp, giàu cảm hứng, kiên nhẫn và có sức ảnh hưởng tích cực sâu rộng.",
+      "cautions": "Tránh quên chăm sóc sức khỏe thể chất và cảm xúc của bản thân khi lo cho người khác.",
+      "advice": "Trước khi thắp sáng cho cả căn phòng, hãy luôn giữ ngọn nến của riêng mình cháy đều.",
+      "best_matches": [
+        3,
+        6,
+        9,
+        11
+      ]
+    }
+  },
+  "destiny": {
+    "1": {
+      "title": "Sứ mệnh Khởi xướng & Dẫn lối",
+      "poem": "Tên mang khí phách tiên phong,<br>Tự tay gieo hạt, chẳng mong dựa nhờ.<br>Biến điều ấp ủ thành mơ,<br>Dựng nên lối mới, rạng mờ tương lai.",
+      "mission": "Bạn sinh ra để chủ động bước lên phía trước, tạo ra giải pháp mới và chứng minh giá trị của sự độc lập, tự tin.",
+      "talent": "Khả năng ra quyết định nhanh, nhìn thẳng vào trọng tâm vấn đề và tự tạo động lực ngay cả khi chưa có ai cổ vũ.",
+      "lesson": "Học cách hợp tác ngang hàng và tôn trọng nhịp độ khác biệt của người đồng hành."
+    },
+    "2": {
+      "title": "Sứ mệnh Cầu nối & Hòa giải",
+      "poem": "Lời êm hóa giải muộn phiền,<br>Tay nâng nhịp cầu nối liền đôi bờ.<br>Dịu dàng giữ lấy ước mơ,<br>Làm cho thế giới bớt mờ bão giông.",
+      "mission": "Vai trò tự nhiên của bạn là kết nối con người, lắng nghe những góc khuất chưa ai nói thành lời và giữ sự hài hòa cho tập thể.",
+      "talent": "Đọc vị cảm xúc tinh tế, ngoại giao khéo léo và làm việc cực kỳ ăn ý trong vai trò cộng sự chiến lược.",
+      "lesson": "Giữ vững ranh giới cá nhân để không bị cuốn theo kỳ vọng của tất cả mọi người."
+    },
+    "3": {
+      "title": "Sứ mệnh Biểu đạt & Truyền lửa",
+      "poem": "Gieo câu chữ sáng tâm hồn,<br>Mang niềm vui nhỏ dập dồn gió xuân.<br>Vẽ đời thêm nét thanh tân,<br>Để người gặp gỡ muôn phần nhẹ tênh.",
+      "mission": "Bạn đến để truyền tải ý tưởng, cảm xúc và niềm vui sống qua ngôn từ, hình ảnh, âm thanh hoặc sự sáng tạo sản phẩm.",
+      "talent": "Khả năng kể chuyện cuốn hút, óc hài hước duyên dáng và biến thông tin khô khan thành thứ dễ hiểu, gần gũi.",
+      "lesson": "Rèn tính kỷ luật để mỗi ý tưởng hay đều được hoàn thành trọn vẹn đến phút cuối."
+    },
+    "4": {
+      "title": "Sứ mệnh Kiến thiết & Chuẩn hóa",
+      "poem": "Dựng xây nền móng vững bền,<br>Từng khâu ngay ngắn chẳng quên luật thường.<br>Việc khó vẫn giữ kỷ cương,<br>Thành quả chắc chắn, mở đường mai sau.",
+      "mission": "Sứ mệnh của bạn là đưa sự ngăn nắp, quy trình đáng tin cậy và chất lượng lâu dài vào công việc cũng như cuộc sống quanh mình.",
+      "talent": "Tư duy cấu trúc mạch lạc, làm việc cẩn trọng, kiên trì bám sát chi tiết mà người khác dễ bỏ qua.",
+      "lesson": "Chấp nhận rằng đôi khi sự thay đổi bất ngờ chính là cánh cửa dẫn tới bước tiến lớn hơn."
+    },
+    "5": {
+      "title": "Sứ mệnh Đổi mới & Tự do",
+      "poem": "Gió lành thổi đổi nếp quen,<br>Mở thêm cửa mới sáng đèn muôn phương.<br>Đưa người qua những dặm trường,<br>Nhìn đời rộng mở, vấn vương sắc màu.",
+      "mission": "Bạn được giao vai trò phá vỡ giới hạn cũ, mang trải nghiệm mới mẻ và giúp mọi người thích nghi nhanh với thời cuộc thay đổi.",
+      "talent": "Xoay xở cực linh hoạt, học nhanh điều mới, giao tiếp tự nhiên và nhạy bén nắm bắt xu hướng.",
+      "lesson": "Phân biệt giữa tự do đích thực và thói quen bỏ dở khi công việc đòi hỏi sự bền bỉ."
+    },
+    "6": {
+      "title": "Sứ mệnh Chăm sóc & Nâng đỡ",
+      "poem": "Giữ gìn hơi ấm quanh ta,<br>Vun trồng hạnh phúc nở hoa hiên nhà.<br>Sẻ chia chẳng quản đường xa,<br>Đem lòng tử tế chan hòa nắng mai.",
+      "mission": "Bạn mang trách nhiệm tạo dựng môi trường đẹp đẽ, an toàn và đầy sự quan tâm — từ gia đình cho tới đội nhóm hay cộng đồng.",
+      "talent": "Khiếu thẩm mỹ tự nhiên, sự tận tâm hiếm có và khả năng biến nơi mình hiện diện trở nên ấm áp hơn.",
+      "lesson": "Học cách giúp đỡ đúng mực để người khác tự đứng vững, thay vì gánh thay toàn bộ."
+    },
+    "7": {
+      "title": "Sứ mệnh Khai mở Tri thức",
+      "poem": "Đi tìm lẽ thật sâu xa,<br>Gạn đục khơi trong, mở ra chân trời.<br>Lặng thầm soi xét cuộc đời,<br>Trao nguồn hiểu biết sáng ngời mai sau.",
+      "mission": "Sứ mệnh của bạn là nghiên cứu chuyên sâu, giải mã những quy luật phức tạp và chia sẻ tri thức có giá trị thật sự.",
+      "talent": "Óc phân tích sắc bén, sự kiên nhẫn tìm tòi đến tận gốc rễ và trực giác đáng tin cậy khi ở một mình.",
+      "lesson": "Tin tưởng mở lòng hơn để những đúc kết quý giá của bạn không bị giữ mãi trong im lặng."
+    },
+    "8": {
+      "title": "Sứ mệnh Quản trị & Tạo giá trị",
+      "poem": "Tay chèo vững giữa sóng khơi,<br>Điều phối nguồn lực sinh lời dài lâu.<br>Chữ tín giữ lấy hàng đầu,<br>Thành công đi cùng nhịp cầu sẻ chia.",
+      "mission": "Bạn sinh ra để tổ chức nguồn lực, điều hành công việc quy mô lớn và chứng minh sự thành đạt gắn liền với trách nhiệm đạo đức.",
+      "talent": "Tầm nhìn thực tế, khả năng chịu áp lực tài chính – công việc cao và quản lý tiến độ hiệu quả.",
+      "lesson": "Đo lường thành công không chỉ bằng con số, mà còn bằng sự bình an trong các mối quan hệ."
+    },
+    "9": {
+      "title": "Sứ mệnh Phụng sự & Lan tỏa",
+      "poem": "Tình thương chẳng giới biên thùy,<br>Mở lòng rộng lượng, cho đi an nhiên.<br>Góp thêm một chút bình yên,<br>Để đời thêm đẹp, nối liền yêu thương.",
+      "mission": "Bạn mang lý tưởng góp phần cải thiện cộng đồng, nâng đỡ tinh thần và để lại dấu ấn nhân văn vượt lên lợi ích cá nhân.",
+      "talent": "Tầm nhìn bao quát, trái tim đồng cảm rộng lớn và khả năng truyền cảm hứng sống tử tế.",
+      "lesson": "Biết chăm sóc bản thân vững vàng và khép lại quá khứ đúng lúc để nhẹ bước."
+    },
+    "11": {
+      "title": "Sứ mệnh Soi sáng & Cảm hóa",
+      "poem": "Mang theo ngọn đuốc tinh khôi,<br>Chạm vào tiềm thức gọi mời bình minh.<br>Biến điều huyền nhiệm thành hình,<br>Dẫn đường tỉnh thức, an bình nở hoa.",
+      "mission": "Bạn là người truyền tải góc nhìn sâu sắc, khơi dậy trực giác và mở ra hướng đi mới mang tính chữa lành hoặc sáng tạo đột phá.",
+      "talent": "Nhạy cảm với rung động tinh tế, giàu ý tưởng đi trước thời đại và khả năng thuyết phục bằng sự chân thành.",
+      "lesson": "Biến cảm hứng thành hành động đều đặn mỗi ngày thay vì chỉ dừng ở suy tư."
+    },
+    "22": {
+      "title": "Sứ mệnh Kiến tạo Di sản",
+      "poem": "Tầm nhìn vươn vượt mây xanh,<br>Dựng xây hệ thống công thành dài lâu.<br>Giấc mơ nối nhịp nhịp cầu,<br>Tạo nên giá trị muôn đời chẳng phai.",
+      "mission": "Bạn mang tiềm năng kết hợp ý tưởng lớn với kỷ luật thực thi để xây dựng những công trình, sản phẩm hay tổ chức có tầm ảnh hưởng rộng.",
+      "talent": "Tư duy chiến lược đi kèm năng lực triển khai thực tế vững chắc và sức bền hiếm thấy.",
+      "lesson": "Kiên nhẫn chia nhỏ mục tiêu và tin tưởng trao quyền cho người cộng sự đáng tin."
+    },
+    "33": {
+      "title": "Sứ mệnh Giáo hóa & Chữa lành",
+      "poem": "Lời lành như giọt sương mai,<br>Tưới xanh hy vọng dẫu dài đường đi.<br>Yêu thương chẳng ngại quản gì,<br>Nâng người vững bước, xuân thì an nhiên.",
+      "mission": "Bạn đến để hướng dẫn, xoa dịu và nâng cao chất lượng đời sống tinh thần cho tập thể bằng tình yêu thương vô điều kiện.",
+      "talent": "Khả năng diễn đạt ấm áp, thấu cảm sâu sắc và sức ảnh hưởng tự nhiên tới người xung quanh.",
+      "lesson": "Giữ cân bằng giữa cho đi và tự nuôi dưỡng sức khỏe tinh thần của chính mình."
+    }
+  },
+  "soul": {
+    "1": "Sâu bên trong, bạn khao khát được tự do quyết định cuộc đời mình, không bị ràng buộc hay kiểm soát. Cảm giác thỏa mãn lớn nhất đến khi bạn tự tay hoàn thành một mục tiêu khó và được ghi nhận đúng năng lực.",
+    "2": "Tâm hồn bạn luôn hướng về sự bình yên, thấu hiểu và gắn bó chân thành. Điều làm bạn hạnh phúc thật sự không phải sự náo nhiệt, mà là cảm giác được lắng nghe và có một người đồng hành đáng tin cậy.",
+    "3": "Bên trong bạn luôn ấp ủ mong muốn được tự do sáng tạo, sẻ chia niềm vui và sống đúng với cảm xúc thật. Bạn thấy tràn đầy sinh khí nhất khi ý tưởng của mình mang lại nụ cười hoặc nguồn cảm hứng cho người khác.",
+    "4": "Linh hồn bạn tìm kiếm sự an toàn, ngăn nắp và chắc chắn trong từng khía cạnh đời sống. Bạn chỉ thật sự nhẹ lòng khi mọi việc đi theo kế hoạch rõ ràng và có nền tảng vững vàng cho tương lai.",
+    "5": "Bạn khao khát một cuộc sống giàu trải nghiệm, tự do dịch chuyển và luôn có điều mới để học hỏi. Nếu bị bó hẹp quá lâu trong khuôn khổ cũ, tâm trí bạn sẽ nhanh chóng cảm thấy ngột ngạt.",
+    "6": "Mong ước sâu xa nhất của bạn là tạo dựng một mái ấm êm đềm, nơi mọi người biết quan tâm và bảo vệ lẫn nhau. Bạn cảm thấy cuộc sống trọn vẹn khi sự tử tế và vẻ đẹp hiện diện ngay trong sinh hoạt hằng ngày.",
+    "7": "Bên trong bạn luôn có nhu cầu tìm kiếm sự thật, chiều sâu tri thức và những khoảng lặng tĩnh tại. Bạn hạnh phúc nhất khi có thời gian tự suy ngẫm, đọc sâu hoặc đắm chìm vào một lĩnh vực mình thật sự say mê.",
+    "8": "Động lực thầm kín của bạn là xây dựng vị thế vững chắc, làm chủ hoàn cảnh và đạt được thành tựu rõ ràng. Bạn muốn dùng năng lực của mình để tạo ra giá trị lớn và bảo vệ những người thân yêu.",
+    "9": "Tâm hồn bạn mong mỏi được sống có ý nghĩa, góp phần giảm bớt khó khăn và lan tỏa sự bao dung ra xung quanh. Bạn thấy mãn nguyện nhất khi biết công sức của mình giúp cuộc đời ai đó tốt đẹp hơn.",
+    "11": "Bên trong bạn là khao khát kết nối sâu sắc về tinh thần, sống chân thật với trực giác và được chạm tới những giá trị tinh tế. Bạn dễ rung động trước cái đẹp, nghệ thuật và những cuộc trò chuyện có chiều sâu.",
+    "22": "Sâu thẳm trong bạn luôn cháy bỏng ước mơ tạo nên một công trình hoặc hệ thống mang tầm vóc lớn. Những việc nhỏ lẻ khó làm bạn thỏa mãn bằng việc thấy ý tưởng dài hạn dần thành hình vững chắc.",
+    "33": "Linh hồn bạn khao khát được nâng đỡ tinh thần, chữa lành và mang lại cảm giác an lành cho càng nhiều người càng tốt. Sự bình yên của người xung quanh chính là niềm hạnh phúc lớn nhất của bạn."
+  },
+  "personality": {
+    "1": "Trong mắt người mới gặp, bạn toát lên vẻ tự tin, gọn gàng, quyết đoán và khá độc lập. Mọi người thường thấy bạn giống kiểu người có chính kiến rõ ràng và có thể tự xoay xở tốt trong tình huống khó.",
+    "2": "Ấn tượng đầu tiên bạn mang lại là sự nhẹ nhàng, lịch sự, dễ gần và rất biết lắng nghe. Người đối diện thường cảm thấy thoải mái chia sẻ câu chuyện cá nhân với bạn chỉ sau vài lần trò chuyện.",
+    "3": "Bạn trông tươi tắn, cởi mở, hoạt bát và có nét duyên dáng rất tự nhiên. Dù ở đám đông hay cuộc gặp nhỏ, người khác dễ nhớ đến bạn nhờ cách nói chuyện sinh động và năng lượng tích cực.",
+    "4": "Người ngoài nhìn nhận bạn là người chỉn chu, điềm đạm, đáng tin cậy và làm việc rất nghiêm túc. Bạn hiếm khi gây cảm giác phô trương mà tạo ấn tượng bền vững qua sự ổn định và chuẩn mực.",
+    "5": "Bạn mang vẻ ngoài năng động, linh hoạt, trẻ trung và khá cuốn hút vì sự khác biệt. Mọi người dễ cảm nhận ở bạn tinh thần phóng khoáng, thích khám phá và luôn sẵn sàng đón nhận điều mới.",
+    "6": "Ấn tượng bạn tạo ra là sự ấm áp, chu đáo, có gu thẩm mỹ và mang cảm giác rất đáng tin như người trong gia đình. Người khác thường thấy an tâm khi nhờ bạn góp ý hoặc hỗ trợ việc quan trọng.",
+    "7": "Trong mắt người lạ, bạn có nét điềm tĩnh, sâu sắc, hơi kín đáo và mang phong thái trí thức. Ban đầu có thể khó đoán suy nghĩ của bạn, nhưng khi trò chuyện sâu sẽ thấy rất thông minh và tinh tế.",
+    "8": "Bạn tạo ấn tượng mạnh mẽ, chững chạc, chuyên nghiệp và có khí chất của người làm chủ tình hình. Mọi người dễ đặt niềm tin vào bạn ở các vị trí cần sự bản lĩnh và dứt khoát.",
+    "9": "Người xung quanh thường thấy bạn thân thiện, rộng lượng, có chiều sâu và dễ thông cảm với nhiều kiểu người khác nhau. Phong thái của bạn mang lại cảm giác khoan dung và chín chắn.",
+    "11": "Bạn toát ra nét cuốn hút nhẹ nhàng, tinh tế và hơi bí ẩn — kiểu người khiến người đối diện cảm thấy vừa dịu dàng vừa khác biệt. Trực giác nhạy bén giúp bạn thường nói đúng điều người khác đang nghĩ.",
+    "22": "Mọi người thường nhìn thấy ở bạn sự điềm tĩnh của người thực tế pha lẫn tầm nhìn lớn lao. Bạn tạo cảm giác vừa đáng tin cậy để giao việc lớn, vừa sắc sảo khi nhìn nhận vấn đề.",
+    "33": "Phong thái của bạn mang sự ấm áp, điềm đạm và rất dễ tạo thiện cảm lâu dài. Người gặp bạn thường cảm nhận được năng lượng tích cực, chân thành và muốn ở gần để trò chuyện."
+  },
+  "birthday": {
+    "1": "Ngày sinh trao cho bạn lợi thế tự lập, tinh thần tự chủ và khả năng khởi đầu nhanh gọn. Khi gặp trở ngại, bạn có xu hướng tự tìm cách giải quyết trước khi nhờ đến người khác.",
+    "2": "Bạn sở hữu năng khiếu hợp tác, đọc hiểu cảm xúc tinh tế và khả năng làm dịu căng thẳng rất tự nhiên. Chi tiết nhỏ mà người khác dễ bỏ qua thường nằm gọn trong tầm quan sát của bạn.",
+    "3": "Món quà bẩm sinh của bạn là óc sáng tạo, khả năng diễn đạt lôi cuốn và tinh thần lạc quan. Chỉ cần chọn đúng môi trường khuyến khích ý tưởng, bạn sẽ tiến bộ rất nhanh.",
+    "4": "Bạn có sẵn tính kiên nhẫn, khả năng sắp xếp ngăn nắp và tư duy thực tế vững vàng. Đây là nền tảng quý giá giúp bạn theo đuổi các mục tiêu đòi hỏi độ bền bỉ cao.",
+    "5": "Bạn được ưu ái với sự nhanh nhạy, thích ứng tốt và đầu óc linh hoạt trước tình huống bất ngờ. Bạn học nhanh nhất qua trải nghiệm trực tiếp thay vì chỉ đọc lý thuyết.",
+    "6": "Ngày sinh ban cho bạn khiếu thẩm mỹ tốt, trái tim ấm áp và tinh thần trách nhiệm tự nhiên. Bạn dễ tạo dựng uy tín nhờ sự tận tâm và cẩn trọng trong từng việc mình nhận.",
+    "7": "Bạn mang sẵn năng lực phân tích sâu, tự học hiệu quả và trực giác sắc bén. Khi cần tìm giải pháp cho bài toán khó, sự tĩnh lặng chính là công cụ mạnh nhất của bạn.",
+    "8": "Bạn có trực giác tốt về hiệu quả, giá trị thực tế và khả năng tổ chức công việc bài bản. Càng rèn luyện kỷ luật, năng lực tạo kết quả của bạn càng nổi bật rõ rệt.",
+    "9": "Năng khiếu của bạn nằm ở góc nhìn nhân văn rộng mở, sự sáng tạo có chiều sâu và khả năng kết nối con người vượt qua khác biệt.",
+    "11": "Ngày sinh 11 mang đến trực giác cực kỳ nhạy và khả năng cảm thụ nghệ thuật, ý tưởng tinh tế vượt trội. Lắng nghe cảm nhận đầu tiên thường dẫn bạn đi đúng hướng.",
+    "22": "Ngày sinh 22 là món quà hiếm về năng lực kết hợp tầm nhìn xa với tính thực thi vững chắc, rất hợp xây dựng những hệ thống hay dự án bền vững dài hạn.",
+    "33": "Năng khiếu bẩm sinh hiếm có ở việc nuôi dưỡng tinh thần, truyền đạt nhẹ nhàng và tạo cảm giác tin cậy ấm áp cho cả tập thể."
+  },
+  "attitude": {
+    "1": "Khi gặp tình huống mới, phản xạ đầu tiên của bạn là chủ động nắm quyền kiểm soát và tìm hướng giải quyết nhanh nhất. Bạn không thích chờ đợi thụ động mà muốn bắt tay thử nghiệm ngay.",
+    "2": "Bạn thường tiếp cận vấn đề một cách mềm mỏng, quan sát thái độ xung quanh trước khi lên tiếng. Nhờ vậy, bạn hiếm khi gây va chạm không cần thiết ở lần gặp đầu tiên.",
+    "3": "Phản ứng tự nhiên của bạn trước chuyện mới là cởi mở, tò mò và pha chút dí dỏm để làm dịu bầu không khí. Bạn dễ bắt nhịp với người lạ và giữ tinh thần khá tích cực.",
+    "4": "Bạn tiếp nhận mọi việc một cách cẩn trọng, muốn biết rõ quy trình, số liệu và kế hoạch cụ thể trước khi đồng ý. Sự thực tế này giúp bạn tránh được nhiều rủi ro bất ngờ.",
+    "5": "Bạn hào hứng trước thay đổi và thường nhìn tình huống mới như một cơ hội trải nghiệm thú vị. Nếu thấy thú vị, bạn phản hồi và nhập cuộc rất nhanh.",
+    "6": "Phản xạ quen thuộc của bạn là quan tâm xem mọi người xung quanh có ổn không và cố gắng giữ mọi thứ hài hòa, đẹp mắt. Bạn thường sẵn sàng chìa tay hỗ trợ khi thấy ai cần giúp.",
+    "7": "Bạn có xu hướng lùi lại quan sát, phân tích kỹ lưỡng rồi mới đưa ra kết luận. Sự kín đáo và suy xét cẩn thận giúp bạn hiếm khi bị cuốn theo cảm xúc đám đông.",
+    "8": "Bạn nhìn thẳng vào hiệu quả thực tế, mục tiêu cuối cùng và cách phân bổ nguồn lực hợp lý. Phong thái dứt khoát này giúp bạn xử lý áp lực khá gọn gàng.",
+    "9": "Bạn đối diện với tình huống mới bằng thái độ bình tĩnh, bao dung và sẵn sàng nhìn nhận nhiều góc độ khác nhau trước khi phán xét.",
+    "11": "Bạn phản ứng nhanh bằng trực giác trước cả khi phân tích lý trí, dễ cảm nhận không khí thật đằng sau lời nói của người đối diện.",
+    "22": "Bạn vừa nhìn bức tranh dài hạn, vừa lập tức nghĩ xem cần bắt đầu từ bước thực tế nào để biến ý tưởng thành hiện thực.",
+    "33": "Phản xạ đầu tiên của bạn luôn hướng về sự tử tế, muốn tháo gỡ căng thẳng bằng lời nói nhẹ nhàng và xây dựng bầu không khí an toàn."
+  },
+  "personal": {
+    "1": "Năm khởi đầu mới — rất hợp bắt tay dự án mới và gieo hạt mục tiêu dài hạn.",
+    "2": "Năm kết nối & kiên nhẫn — ưu tiên lắng nghe, hợp tác và hoàn thiện nền tảng cũ.",
+    "3": "Năm sáng tạo & mở rộng — thuận lợi giao tiếp, học kỹ năng mới và thể hiện bản thân.",
+    "4": "Năm kỷ luật & củng cố — tập trung sắp xếp công việc, tài chính và thói quen bền vững.",
+    "5": "Năm chuyển mình & linh hoạt — dễ có thay đổi thú vị, cơ hội đi lại hoặc hướng đi mới.",
+    "6": "Năm gia đình & trách nhiệm — chú trọng chăm sóc tổ ấm, sức khỏe và các mối quan hệ thân thiết.",
+    "7": "Năm tĩnh tâm & nâng cấp tri thức — hợp học sâu, nghiên cứu và nhìn lại định hướng cá nhân.",
+    "8": "Năm thu hoạch & bứt phá — nỗ lực trước đó dễ tạo kết quả rõ ràng về công việc và tài lộc.",
+    "9": "Năm khép lại & buông nhẹ — hoàn tất việc dang dở để sẵn sàng đón chu kỳ mới tươi sáng."
+  }
+}

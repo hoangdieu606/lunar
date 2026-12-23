@@ -1,8 +1,12 @@
 import { skyReport } from "./sky-reading.js";
-import { showChart } from "./tuvi.js";
-import { today, min } from "./calendar.js";
-import { cities, signs, natalSky } from "./birth-sky.js";
-import { animals, numberTraits, numerology } from "./profiles.js";
+import { weekday } from "./day-view.js";
+import { birthFields, sheet } from "./birth-fields.js";
+import { advice } from "./reading-ui.js";
+import { showNumbers } from "./numbers.js";
+import * as western from "./daily-west.js";
+import * as eastern from "./daily-east.js";
+import { cities, natalSky } from "./birth-sky.js";
+import { profileSigns } from "./profiles.js";
 import { showArticles } from "./sign-articles.js";
 import { showTarot } from "./cards.js";
 import { showOracle } from "./oracle.js";
@@ -18,8 +22,6 @@ const icons = {
   sky: '<circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="12" ry="3" transform="rotate(-35 12 12)"/><path d="M5 3v4M3 5h4"/>',
   animals:
     '<path d="M4 10 3 3l6 4h6l6-4-1 7q3 10-8 11Q1 20 4 10zm4 2h1m6 0h1m-5 4h2"/>',
-  chart:
-    '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v18m8-18v18M3 8h18M3 16h18m-10-4h2"/>',
   oracle: '<path d="M4 4h16M4 8h6m4 0h6M4 12h16M4 16h6m4 0h6M4 20h16"/>',
 };
 const icon = (id) =>
@@ -40,7 +42,6 @@ const groups = {
     entries: {
       day: "Tử vi hằng ngày",
       animals: "12 con giáp",
-      chart: "Lá số tử vi",
       oracle: "Bói quẻ Khổng Minh",
     },
   },
@@ -75,8 +76,6 @@ export function directory() {
     .join("")}</div>`;
 }
 
-const lists = { west: signs, east: animals };
-const selected = { east: 0, west: 0 };
 let feed,
   expires = 0,
   loading;
@@ -104,36 +103,108 @@ async function updateFeed() {
   await loading;
 }
 
-function showDaily(root, group) {
-  const list = lists[group];
-  let weekly = false;
-  const west = group === "west";
-  root.innerHTML = `<div class="segments"><button data-range="day">Hôm nay</button><button data-range="week">Tuần này</button></div>
- <div class="chooseSigns ${group}">${list.map((entry, i) => `<button data-index="${i}">${entry.name}${!west ? `<small>${entry.animal}</small>` : ""}</button>`).join("")}</div>
- <div class="signBody" aria-live="polite"></div>`;
-  function render() {
-    if (!root.isConnected) return;
-    const i = selected[group],
-      item = list[i],
-      date = vnDay();
-    for (const b of root.querySelectorAll("[data-index]"))
-      b.setAttribute("aria-pressed", +b.dataset.index === i);
-    for (const b of root.querySelectorAll("[data-range]"))
-      b.setAttribute("aria-pressed", (b.dataset.range === "week") === weekly);
-    const host = root.querySelector(".signBody");
-    const title = west ? item.name : `Tuổi ${item.name} · ${item.animal}`;
-
-    const prediction = forecast(feed, group, i, date, weekly);
-    host.innerHTML = `<small>${weekly ? fmt(monday(date)) + " – " + fmt(plus(monday(date), 6)) : fmt(date)}</small><h2>${title}</h2><p></p><small>${prediction.generated ? "Bản tin chung · Gemini" : "Gợi ý có sẵn trên máy"}</small>`;
-    host.querySelector("p").textContent = prediction.line;
-  }
-  root.onclick = (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    if (b.dataset.index != null) selected[group] = Number(b.dataset.index);
-    if (b.dataset.range) weekly = b.dataset.range === "week";
+export function clearDaily() {
+  feed = undefined;
+  expires = 0;
+  for (const key of Object.keys(localStorage))
+    if (key.startsWith("lv_daily_")) localStorage.removeItem(key);
+}
+const iconSvg = (item) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${item.svg}</svg>`;
+const periods = [
+  ["prev", "Hôm qua"],
+  ["day", "Hôm nay"],
+  ["next", "Ngày mai"],
+  ["week", "Tuần này"],
+];
+export function dailyReading(group, index, date, weekly) {
+  const lib = group === "west" ? western : eastern;
+  const item = (lib.SIGNS || lib.ANIMALS)[index];
+  const detail = weekly
+    ? lib.weeklyReading(item, monday(date))
+    : lib.dayReading(item, date);
+  return { item, detail };
+}
+function showDaily(root, group, selected, mine) {
+  const west = group === "west",
+    list = west ? western.SIGNS : eastern.ANIMALS;
+  let period = "day";
+  const title = west ? "Chọn cung" : "Chọn con giáp";
+  root.innerHTML = `<div class="dailyTop"><button data-pick-sign>${title} ⌄</button><button data-mine>${west ? "Về cung của tôi" : "Về tuổi của tôi"}</button></div>
+ <div class="pills periods">${periods.map(([id, t]) => `<button data-range="${id}">${t}</button>`).join("")}</div>
+ <div class="readingStack dailyBody" aria-live="polite"></div>`;
+  const home = root.querySelector("[data-mine]");
+  home.hidden = !mine;
+  home.onclick = () => {
+    selected[group] = mine[group];
     render();
   };
+  root.querySelector("[data-pick-sign]").onclick = () => {
+    const dialog = sheet(
+      root,
+      title,
+      `<div class="signGrid">${list.map((item, i) => `<button aria-pressed="${i === selected[group]}" data-index="${i}">${iconSvg(item)}${item.name}<small>${west ? item.range : item.animal}</small></button>`).join("")}</div>`,
+    );
+    for (const b of dialog.querySelectorAll("[data-index]"))
+      b.onclick = () => {
+        selected[group] = +b.dataset.index;
+        dialog.close();
+        render();
+      };
+  };
+  const ranges = root.querySelectorAll("[data-range]");
+  for (const b of ranges)
+    b.onclick = () => {
+      period = b.dataset.range;
+      render();
+    };
+  function render() {
+    if (!root.isConnected) return;
+    for (const b of ranges)
+      b.setAttribute("aria-pressed", b.dataset.range === period);
+    const i = selected[group],
+      date = plus(vnDay(), period === "prev" ? -1 : period === "next" ? 1 : 0),
+      weekly = period === "week";
+    const { item, detail: d } = dailyReading(group, i, date, weekly);
+    const prediction = forecast(feed, group, i, date, weekly);
+    const host = root.querySelector(".dailyBody");
+    const meta = west
+      ? [
+          ["Số may mắn", d.luckyNumber],
+          ["Màu hợp", d.luckyColor],
+          [weekly ? "Ngày đẹp" : "Giờ đẹp", d.luckyHour],
+          ["Cung hợp", d.bestMatch],
+        ]
+      : [
+          [
+            weekly ? "Ngày đẹp" : "Giờ hoàng đạo",
+            d.luckyHour.replace("Ngày đẹp: ", ""),
+          ],
+          ["Hướng tốt", d.goodDirection],
+          ["Màu hợp · Số", d.luckyColor + " · " + d.luckyNumber],
+          ["Hợp / Kỵ", d.pairGood + " / " + d.pairAvoid],
+        ];
+    host.innerHTML = `<div class="surface fortune"><div class="caption">${weekly ? fmt(monday(date)) + " – " + fmt(plus(monday(date), 6)) : weekday(date).name + " · " + fmt(date)}</div>
+    <div class="fortuneId">${iconSvg(item)}<div><h2>${west ? item.name : "Tuổi " + item.name + " · " + item.animal}</h2><div class="muted">${west ? item.range + " · " + item.element : "Ngũ hành · " + item.element}</div></div>
+    <div class="score" style="--percent:${d.score}%"><strong>${d.score}<small>điểm</small></strong></div></div>
+    <b>${d.mood || d.rank}</b><p></p></div>
+    <div class="luckGrid">${meta.map(([k, v]) => `<div class="surface"><b class="caption">${k}</b>${v}</div>`).join("")}</div>
+    <div class="surface">${[
+      ["career", "Công việc"],
+      ["wealth", "Tài chính"],
+      ["love", "Tình cảm"],
+      ["health", "Sức khỏe"],
+    ]
+      .map(
+        ([key, label]) =>
+          `<div class="readingBlock"><h3 class="caption">${label}</h3><p>${d[key]}</p></div>`,
+      )
+      .join("")}</div>
+    ${advice(d.advice, "Lời khuyên")}`;
+    host.querySelector(".fortune p").textContent = prediction.generated
+      ? prediction.line
+      : d.overview;
+  }
 
   const receive = (e) => {
     feed = e.detail;
@@ -158,61 +229,9 @@ function showDaily(root, group) {
   };
 }
 
-function showNumbers(root) {
-  const fields = `<label>Ngày sinh dương lịch<input name="date" type="date" min="${min}" max="${today()}" required></label><label>Họ tên khai sinh (tùy chọn)<input name="fullName" maxlength="90" placeholder="Ví dụ Nguyễn Hoài An"></label>
-   <label>Năm cá nhân<input name="year" type="number" min="1900" max="2099" value="${today().slice(0, 4)}" required></label>
-   <small>Hệ Pythagoras. Đường đời cộng tất cả chữ số ngày sinh, giữ 11, 22, 33. Năm cá nhân rút gọn về 1–9. Tên dùng A–Z lặp 1–9, bỏ dấu, Đ thành D và tính Y là nguyên âm.</small>`;
-  const action = "Xem các chỉ số";
-  const compute = (form) =>
-    numerology(form.date, form.fullName, +form.year)
-      .map(
-        ({ label, sum, value }) =>
-          `<div class="numberEntry"><b>${value}</b><div><small>${label} · Tổng ${sum}</small><h3>${numberTraits[value][0]}</h3><p>${numberTraits[value][1]}</p></div></div>`,
-      )
-      .join("");
-  root.innerHTML = `<form class="destinyForm">${fields}<button class="action" type="submit">${action}</button><div role="alert"></div></form><div class="toolResult" aria-live="polite" hidden></div>`;
-  const form = root.querySelector("form"),
-    out = root.querySelector(".toolResult"),
-    error = root.querySelector("[role=alert]");
-  form.oninput = () => {
-    out.hidden = true;
-    error.textContent = "";
-  };
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    error.textContent = "";
-    try {
-      out.innerHTML = compute(Object.fromEntries(new FormData(form)));
-      out.hidden = false;
-      out.scrollIntoView({ block: "nearest" });
-    } catch (err) {
-      out.hidden = true;
-      error.textContent = err.message;
-    }
-  };
-}
-
-function showSky(root) {
-  const field = (key, label, min, max) =>
-    `<input id="inp-${key}" name="${key}" aria-label="${label}" placeholder="${label}" type="number" inputmode="numeric" min="${min}" max="${max}" required>`;
-  root.innerHTML = `<div class="skyInput readingStack">
-  <div class="surface readingTitle"><b class="caption">12 cung · 12 nhà · 10 thiên thể</b>
-   <h2>Lập bản đồ sao cá nhân</h2>
-   <p>Nhập ngày, giờ sinh dương lịch và nơi sinh để xem vị trí các thiên thể lúc bạn chào đời.</p>
-  </div>
-  <form class="surface destinyForm" id="chart-form">
-    <label>Họ và tên (tuỳ chọn)<input id="inp-name" name="fullName" maxlength="70" placeholder="Nhập họ tên" autocomplete="off"></label>
-    <fieldset><legend>Ngày sinh dương lịch</legend>
-     <div class="skyFields">${field("day", "Ngày", 1, 31)}${field("month", "Tháng", 1, 12)}${field("year", "Năm", 1900, +today().slice(0, 4))}</div>
-    </fieldset>
-    <div class="birthPlace">
-     <fieldset><legend>Giờ sinh</legend><div class="skyFields">${field("hour", "Giờ", 0, 23)}${field("min", "Phút", 0, 59)}</div></fieldset>
-     <label>Nơi sinh<select name="city" id="inp-city" required>
-      <option value="">Chọn nơi sinh</option>${cities.map(([name], i) => `<option value="${i}">${name}</option>`).join("")}
-      <option value="custom">Nơi khác</option>
-     </select></label>
-    </div>
-    <details class="coords" hidden><summary>Toạ độ và múi giờ</summary>
+function showSky(root, data) {
+  root.innerHTML = `<div class="skyInput"><form class="surface bioForm" id="chart-form"><div class="fields"></div>
+ <details class="coords" hidden><summary>Toạ độ và múi giờ</summary>
       <div class="skyFields">
        <label>Vĩ độ<input name="lat" type="number" min="-89.9999" max="89.9999" step="any" required></label>
        <label>Kinh độ<input name="lon" type="number" min="-180" max="180" step="any" required></label>
@@ -222,7 +241,7 @@ function showSky(root) {
     </details>
     <div role="alert"></div>
     <button class="action">Lập bản đồ sao</button>
-    <div class="muted">Thông tin sinh chỉ được xử lý trên thiết bị.</div>
+
    </form></div><div class="toolResult" hidden></div>`;
   const form = root.querySelector("form"),
     fields = form.elements,
@@ -231,17 +250,27 @@ function showSky(root) {
   const entry = root.querySelector(".skyInput"),
     out = root.querySelector(".toolResult"),
     scroll = root.closest("section");
-  fields.city.onchange = () => {
-    const city = cities[fields.city.value];
-    coords.hidden = !fields.city.value;
-    coords.open = fields.city.value === "custom";
-    fields.lat.value = city?.[1] ?? "";
-    fields.lon.value = city?.[2] ?? "";
-    fields.offset.value = city ? "7" : "";
-    coords.querySelector("summary").textContent = city
-      ? "Toạ độ và múi giờ · UTC+7"
-      : "Toạ độ và múi giờ";
-  };
+  let lastCity;
+  const read = birthFields(root.querySelector(".fields"), {
+    ...data,
+    mode: "sky",
+    changed: ({ city: name }) => {
+      error.textContent = "";
+      if (name === lastCity) return;
+      lastCity = name;
+      const city = cities.find((c) => c[0] === name);
+      coords.hidden = !name;
+      coords.open = name === "Nơi khác";
+      for (const input of coords.querySelectorAll("input"))
+        input.disabled = !name;
+      fields.lat.value = city?.[1] ?? "";
+      fields.lon.value = city?.[2] ?? "";
+      fields.offset.value = city ? "7" : "";
+      coords.querySelector("summary").textContent = city
+        ? "Toạ độ và múi giờ · UTC+7"
+        : "Toạ độ và múi giờ";
+    },
+  });
   coords.addEventListener(
     "invalid",
     () => {
@@ -252,13 +281,11 @@ function showSky(root) {
   coords.oninput = () =>
     (coords.querySelector("summary").textContent = "Toạ độ và múi giờ");
   form.oninput = () => (error.textContent = "");
-  const pad = (n) => String(Number(n)).padStart(2, "0");
   form.onsubmit = (e) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(form));
-    const date = `${Number(f.year)}-${pad(f.month)}-${pad(f.day)}`,
-      time = `${pad(f.hour)}:${pad(f.min)}`;
     try {
+      const { dob: date, time, name, city: location } = read();
+      const f = Object.fromEntries(new FormData(form));
       const sky = natalSky({
         date,
         time,
@@ -267,9 +294,8 @@ function showSky(root) {
         lat: +f.lat,
       });
       out.innerHTML = skyReport(sky);
-      out.querySelector(".skyName").textContent =
-        f.fullName.trim() || "Bản đồ sao của bạn";
-      const place = cities[f.city];
+      out.querySelector(".skyName").textContent = name || "Bản đồ sao của bạn";
+      const place = cities.find((c) => c[0] === location);
       const city =
         place && +f.lat === place[1] && +f.lon === place[2]
           ? place[0]
@@ -290,7 +316,9 @@ function showSky(root) {
   };
 }
 
-export function showDestiny(view) {
+export function showDestiny(view, data = {}) {
+  const mine = data.profile?.dob ? profileSigns(data.profile.dob) : null;
+  const selected = mine ? { ...mine } : { east: 0, west: 0 };
   const brand = document.querySelector(".brand");
   const back = brand.querySelector("[data-back]"),
     title = brand.querySelector("h1"),
@@ -315,15 +343,12 @@ export function showDestiny(view) {
         const button = e.target.closest("[data-tool]");
         if (button) open(button.dataset.group, button.dataset.tool);
       };
-    } else if (id === "chart") {
-      dispose = showChart(root);
     } else {
       const host = document.createElement("div");
-      if (id === "numbers" || id === "day") host.className = "surface feature";
+
       root.append(host);
       if (id === "day") {
-        host.innerHTML = `<b class="caption">${groups[group].title}</b><div class="featureBody"></div>`;
-        dispose = showDaily(host.lastElementChild, group);
+        dispose = showDaily(host, group, selected, mine);
       } else if (id === "animals" || id === "signs")
         showArticles(host, group, selected);
       else
@@ -332,11 +357,7 @@ export function showDestiny(view) {
           sky: showSky,
           tarot: showTarot,
           oracle: showOracle,
-        }[id](host);
-      root.insertAdjacentHTML(
-        "beforeend",
-        '<p class="informal">Nội dung mang tính tham khảo và giải trí.</p>',
-      );
+        }[id](host, data);
     }
     view.scrollTop = 0;
   }

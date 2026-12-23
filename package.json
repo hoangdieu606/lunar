@@ -11,7 +11,6 @@
   "dependencies": {
     "@nhatnguyet/am-lich": "0.4.0",
     "@nhatnguyet/fengshui": "0.4.0",
-    "@nhatnguyet/tu-vi": "0.4.0",
     "@pockrew/vannien": "0.2.0",
     "astronomy-engine": "2.1.19",
     "esbuild": "^0.28.2"

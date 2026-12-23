@@ -1,4 +1,41 @@
 .destiny {
+  --bg-panel: var(--bg-card);
+  --bg-chip: var(--bg-card-soft);
+  --border-cell: var(--border-soft);
+  --border-divider: var(--border-soft);
+  --border-active: var(--gold);
+  --shadow-panel: var(--shadow-card);
+  --warn-text: #991b1b;
+  --el-kim: #64748b;
+  --el-moc: #15803d;
+  --el-thuy: #006ca2;
+  --el-hoa: #bb3026;
+  --el-tho: #b45309;
+}
+@media screen {
+  body[data-calendar="dark"] .destiny {
+    --warn-text: #fda4af;
+    --el-kim: #cbd5e1;
+    --el-moc: #4ade80;
+    --el-thuy: #38bdf8;
+    --el-hoa: #fb7185;
+    --el-tho: #f5b951;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+.destiny summary {
+  font-size: 13px;
+}
+.destiny :is(h1, h2, h3) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.destiny :is(h1, h2) {
+  font-family: var(--font-serif);
+}
+.destiny {
   margin: 0 auto;
   width: 100%;
   text-align: left;
@@ -72,205 +109,14 @@
   font-weight: 400;
   text-align: right;
 }
-.destinyGroup button small,
-.destiny .feature small,
-.destiny .informal,
-.destiny .birthSource {
+.destinyGroup button small {
   text-transform: none;
   letter-spacing: normal;
   display: block;
   font: 400 12px/1.6 var(--font-sans);
   color: var(--text-muted);
 }
-.destiny .informal,
-.destiny .birthSource {
-  text-align: center;
-}
-.destiny .feature {
-  padding: 22px;
-  border-radius: 20px;
-}
-.destiny .feature > small,
-.signBody > small:first-child,
-.toolResult > small {
-  color: var(--gold);
-  font-weight: 600;
-}
-.destiny .feature h1 {
-  font-size: clamp(22px, 5vw, 28px);
-  margin: 4px 0 18px;
-}
-.feature h2 {
-  font-size: 21px;
-  padding: 6px 0;
-}
-.feature h3 {
-  margin: 14px 0 3px;
-  font: 650 16px/1.5 var(--font-sans);
-  color: var(--text-primary);
-}
-.feature p,
-.feature .thought {
-  font: 400 14px/1.75 var(--font-sans);
-  margin: 5px 0 13px;
-}
-.feature .thought {
-  margin: 10px 0 14px;
-  background: var(--gold-soft);
-  border-radius: 12px;
-  padding: 12px 14px;
-}
-.chooseSigns,
-.segments {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.chooseSigns.east {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.chooseSigns button,
-.segments button {
-  border-radius: 10px;
-  padding: 6px 1px;
-  background: var(--bg-chip);
-  border: 1px solid var(--border-divider);
-  font-size: clamp(11px, 3vw, 14px);
-  font-weight: 550;
-}
-.segments {
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 12px;
-}
-.segments button {
-  font-size: 14px;
-}
-.chooseSigns button[aria-pressed="true"],
-.segments button[aria-pressed="true"] {
-  color: var(--gold);
-  background: var(--gold-soft);
-  border-color: var(--border-active);
-}
-.feature .signBody,
-.feature .toolResult {
-  border-top: 1px solid var(--border-divider);
-  margin-top: 18px;
-  padding-top: 16px;
-  overflow-wrap: anywhere;
-}
-.destinyForm {
-  display: grid;
-  gap: 14px;
-}
-.destinyForm label {
-  display: grid;
-  gap: 5px;
-  text-align: left;
-  font-size: 13px;
-  margin: 0;
-  min-width: 0;
-}
-.destinyForm input,
-.destinyForm select {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--border-cell);
-  color: var(--text-primary);
-  background: var(--bg-panel);
-  border-radius: 11px;
-  margin: 0;
-  padding: 9px 10px;
-  font-size: 16px;
-  height: 46px;
-}
-.destinyForm input::-webkit-date-and-time-value {
-  text-align: left;
-  min-width: 0;
-}
-
-.destinyForm .action {
-  margin: 0;
-}
-.destinyForm [role="alert"]:empty {
-  display: none;
-}
-.destinyForm [role="alert"] {
-  color: var(--warn-text);
-  font-size: 14px;
-}
-.feature .numberEntry {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-.feature .numberEntry + .numberEntry {
-  border-top: 1px solid var(--border-divider);
-  margin-top: 16px;
-  padding-top: 16px;
-}
-.numberEntry > b {
-  background: var(--gold-soft);
-  color: var(--gold);
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font: 600 24px var(--font-serif);
-}
-.feature .numberEntry h3 {
-  margin: 4px 0;
-}
-#chart .summaryRow {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 78px 1fr auto;
-  text-align: left;
-  align-items: baseline;
-  gap: 6px;
-  border-top: 1px solid var(--border-divider);
-  padding: 11px 0;
-  border-radius: 0;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.65;
-}
-.summaryRow:after {
-  content: "›";
-  color: var(--gold);
-}
-.summaryRow b {
-  font-weight: 600;
-  color: var(--gold);
-}
-.chartExtra {
-  margin-top: 10px;
-}
-.chartExtra .chartStats {
-  grid-template-columns: 1fr;
-}
-.chartExtra > summary {
-  cursor: pointer;
-  padding: 10px 0;
-  font-weight: 550;
-}
-.chartExtra .chartKey {
-  font-size: 12px;
-}
-#chart #chartExtras {
-  width: 100%;
-}
-#chart .chartTools #edit {
-  grid-column: auto;
-}
-#chart .chartTools {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-#chart #chartExtras {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-@container calendar (max-width: 730px) {
+@container calendar (max-width: 639px) {
   .destinyGroups {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -289,36 +135,9 @@
     min-height: 49px;
     font-size: 14px;
   }
-  .destiny .feature {
-    padding: 16px;
-  }
-
-  #chart .chartHeader {
-    justify-content: center;
-  }
-  #chart .chartBrand {
-    width: 100%;
-  }
-  #chart .chartTools {
-    width: 100%;
-  }
-  #chart .summaryRow {
-    font-size: 14px;
-  }
 }
-@container calendar (max-width: 380px) {
-  .destiny .feature {
-    padding: 13px;
-  }
+@container calendar (max-width:380px) {
   .directoryArt {
     width: 82px;
-  }
-  #chart .summaryRow {
-    grid-template-columns: 1fr auto;
-    gap: 3px;
-  }
-  .summaryRow span {
-    grid-row: 2;
-    grid-column: span 2;
   }
 }

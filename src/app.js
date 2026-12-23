@@ -1,5 +1,6 @@
+import { genderPicker } from "./birth-fields.js";
 import { showDestiny } from "./destiny.js";
-import { holidays, tet, upcoming, ics } from "./planner.js";
+import { holidays, tet } from "./planner.js";
 
 import { personal } from "./personal.js";
 import { dayPanel, rules, judge, reasons, sources } from "./almanac.js";
@@ -22,7 +23,13 @@ import {
   renderMonth,
   renderConverter,
 } from "./month-view.js";
-import { sayings } from "./quotes.js";
+import { showProfile } from "./profile-ui.js";
+import {
+  showReminders,
+  defaults,
+  webReminder,
+  refreshAlarms,
+} from "./reminders.js";
 const $ = (s) => document.querySelector(s),
   view = $("section");
 
@@ -39,13 +46,14 @@ const birth = (y) =>
 let current = today(),
   date = current,
   page = 0,
-  data = { marks: [], events: [], year: "" };
+  data = { events: [], year: "" };
 try {
   Object.assign(data, JSON.parse(localStorage.vietCalendar));
 } catch {}
 function save() {
   try {
     localStorage.vietCalendar = JSON.stringify(data);
+    return true;
   } catch {
     alert("Trình duyệt không lưu được thay đổi sau khi đóng trang.");
   }
@@ -56,8 +64,6 @@ let query = {
   job: Object.keys(jobs)[0],
   year: data.year,
 };
-const note =
-  "<p>Thông tin dân gian chỉ để tham khảo. Quy tắc của ứng dụng nằm trong mục Cá nhân.</p>";
 let disposeDestiny;
 function go(n, s = date) {
   if (s < min || s > max) return;
@@ -77,7 +83,7 @@ function go(n, s = date) {
     day,
     calendar,
     () => {
-      disposeDestiny = showDestiny(view);
+      disposeDestiny = showDestiny(view, data);
     },
     events,
     profile,
@@ -124,7 +130,10 @@ view.ontouchend = (e) => {
     move(x < 0 ? 1 : -1);
 };
 function day() {
-  renderDay(view, date, data.events);
+  renderDay(view, date, [
+    ...data.events,
+    ...defaults.filter((e) => data.bells?.[e.id]),
+  ]);
   $("#month").onclick = () => go(1);
   $("#detail").onclick = $("#more").onclick = () => {
     query.from = query.to = date;
@@ -162,7 +171,7 @@ function houseView(birthYear, year) {
 <form>${field("Năm sinh âm lịch của gia chủ", "owner", birthYear, "number", 'required min="1800" max="2090"')}
 ${field("Năm làm nhà âm lịch", "build", year, "number", 'required min="1900" max="2099"')}
 <button class="action">Xem tuổi làm nhà</button></form>
-<div id="analysis" aria-live="polite"></div>${note}`;
+<div id="analysis" aria-live="polite"></div>`;
   $("#back").onclick = () => go(5);
   const form = $("form"),
     out = $("#analysis");
@@ -208,15 +217,25 @@ ${field("Năm làm nhà âm lịch", "build", year, "number", 'required min="190
 function toolsView() {
   view.innerHTML = `<button id="back">‹ Ngày tốt</button><h2>Hướng nhà và sao hạn</h2>
 <form>${field("Năm sinh âm lịch", "owner", +query.year >= 1900 ? query.year : "", "number", 'required min="1900" max="2099"')}
-<label>Bảng tra<select name="gender"><option value="male">Nam</option><option value="female">Nữ</option></select></label>
+${genderPicker(false)}
 ${field("Năm xem âm lịch", "target", Math.max(1900, lunar(date).year), "number", 'required min="1900" max="2099"')}
 <button class="action">Tra cứu</button></form><div id="answer"></div>${sources}`;
   $("#back").onclick = () => go(5);
+  let gender = data.profile?.gender || "male";
+  const pick = (key) => {
+    gender = key;
+    for (const b of view.querySelectorAll("[data-gender]"))
+      b.setAttribute("aria-pressed", b.dataset.gender === gender);
+    $("#answer").replaceChildren();
+  };
+  for (const b of view.querySelectorAll("[data-gender]"))
+    b.onclick = () => pick(b.dataset.gender);
+  pick(gender);
   $("form").oninput = () => $("#answer").replaceChildren();
   $("form").onsubmit = (e) => {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(e.target));
-    $("#answer").innerHTML = personal(+v.owner, +v.target, v.gender);
+    $("#answer").innerHTML = personal(+v.owner, +v.target, gender);
     $("#answer").scrollIntoView();
   };
   view.scrollTop = 0;
@@ -257,7 +276,7 @@ ${arrows("<h2>" + fmt(date) + "</h2>")}
     .map((j) => "<option>" + j + "</option>")
     .join(
       "",
-    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}${note}`;
+    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div>${field("Từ ngày", "from", query.from)}${field("Đến ngày", "to", query.to)}<button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}`;
   $("#house").onclick = () => {
     const f = $("form");
     if (!f.elements.year.reportValidity()) return;
@@ -339,163 +358,28 @@ ${arrows("<h2>" + fmt(date) + "</h2>")}
   };
 }
 function events() {
-  const l = lunar(date);
-  view.innerHTML = `<h2>Nhắc lịch</h2><form>
- <label>Loại lời nhắc<select id="type"><option value="once">Một lần · Dương lịch</option><option value="annual">Ngày giỗ · Âm lịch hằng năm</option></select></label>
- ${field("Tên sự kiện", "title", "", "text", 'required maxlength="80"')}
- <div id="schedule"></div><p id="equivalent"></p><button class="action">Thêm lời nhắc</button></form>
- <p>Ứng dụng nhắc trên tờ lịch trước 7 ngày, trước 1 ngày và đúng ngày giỗ. Để nhận thông báo khi đóng web, tải tệp rồi nhập vào ứng dụng lịch hỗ trợ nhắc việc.</p><div id="items"></div>`;
-  const form = $("form"),
-    type = $("#type");
-  function read() {
-    const v = Object.fromEntries(new FormData(form));
-    return type.value === "annual"
-      ? {
-          title: v.title.trim(),
-          annual: true,
-          month: +v.month,
-          day: +v.day,
-          preferLeap: v.mode === "leap",
-        }
-      : { title: v.title.trim(), date: v.date };
-  }
-  function preview() {
-    const e = read();
-    $("#equivalent").textContent = "";
-    if (!$("#schedule").querySelector(":invalid")) {
-      if (e.annual) {
-        const s = upcoming(e, today())[0];
-        $("#equivalent").textContent = s
-          ? "Kỳ tới · " + fmt(s)
-          : "Không còn kỳ trong phạm vi lịch.";
-      } else
-        $("#equivalent").textContent = "Âm lịch " + lunarText(lunar(e.date));
-    }
-  }
-  type.onchange = () => {
-    $("#schedule").innerHTML =
-      type.value === "once"
-        ? field("Ngày dương lịch", "date", date)
-        : field(
-            "Ngày âm",
-            "day",
-            l.day,
-            "number",
-            'min="1" max="30" required',
-          ) +
-          field(
-            "Tháng âm",
-            "month",
-            l.month,
-            "number",
-            'min="1" max="12" required',
-          ) +
-          `<label>Khi có tháng nhuận<select name="mode"><option value="normal">Dùng tháng thường</option><option value="leap" ${l.leap ? "selected" : ""}>Ưu tiên tháng nhuận nếu có</option></select></label><p>Mỗi năm âm lịch nhắc một lần. Nếu tháng thiếu ngày 30, nhắc ngày 29.</p>`;
-    preview();
-  };
-  type.onchange();
-  $("#schedule").oninput = preview;
-  form.onsubmit = (ev) => {
-    ev.preventDefault();
-    const e = read();
-    if (!e.title) return;
-    e.id = Date.now();
-    data.events.push(e);
-    save();
-    events();
-  };
-  const now = today();
-  const order = ({ dates }) => {
-    const d = dates[0] || "9999";
-    return (d < now ? "z" : "") + d;
-  };
-  data.events
-    .map((e, i) => ({ e, i, dates: upcoming(e, now) }))
-    .sort((a, b) => order(a).localeCompare(order(b)))
-    .forEach(({ e, i, dates }) => {
-      const row = document.createElement("article");
-      row.innerHTML =
-        '<div class="row"><b style="overflow-wrap:anywhere"></b><button class="red">Xoá</button></div>';
-      row.querySelector("b").textContent = e.title;
-      row.querySelector("button").onclick = () => {
-        data.events.splice(i, 1);
-        save();
-        events();
-      };
-      if (e.annual) {
-        const p = document.createElement("p");
-        p.textContent =
-          e.day +
-          "/" +
-          e.month +
-          " âm hằng năm · " +
-          (e.preferLeap ? "Ưu tiên tháng nhuận" : "Tháng thường");
-        row.append(p);
-      }
-      for (const s of dates.slice(0, 3)) {
-        const b = document.createElement("button");
-        b.className = "result";
-        b.dataset.day = s;
-        b.textContent = fmt(s) + " · " + lunarText(lunar(s)) + " âm";
-        row.append(b);
-      }
-      if (!dates.length) row.append("Không còn kỳ trong phạm vi lịch.");
-      if (e.annual && dates.length) {
-        const b = document.createElement("button");
-        b.className = "tag";
-        b.textContent = "Tải lịch giỗ (.ics) đến 2099";
-        b.onclick = () => {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(
-            new Blob([ics(e.title, dates, e.id)], {
-              type: "text/calendar;charset=utf-8",
-            }),
-          );
-          a.download = "lich-gio.ics";
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-        };
-        row.append(b);
-      }
-      $("#items").append(row);
-    });
+  showReminders(view, data, save, date);
 }
 function profile() {
-  view.innerHTML =
-    "<h2>Cá nhân</h2><form>" +
-    birth(data.year) +
-    '<button class="action">Lưu năm sinh</button></form><div id="marks"></div>' +
-    sources +
-    "<p>Dữ liệu cá nhân được lưu trên trình duyệt này.</p>";
-  $("form").onsubmit = (e) => {
-    e.preventDefault();
-    data.year = query.year = $("input").value;
-    save();
-    $("form button").textContent = "Đã lưu";
-  };
-  if (!data.marks.length) return;
-  $("#marks").innerHTML =
-    "<h3>Câu đã lưu</h3>" +
-    data.marks
-      .map(
-        (k) =>
-          '<button class="result" aria-label="Bỏ lưu">' +
-          sayings[k].replace("|", " ") +
-          " · Bỏ lưu</button>",
-      )
-      .join("");
-  document.querySelectorAll("#marks button").forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        data.marks.splice(i, 1);
-        save();
-        profile();
-      }),
-  );
+  showProfile(view, data, () => {
+    query.year = data.year;
+    return save();
+  });
 }
+refreshAlarms(data);
+webReminder(data, today());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) webReminder(data, today());
+});
+
 go(0);
 setInterval(() => {
   let now = today();
-  if (now !== current && page === 0 && date === current) go(0, now);
+  if (now !== current) {
+    if (page === 0 && date === current) go(0, now);
+    if (page === 3 && !view.querySelector("dialog[open]")) events();
+    refreshAlarms(data);
+  }
+  webReminder(data, now);
   current = now;
 }, 30000);

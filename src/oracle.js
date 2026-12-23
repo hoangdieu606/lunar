@@ -56,8 +56,23 @@ export function oracleResult(number) {
 export function showOracle(root) {
   const scroll = root.closest("section");
   let reveal, finish;
+  function lookup(n) {
+    const form = document.createElement("form");
+    form.className = "oracleLookup";
+    form.innerHTML = `<input name="number" type="number" inputmode="numeric" aria-label="Số quẻ" required min="1" max="384" placeholder="Nhập số quẻ 1–384" value="${n || ""}"><button>Tra quẻ</button>`;
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      result(form.elements.number.valueAsNumber);
+    };
+    root.prepend(form);
+  }
   function result(n) {
-    root.innerHTML = oracleResult(n);
+    root.innerHTML =
+      `<div class="row oracleSteps"><button data-prev ${n === 1 ? "disabled" : ""}>‹ Quẻ trước</button><button data-next ${n === 384 ? "disabled" : ""}>Quẻ sau ›</button></div>` +
+      oracleResult(n);
+    lookup(n);
+    root.querySelector("[data-prev]").onclick = () => result(n - 1);
+    root.querySelector("[data-next]").onclick = () => result(n + 1);
     scroll.scrollTop = 0;
     root.querySelector("#btn-recast").onclick = prompt;
   }
@@ -76,15 +91,9 @@ export function showOracle(root) {
      <div class="caption" role="status"></div>
     </div>
     <button class="castButton" id="btn-cast">Gieo quẻ Khổng Minh</button>
-    <p class="muted">384 quẻ · Công danh, tài lộc, tình duyên và xuất hành</p>
-    <details><summary>Tra quẻ theo số</summary><form class="destinyForm">
-     <label>Số quẻ từ 1 đến 384<input type="number" required name="number" min="1" max="384" inputmode="numeric"></label>
-     <button class="action">Xem quẻ</button></form></details>`;
+    `;
+    lookup();
     scroll.scrollTop = 0;
-    root.querySelector("form").onsubmit = (e) => {
-      e.preventDefault();
-      result(e.target.elements.number.valueAsNumber);
-    };
     const stage = root.querySelector(".tubeStage"),
       trigger = root.querySelector("#tube-trigger"),
       cast = root.querySelector("#btn-cast");
@@ -92,7 +101,7 @@ export function showOracle(root) {
       const h = entries[Math.floor(Math.random() * entries.length)];
       if (reduceMotion()) return result(h.id);
       cast.disabled = trigger.disabled = true;
-      root.querySelector("details").hidden = true;
+      root.querySelector("form").hidden = true;
       root.querySelector("h2").textContent = "Đang lắc ống xăm…";
       root.querySelector("p").textContent =
         "Hãy giữ tâm tĩnh lặng trong giây lát.";

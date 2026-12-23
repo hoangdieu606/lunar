@@ -8,12 +8,10 @@ import { skyReport } from "./src/sky-reading.js";
 import { articles, article } from "./src/sign-articles.js";
 import { deck, draw, spread } from "./src/cards.js";
 import { oracle, oracleResult } from "./src/oracle.js";
-import { birthChart } from "./src/tuvi.js";
-import { shortReading } from "./src/tuvi-summary.js";
-
 test("Tách thư viện 24 bài viết khỏi hai mục tử vi hằng ngày", () => {
   const menu = directory();
-  assert.equal(menu.match(/data-tool=/g).length, 9);
+  assert.doesNotMatch(menu, /data-tool="chart"|Lá số tử vi/i);
+  assert.equal(menu.match(/data-tool=/g).length, 8);
   for (const [group, list] of [
     ["west", signs],
     ["east", animals],
@@ -45,29 +43,6 @@ test("Tách thư viện 24 bài viết khỏi hai mục tử vi hằng ngày", (
     readFileSync("src/destiny.js", "utf8"),
     /href=|window\.open\(|GEMINI_API_KEY/,
   );
-});
-
-test("Lá số mặc định có bốn nhận xét ngắn, từng cung mở thêm được", () => {
-  for (const year of [1984, 1993, 2000, 2025]) {
-    const { c } = birthChart({
-      day: 6,
-      month: 6,
-      year,
-      time: "12:00",
-      gender: "male",
-    });
-    const html = shortReading(c);
-    assert.equal(html.match(/class="summaryRow"/g).length, 4);
-    assert.match(html, /Tính cách.*Công việc.*Tiền bạc.*Tình cảm/s);
-    for (const idx of [null, ...c.palaces.map((p) => p.index)]) {
-      const text = shortReading(c, idx);
-      assert.match(text, /data-full/);
-      assert.doesNotMatch(
-        text,
-        /Nhật Nguyệt|nhatnguyet|undefined|<a\b|https?:/i,
-      );
-    }
-  }
 });
 
 test("Bản đồ sao Hà Nội đối chiếu kinh độ, cung Mọc, Thiên Đỉnh và nhà", () => {
@@ -106,9 +81,9 @@ test("Bản đồ sao Hà Nội đối chiếu kinh độ, cung Mọc, Thiên Đ
 test("Thần số học bỏ dấu, đổi Đ, giữ số đặc biệt và cho phép bỏ trống tên", () => {
   const values = (name) =>
     numerology("1993-06-06", name, 2026).map((x) => x.value);
-  assert.deepEqual(values("Hoàng Diệu"), [7, 6, 4, 3, 6, 6]);
+  assert.deepEqual(values("Hoàng Diệu"), [7, 6, 3, 4, 3, 6, 6]);
   assert.deepEqual(values("Đặng Ý"), values("Dang Y"));
-  assert.deepEqual(values(""), [7, 6, 4]);
+  assert.deepEqual(values(""), [7, 6, 3, 4]);
   assert.equal(numerology("2000-01-08", "", 2026)[0].value, 11);
   assert.throws(() => values("<b>ABC</b>"));
 });
@@ -188,12 +163,7 @@ test("Tử vi dùng chung thanh điều hướng và nút sáng tối của lị
   const html = readFileSync("web/index.html", "utf8");
   assert.equal(html.match(/<nav\b/g).length, 1);
   assert.equal(html.match(/id="calendar-theme"/g).length, 1);
-  for (const file of [
-    "web/index.html",
-    "src/destiny.js",
-    "src/tuvi-ui.js",
-    "src/tuvi.js",
-  ]) {
+  for (const file of ["web/index.html", "src/destiny.js"]) {
     assert.doesNotMatch(
       readFileSync(file, "utf8"),
       /tuvi_theme_v3|data-theme-toggle|Huyền Mực|Cổ Thư/i,

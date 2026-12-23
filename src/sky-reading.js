@@ -186,7 +186,7 @@ const HOUSES = [
   {
     no: 4,
     title: "Gia đình & Cội nguồn",
-    desc: "Nền móng sâu kín của lá số: tổ ấm, tuổi thơ, ký ức gia đình và điều khiến tâm hồn bạn thật sự thấy yên bình khi đóng cửa lại sau một ngày dài.",
+    desc: "Nhà này gắn với tổ ấm, tuổi thơ, ký ức gia đình và điều khiến tâm hồn bạn thật sự thấy yên bình khi đóng cửa lại sau một ngày dài.",
     tip: "Dù đi xa đến đâu, giữ cho mình một góc nghỉ ngơi ấm áp luôn là nguồn nạp lại nội lực tốt nhất.",
   },
   {
