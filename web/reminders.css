@@ -269,10 +269,6 @@ body[data-calendar] .remForm .field-input:focus {
   background: var(--theme-soft);
   color: var(--day-accent);
 }
-.lunar .date-badge {
-  background: var(--gold-soft);
-  color: var(--gold);
-}
 .date-badge b {
   font-size: 14px;
 }
@@ -291,6 +287,37 @@ body[data-calendar] .remForm .field-input:focus {
   background: var(--vermilion-soft);
   color: var(--vermilion);
   border-color: currentColor;
+}
+.reminders [data-moon="crescent"] {
+  --moon: #5147a6;
+  --moon-soft: #7164cf20;
+}
+.reminders [data-moon="full"] {
+  --moon: #905909;
+  --moon-soft: #e5a11f29;
+}
+body[data-calendar="dark"] [data-moon="crescent"] {
+  --moon: #b9b2ff;
+  --moon-soft: #9489fa29;
+}
+body[data-calendar="dark"] [data-moon="full"] {
+  --moon: #ffd374;
+}
+[data-moon] :is(.date-badge, .next-count, .bell[aria-pressed="true"]) {
+  background: var(--moon-soft);
+  color: var(--moon);
+  border-color: transparent;
+}
+.moon-icon {
+  display: inline-block;
+  width: 1.35em;
+  height: 1.35em;
+  fill: var(--moon);
+  vertical-align: -0.3em;
+  margin-right: 5px;
+}
+[data-moon] :is(.rem-title, .next-name) {
+  color: var(--moon);
 }
 .remForm,
 .remDetails {

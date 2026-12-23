@@ -616,7 +616,7 @@ body[data-calendar] button:disabled {
 }
 .day-facts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
 }
 .day-facts .surface {
@@ -1304,6 +1304,36 @@ body[data-calendar] main > section:is([data-page="0"], [data-page="1"]) {
     padding: 5px 11px;
   }
 }
+@container panel (max-height: 440px) {
+  .day-picker time {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+  }
+  .day-number {
+    font-size: 38px;
+    margin: 0;
+  }
+  .day-facts .surface {
+    padding-block: 3px;
+    line-height: 1.22;
+  }
+  .lunar-footer,
+  .lucky-hours {
+    padding-block: 3px;
+  }
+  .lucky-hours .row {
+    margin-bottom: 2px;
+  }
+  .hour-list div {
+    line-height: 1.25;
+  }
+  #more {
+    padding: 4px;
+    font-size: 13px;
+    min-height: 32px;
+  }
+}
 @container calendar (orientation:landscape) and (max-height:620px) and (min-width:560px) {
   body[data-calendar] main > section:is([data-page="0"], [data-page="1"]) {
     display: grid;
@@ -1395,4 +1425,105 @@ body[data-calendar] main > section:is([data-page="0"], [data-page="1"]) {
   .brand h1 {
     font-size: 17px;
   }
+}
+
+/* Thời tiết trong thẻ Ngày và bảng dự báo */
+#weather {
+  text-align: left;
+  font-weight: 400;
+  min-width: 0;
+}
+#weather > span {
+  min-width: 0;
+  white-space: nowrap;
+  font-size: clamp(10px, 2.85cqw, 11px);
+}
+#weather .eyebrow {
+  display: block;
+  letter-spacing: .03em;
+  font-size: clamp(9px, 2.7cqw, 10px);
+}
+@container calendar (orientation: landscape) and (max-width: 720px) {
+  .day-facts .fact-icon {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+  }
+  .day-facts .surface {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  #weather > span {
+    font-size: 10px;
+  }
+  #weather .eyebrow {
+    font-size: 9px;
+  }
+  .lunar-footer {
+    padding-inline: 9px;
+  }
+  .lunar-footer .serif {
+    font-size: 14px;
+  }
+  .can-chi {
+    font-size: 9px;
+  }
+}
+.weather-places span {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: auto;
+  margin-right: 5px;
+}
+.weather-sheet [data-location] {
+  font-size: 14px;
+  color: var(--day-accent);
+}
+.weather-sheet .tap-label {
+  font-size: 12px;
+  font-weight: 400;
+  margin: 2px 0 0;
+}
+.weather-list {
+  font-size: clamp(11px, 3.1vw, 14px);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  margin-top: 10px;
+}
+.weather-row {
+  display: grid;
+  grid-template-columns: 3.2em 1.6em 1fr 5.6em 3em;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border-soft);
+  min-height: 42px;
+}
+.weather-row .fact-icon {
+  background: transparent;
+  padding: 0;
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--sky);
+}
+.weather-row > :nth-last-child(-n+2) {
+  text-align: right;
+}
+.weather-labels {
+  color: var(--text-muted);
+  font-size: inherit;
+  min-height: 0;
+}
+.weather-row[aria-current] {
+  color: var(--day-accent);
+  background: var(--theme-soft);
+  border-radius: 8px;
+  border-color: transparent;
+}
+.weather-list p {
+  text-align: center;
+  font-size: 11px;
+  margin: 8px 0 0;
+  color: var(--text-muted);
 }

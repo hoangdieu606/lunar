@@ -17,7 +17,7 @@ import {
 } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { schedule } from "./alarms.mjs";
-import { loadPublicFeed } from "./feed.mjs";
+import { loadPublicFeed, loadWeather } from "./feed.mjs";
 import { supportLinks, supportEmail } from "./support.mjs";
 import html from "./calendar.generated";
 
@@ -113,16 +113,20 @@ function Calendar() {
       );
       return;
     }
-    if (message !== "van") return;
+    if (message !== "van" && message !== "weather") return;
     try {
-      const result = await loadPublicFeed(feedHost);
-      if (!result) return;
-      const data = JSON.stringify(result);
+      const result = await (message === "weather"
+        ? loadWeather()
+        : loadPublicFeed(feedHost));
+      const data = JSON.stringify(result ?? null);
       web.current?.injectJavaScript(
-        `window.dispatchEvent(new CustomEvent("van",{detail:JSON.parse(${JSON.stringify(data)})}));true;`,
+        `window.dispatchEvent(new CustomEvent("${message}",{detail:JSON.parse(${JSON.stringify(data)})}));true;`,
       );
     } catch {
-      /* The embedded app already has a local fallback. */
+      if (message === "weather")
+        web.current?.injectJavaScript(
+          'window.dispatchEvent(new CustomEvent("weather"));true;',
+        );
     }
   }
   return (

@@ -51,9 +51,15 @@ const topics = [
   ],
   [
     "Nhắc ngày giỗ, sinh nhật và lễ Tết",
+    "Trong <b>Tất cả</b> và <b>Âm lịch</b>, trăng khuyết màu tím đánh dấu mùng 1, trăng tròn màu vàng đánh dấu ngày rằm. Bật chuông một lần để nhắc hằng tháng cho loại ngày đó, kể cả tháng nhuận.",
     "Mở <b>Nhắc → Thêm ngày kỷ niệm / giỗ chạp</b>. Đặt tên, giữ chế độ lặp hằng năm và chọn <b>Âm lịch</b> cho ngày giỗ hoặc <b>Dương lịch</b> cho sinh nhật dương.",
     "Chọn ngày và tháng rồi bấm <b>Lưu nhắc nhở</b>. Chỉ chọn ưu tiên tháng nhuận nếu muốn nhắc vào tháng nhuận thay cho tháng thường trong năm có hai tháng trùng tên.",
     "Bật chuông cạnh sự kiện và cho phép thông báo trên điện thoại để được nhắc lúc 7 giờ sáng hôm trước. Vào <b>Nhắc → Lễ Tết</b> để xem ngày lễ và lịch nghỉ Tết.",
+  ],
+  [
+    "Xem thời tiết và đổi địa điểm",
+    "Trong tab <b>Ngày</b>, chạm <b>Thời tiết</b> và chọn tỉnh, thành. Chạm vào nhiệt độ để xem dự báo từng ngày và điểm dự báo cụ thể. Bấm <b>Đổi</b> để chọn nơi khác.",
+    "Nhiệt độ hiển thị từ thấp nhất đến cao nhất trong ngày. Cột Mưa là xác suất mưa cao nhất trong ngày. Bạn vẫn có thể xem Ngũ hành và tuổi xung trong <b>Chi tiết ngày</b>.",
   ],
   [
     "Lưu hồ sơ và tra hộ người thân",

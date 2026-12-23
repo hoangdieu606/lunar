@@ -57,7 +57,9 @@ Trong **Cá nhân**, nút **Danh sách tra hộ** hiển thị số hồ sơ ng�
 
 Phần **Ứng dụng & hỗ trợ** có hướng dẫn đọc được khi ngoại tuyến. **App cùng tác giả** mở trang nhà phát triển trên Google Play. **Góp ý & Báo lỗi** mở ứng dụng email để bạn soạn và tự gửi thư. Lịch Việt chỉ điền sẵn địa chỉ nhận và tiêu đề thư.
 
-Trong **Nhắc → Lễ Tết**, mỗi dịp lễ và ngày kỷ niệm trong lịch đều có chuông riêng, mặc định tắt. Ngày của Mẹ là Chủ nhật thứ hai của tháng 5, Ngày của Cha là Chủ nhật thứ ba của tháng 6. Bộ lọc **Âm lịch** gồm các lễ theo âm lịch, rằm và mùng 1 hằng tháng.
+Trong **Nhắc → Lễ Tết**, mỗi dịp lễ và ngày kỷ niệm trong lịch đều có chuông riêng, mặc định tắt. Ngày của Mẹ là Chủ nhật thứ hai của tháng 5, Ngày của Cha là Chủ nhật thứ ba của tháng 6.
+
+Trong **Tất cả** và **Âm lịch**, trăng khuyết màu tím là mùng 1, trăng tròn màu vàng là rằm 15. Mỗi loại hiển thị 12 kỳ tính từ hôm nay, bao gồm tháng nhuận và giới hạn đến hết năm 2099. Bật hoặc tắt chuông ở một dòng sẽ đổi cho tất cả các kỳ của loại đó. Hai loại có chuông độc lập.
 
 Trong **Tất cả** hoặc **Cá nhân**, thêm ngày lặp hằng năm theo âm hoặc dương lịch, hoặc nhắc một lần theo dương lịch. Ngày 29/2 dương chỉ lặp vào năm nhuận. Lời nhắc âm ngày 30 chuyển về 29 nếu tháng thiếu. Mặc định dùng tháng thường, có thể ưu tiên tháng nhuận. Rằm và mùng 1 tính cả tháng nhuận.
 
@@ -65,6 +67,14 @@ Trong **Tất cả** hoặc **Cá nhân**, thêm ngày lặp hằng năm theo â
 - Expo Go trên Android hỗ trợ thông báo cục bộ. Ứng dụng ưu tiên kênh **Lịch Việt**. Nếu Expo báo `ERR_UNEXPECTED` khi tạo kênh, ứng dụng kiểm tra lại kênh vừa tạo rồi dùng kênh mặc định của Expo khi cần. Nếu máy không hỏi quyền, vào **Cài đặt → Ứng dụng → Expo Go → Thông báo** để kiểm tra quyền và kênh đang sử dụng. Android 12 trở xuống không có hộp thoại xin quyền thông báo như Android 13 trở lên. Với bản cài riêng, chọn **Lịch Việt** thay cho **Expo Go**. Nếu quyền hoặc kênh bị chặn, dùng nút **Mở cài đặt** trong ứng dụng rồi quay lại và bật chuông lần nữa.
 - Để kiểm tra, vào **Nhắc** và tạo một sự kiện một lần vào ngày kia. Nếu đã cấp quyền, chuông của sự kiện sẽ bật và điện thoại sẽ có lịch nhắc vào 7 giờ sáng mai. Khi nâng cấp, ứng dụng tự hủy các lịch nhắc tử vi buổi sáng cũ.
 - Trên web, thông báo hiện khi trang đang mở. Có thể tải tệp `.ics` cho sự kiện cá nhân và nhập vào ứng dụng lịch để nhận nhắc khi đóng trang. Các kỳ lặp được xuất đến hết năm 2099, kèm nhắc lúc 9 giờ sáng hôm trước nếu ứng dụng lịch hỗ trợ. Sau khi xóa trên web cần xóa riêng những sự kiện đã nhập vào lịch thiết bị.
+
+## Thời tiết
+
+Trong **Ngày → Thời tiết**, chọn một trong 34 tỉnh, thành. Chạm vào nhiệt độ để xem dự báo 7 ngày hoặc đổi địa điểm. Mỗi tỉnh dùng một điểm đại diện, ghi rõ trong bảng dự báo. Nhiệt độ là khoảng thấp nhất đến cao nhất trong ngày, cột Mưa là xác suất mưa cao nhất. **Chi tiết ngày** vẫn có Ngũ hành và tuổi xung.
+
+- GitHub Actions chạy [Thời tiết Việt Nam](.github/workflows/thoi-tiet.yml) lúc 05:17 và 16:17 giờ Việt Nam. GitHub có thể khởi chạy trễ. Mỗi đợt lấy tất cả tọa độ trong một yêu cầu HTTP tới [Open-Meteo](https://open-meteo.com/en/docs) rồi lưu `weather.json` ở nhánh `thoi-tiet`. Không cần khóa Gemini. Nếu lỗi, tệp đã xuất vẫn được giữ. Có thể thử lại bằng **Run workflow**. Một kỳ đã xuất thành công sẽ được bỏ qua khi chạy lại.
+- Thiết bị lưu lựa chọn riêng, không dùng GPS hoặc nơi sinh. Khi đã chọn địa điểm, ứng dụng tải cùng một tệp công khai cho tất cả địa điểm. Chỉ hiển thị dự báo khớp ngày đang xem từ hôm nay trở đi, với bản tin tối đa 36 giờ tuổi.
+- Dữ liệu của [Open-Meteo](https://open-meteo.com/) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã làm tròn nhiệt độ và dịch mã thời tiết. API miễn phí dành cho mục đích phi thương mại. Hãy kiểm tra [điều khoản dịch vụ](https://open-meteo.com/en/terms) trước khi thêm quảng cáo, thu phí hoặc sử dụng vì mục đích thương mại.
 
 ## Tử vi hằng ngày với Gemini
 

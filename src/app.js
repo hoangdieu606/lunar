@@ -7,6 +7,7 @@ import { sources } from "./almanac.js";
 import { assess, report } from "./house.js";
 import { today, min, max, add, lunar, jobs } from "./calendar.js";
 import { applyCalendarTheme, renderDay } from "./day-view.js";
+import { showWeather, refreshWeather } from "./weather-ui.js";
 import { changeMonth, renderMonth, renderConverter } from "./month-view.js";
 import { showProfile } from "./profile-ui.js";
 import {
@@ -110,6 +111,7 @@ function day() {
     ...data.events,
     ...defaults.filter((e) => data.bells?.[e.id]),
   ]);
+  showWeather(view, date, data, save);
   $("#month").onclick = () => go(1);
   for (const button of view.querySelectorAll("#day-advice, #detail, #more"))
     button.onclick = () => {
@@ -210,7 +212,10 @@ function profile() {
 refreshAlarms(data, save);
 webReminder(data, today());
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) webReminder(data, today());
+  if (!document.hidden) {
+    webReminder(data, today());
+    if (page === 0) refreshWeather();
+  }
 });
 
 window.addEventListener("native-back", () => {
@@ -231,5 +236,6 @@ setInterval(() => {
     refreshAlarms(data, save);
   }
   webReminder(data, now);
+  if (!document.hidden && page === 0) refreshWeather();
   current = now;
 }, 30000);

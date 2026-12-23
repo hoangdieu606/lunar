@@ -202,6 +202,46 @@ test("Các ngày nhắc hằng tháng bao gồm tháng nhuận, ngày 29/2 chỉ
   assert.equal(occurs(leap, "2028-02-29"), true);
 });
 
+test("Mỗi kỳ mùng 1, rằm có một dòng nhưng chỉ dùng một chuông cho mỗi loại", () => {
+  const data = { events: [], bells: {} };
+  const from = "2026-12-23";
+  const rows = reminderRows(data, from).filter(({ e }) => e.monthly);
+  assert.equal(rows.length, 24);
+  assert.deepEqual(
+    rows.slice(0, 3).map((r) => r.dates[0]),
+    ["2026-12-23", "2027-01-08", "2027-01-22"],
+  );
+  assert.equal(new Set(rows.map((r) => r.dates[0])).size, 24);
+  for (const [index, { e, dates, n }] of rows.entries()) {
+    assert.equal(lunar(dates[0]).day, index % 2 === 0 ? 15 : 1);
+    assert.equal(e.cat, "lunar");
+    assert.ok(index === 0 ? n === 0 : n > rows[index - 1].n);
+  }
+  assert.deepEqual(notificationPlan(data, from).events, []);
+  data.bells.mung1_next = true;
+  const plan = notificationPlan(data, from).events;
+  assert.equal(plan.length, 12);
+  assert.deepEqual(
+    plan.map((r) => r.date),
+    rows.filter((r) => r.e.day === 1).map((r) => add(r.dates[0], -1)),
+  );
+  const leap = reminderRows(data, "2025-06-25").filter(
+    (r) => r.e.id === "mung1_next",
+  );
+  assert.deepEqual(
+    leap.slice(0, 2).map((r) => r.dates[0]),
+    ["2025-06-25", "2025-07-25"],
+  );
+  assert.equal(
+    notificationPlan(data, "2025-07-24").events[0].title,
+    "Mùng 1 tháng 6 nhuận",
+  );
+  assert.equal(
+    reminderRows(data, "2099-12-31").some((r) => r.e.monthly),
+    false,
+  );
+});
+
 test("Chỉ gửi lời nhắc đã bật trước một ngày, giữ nguyên lời nhắc cũ", () => {
   const data = {
     daily: true,

@@ -1,16 +1,10 @@
-import { execFileSync } from "node:child_process";
+import { publicBranch } from "./public-branch.js";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkModel, createForecast } from "../server/forecast.js";
 import { cleanFeed, vnDay, plus, monday } from "../src/forecast.js";
-
-const ref = "refs/heads/tu-vi";
-const bot = {
-  GIT_AUTHOR_NAME: "github-actions[bot]",
-  GIT_AUTHOR_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com",
-};
 
 // A separate branch contains only public data. Never check out or execute files
 // from it. Publish a claim before spending quota, even on ephemeral runners.
@@ -50,29 +44,11 @@ export async function publish({
         section.week.sections
       );
     }).length;
-  const env = {
-    ...process.env,
-    ...bot,
-    GIT_COMMITTER_NAME: bot.GIT_AUTHOR_NAME,
-    GIT_COMMITTER_EMAIL: bot.GIT_AUTHOR_EMAIL,
-  };
-  delete env.GEMINI_API_KEY;
-  const git = (args, input) =>
-    execFileSync("git", args, {
-      cwd,
-      env,
-      input,
-      encoding: "utf8",
-      timeout: 60000,
-    }).trim();
-
-  let parent,
-    previous = {};
-  if (git(["ls-remote", "--heads", "origin", ref])) {
-    git(["fetch", "--no-tags", "--depth=1", "origin", ref]);
-    parent = git(["rev-parse", "FETCH_HEAD"]);
-    const last = git(["show", parent + ":last-run.txt"]);
-    previous = cleanFeed(JSON.parse(git(["show", parent + ":van.json"])));
+  const branch = publicBranch(cwd, "tu-vi");
+  const last = branch.read("last-run.txt");
+  let previous = {};
+  if (last) {
+    previous = cleanFeed(JSON.parse(branch.read("van.json")));
     if (
       last > date ||
       (last === date && (!retryMissing || countReady(previous) === 2))
@@ -88,20 +64,7 @@ export async function publish({
       "last-run.txt": date + "\n",
       "van.json": JSON.stringify(feed) + "\n",
     };
-    const entries = Object.entries(files).map(([name, content]) => {
-      const blob = git(["hash-object", "-w", "--stdin"], content);
-      return `100644 blob ${blob}\t${name}\n`;
-    });
-    const tree = git(["mktree"], entries.join(""));
-    const id = git([
-      "commit-tree",
-      tree,
-      ...(parent ? ["-p", parent] : []),
-      "-m",
-      message,
-    ]);
-    git(["push", "origin", id + ":" + ref]);
-    parent = id;
+    branch.commit(files, message);
   }
 
   const dir = await mkdtemp(join(tmpdir(), "lich-viet-"));

@@ -1,6 +1,7 @@
 import { createForecast } from "./server/forecast.js";
 import { cleanFeed } from "./src/forecast.js";
-import { loadPublicFeed } from "./mobile/feed.mjs";
+import { loadPublicFeed, loadWeather } from "./mobile/feed.mjs";
+import { validWeather } from "./src/weather.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -21,7 +22,7 @@ function send(res, status, body = "", type = "text/plain") {
   res.end(body);
 }
 // Keep the web client same-origin. Concurrent visitors share one public JSON fetch.
-export function githubFeed(fallback, load = loadPublicFeed) {
+export function githubFeed(fallback, load = loadPublicFeed, clean = cleanFeed) {
   let pending,
     expires = 0,
     data;
@@ -30,7 +31,7 @@ export function githubFeed(fallback, load = loadPublicFeed) {
       if (Date.now() >= expires) {
         pending ??= load()
           .then((raw) => {
-            const next = cleanFeed(raw);
+            const next = clean(raw);
             if (Object.keys(next).length) data = next;
           })
           .catch(() => {})
@@ -44,14 +45,21 @@ export function githubFeed(fallback, load = loadPublicFeed) {
     },
   };
 }
-export function app(forecast) {
+export function app(
+  forecast,
+  weather = githubFeed({ read: () => ({}) }, loadWeather, (raw) =>
+    validWeather(raw) ? raw : {},
+  ),
+) {
   return createServer(async (req, res) => {
     try {
       if (!["GET", "HEAD"].includes(req.method)) return send(res, 405);
       if (req.url === "/favicon.ico") return send(res, 204);
       const path = req.url.split("?")[0];
-      if (path === "/van.json") {
-        const data = await forecast?.read();
+      if (path === "/van.json" || path === "/weather.json") {
+        const data = await (
+          path === "/weather.json" ? weather : forecast
+        )?.read();
         if (!data || !Object.keys(data).length) return send(res, 204);
         res.writeHead(200, {
           "Content-Type": "application/json; charset=utf-8",

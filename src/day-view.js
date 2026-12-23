@@ -1,4 +1,5 @@
-import { add, branches, info, min, max } from "./calendar.js";
+import { add, info, min, max } from "./calendar.js";
+import { weatherCard } from "./weather-ui.js";
 import { dayAdvice, rules } from "./almanac.js";
 import { sheet } from "./pickers.js";
 import { holidays, occurs } from "./planner.js";
@@ -85,8 +86,7 @@ function dayHighlight(data, noticeCount) {
 }
 
 export function dayContent(data, noticeCount) {
-  const { s, l, good, god, term, officer, joy, wealth, conflict, element } =
-    data;
+  const { s, l, good, god, term, officer, joy, wealth } = data;
   const [y, m, d] = s.split("-");
   const theme = weekday(s);
   const quote = quoteForDay(l.jd);
@@ -119,10 +119,7 @@ export function dayContent(data, noticeCount) {
   </div>
   <div id="due" class="surface">${dayHighlight(data, noticeCount)}</div>
   <div class="day-facts">
-    <div class="surface">
-      <svg class="fact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
-      <div><div class="eyebrow">Ngũ hành</div><b>${element}</b>Xung tuổi ${branches[conflict]}</div>
-    </div>
+    ${weatherCard()}
     <div class="surface">
       <svg class="fact-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z" fill="currentColor" fill-opacity=".2"/></svg>
       <div><div class="eyebrow">Xuất hành</div><b>Hỷ · ${joy}</b>Tài · ${wealth}</div>

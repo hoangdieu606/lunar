@@ -1,0 +1,31 @@
+name: Thời tiết Việt Nam
+
+on:
+  schedule:
+    # 05:17 và 16:17 giờ Việt Nam
+    - cron: "17 9,22 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/thoi-tiet.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lich-viet-thoi-tiet
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'hoangdieu606/lunar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Lưu dự báo 7 ngày cho 34 tỉnh, thành
+        run: node scripts/publish-weather.js

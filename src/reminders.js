@@ -11,19 +11,19 @@ const BELL_SVG_OFF =
 export const defaults = [
   {
     id: "ram_next",
-    title: "Rằm tháng Âm lịch",
+    title: "Rằm",
     cat: "lunar",
     monthly: true,
     day: 15,
-    note: "Ngày tốt lễ bái, chay tịnh",
+    note: "Lặp hằng tháng",
   },
   {
     id: "mung1_next",
-    title: "Mùng 1 đầu tháng Âm",
+    title: "Mùng 1",
     cat: "lunar",
     monthly: true,
     day: 1,
-    note: "Khởi đầu tháng mới hanh thông",
+    note: "Lặp hằng tháng",
   },
   ...holidayEvents.map((e) => ({ ...e, cat: "holiday" })),
 ];
@@ -31,13 +31,30 @@ const all = (data) => [
   ...defaults,
   ...data.events.map((e) => ({ ...e, cat: "personal" })),
 ];
+// Mỗi kỳ có ngày và tên riêng, nhưng dùng chung chuông theo loại ngày âm.
+function occurrenceTitle(e, date) {
+  if (!e.monthly) return e.title;
+  const l = lunar(date);
+  return `${e.title} tháng ${l.month}${l.leap ? " nhuận" : ""}`;
+}
+function moonPhase(e) {
+  return e.monthly ? (e.day === 1 ? "crescent" : "full") : "";
+}
+function moonIcon(e) {
+  if (!e.monthly) return "";
+  const shape =
+    e.day === 1
+      ? '<path d="M20.8 14.7A9.5 9.5 0 0 1 9.3 3.2a9.15 9.15 0 1 0 11.5 11.5Z"/><path d="m16.5 3 .9 2.6L20 6.5l-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9Z"/>'
+      : '<circle cx="12" cy="12" r="9.5"/><g fill="var(--bg-card)" opacity=".4"><circle cx="9" cy="8" r="2.3"/><circle cx="15" cy="14" r="1.8"/><circle cx="8" cy="15" r="1.1"/></g>';
+  return `<svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">${shape}</svg>`;
+}
 export function notificationPlan(data, from) {
   const events = all(data)
     .filter((e) => data.bells?.[e.id])
     .flatMap((e) =>
       upcoming(e, from)
         .filter((d) => d > from)
-        .map((d) => ({ date: add(d, -1), title: e.title })),
+        .map((d) => ({ date: add(d, -1), title: occurrenceTitle(e, d) })),
     );
   return {
     events: events.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 60),
@@ -181,15 +198,20 @@ const count = (n) =>
         : "Còn " + n + " ngày";
 export function reminderRows(data, now) {
   return all(data)
-    .map((e) => {
+    .flatMap((e) => {
+      if (e.monthly)
+        return upcoming(e, now).map((date) => ({
+          e,
+          dates: [date],
+        }));
       const dates = upcoming(e, now, e.cat === "personal" ? Infinity : 1);
-      return {
-        e,
-        dates,
-        n: (Date.parse(dates[0]) - Date.parse(now)) / 86400000,
-      };
+      return dates.length ? [{ e, dates }] : [];
     })
-    .filter((x) => x.dates.length)
+    .map(({ e, dates }) => ({
+      e,
+      dates,
+      n: (Date.parse(dates[0]) - Date.parse(now)) / 86400000,
+    }))
     .sort((a, b) => (a.n < 0 ? 1e6 - a.n : a.n) - (b.n < 0 ? 1e6 - b.n : b.n));
 }
 function addReminder(view, date, save) {
@@ -294,13 +316,21 @@ function highlight(host, rows) {
     n,
   } = nearest;
   const after = n === 0 && rows.find((row) => row.n > 0);
+  if (e.monthly) host.dataset.moon = moonPhase(e);
+  else delete host.dataset.moon;
   host.classList.toggle("is-today", n === 0);
   host.innerHTML = `<div class="next-count">${n === 0 ? "Hôm<br>nay" : n === 1 ? "Ngày<br>mai" : `<b>${n}</b><span>ngày nữa</span>`}</div>
  <div class="rem-copy"><div class="next-label">${n === 0 ? "Diễn ra hôm nay" : "Sắp tới gần nhất"}</div>
  <div class="next-name"></div><div class="next-date">${fmt(s)} · ${lunarDate(s)}</div>
  ${after ? `<div class="next-after">Tiếp theo: <strong></strong> (${count(after.n)})</div>` : ""}</div>`;
-  host.querySelector(".next-name").textContent = e.title;
-  if (after) host.querySelector("strong").textContent = after.e.title;
+  const name = host.querySelector(".next-name");
+  name.innerHTML = moonIcon(e);
+  name.append(occurrenceTitle(e, s));
+  if (after)
+    host.querySelector("strong").textContent = occurrenceTitle(
+      after.e,
+      after.dates[0],
+    );
 }
 function details(view, e, dates) {
   const dlg = sheet(
@@ -413,6 +443,7 @@ export function showReminders(view, data, save, date) {
         enabled = !!data.bells[e.id];
       const row = document.createElement("div");
       row.className = "rem-item " + e.cat;
+      if (e.monthly) row.dataset.moon = moonPhase(e);
       const note =
         e.note ||
         (e.annual
@@ -428,11 +459,17 @@ export function showReminders(view, data, save, date) {
     </div>
     <button aria-pressed="${enabled}" class="bell" aria-label="Bật tắt nhắc chuông" ${n < 0 ? "disabled" : ""}>${enabled ? BELL_SVG_ON : BELL_SVG_OFF}</button>`;
       const title = row.querySelector(".rem-title");
-      title.textContent = e.title;
-      row.querySelector(".bell").onclick = () =>
+      title.innerHTML = moonIcon(e);
+      title.append(occurrenceTitle(e, s));
+      const bell = row.querySelector(".bell");
+      const label = e.monthly ? e.title.toLowerCase() + " hằng tháng" : e.title;
+      bell.setAttribute("aria-label", "Nhắc " + label + " trước 1 ngày");
+      bell.onclick = () =>
         commit(
           { bells: { ...data.bells, [e.id]: !enabled } },
-          enabled ? "Đã tắt chuông nhắc" : "Đã bật chuông nhắc trước 1 ngày",
+          (enabled ? "Đã tắt nhắc" : "Đã bật nhắc") +
+            (e.monthly ? " " + label : "") +
+            (enabled ? "" : " trước 1 ngày"),
         );
       if (own) {
         title.onclick = () => details(view, e, dates);
