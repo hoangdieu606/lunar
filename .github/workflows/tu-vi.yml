@@ -34,7 +34,8 @@ jobs:
           package-manager-cache: false
       - name: Tạo bản tin cho 12 cung và 12 con giáp
         env:
-          CHECK_ONLY: ${{ github.event_name == 'push' || inputs.check_only }}
+          CHECK_ONLY: ${{ inputs.check_only || false }}
+          RETRY_MISSING: ${{ github.event_name != 'schedule' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: node scripts/publish-forecast.js

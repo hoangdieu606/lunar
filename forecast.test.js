@@ -308,6 +308,26 @@ test("GitHub Actions dùng nhánh riêng và giữ giới hạn hai lượt khi 
   assert.equal(await publish(error), "skipped");
   assert.equal(calls.length, 6);
   assert.equal(read().east.day.date, plus(date, 1));
+  const recovery = { ...params, now: error.now, retryMissing: true };
+  assert.equal(await publish(recovery), "published");
+  assert.equal(calls.length, 8);
+  assert.equal(await publish(recovery), "skipped");
+  assert.equal(calls.length, 8);
+  const partial = { ...recovery, now: now + 3 * 86400000 };
+  await assert.rejects(
+    publish({
+      ...partial,
+      request: (url, options) =>
+        options.body.includes("Bạch Dương")
+          ? new Response("", { status: 400 })
+          : opts.request(url, options),
+    }),
+    /Thiếu bản tin/,
+  );
+  assert.equal(calls.length, 9);
+  assert.equal(await publish(partial), "published");
+  assert.equal(calls.length, 10);
+  assert.ok(calls.at(-1).prompt.includes("Bạch Dương"));
 });
 
 test("Expo và máy chủ đọc cùng tệp công khai, không gửi khóa và gộp lượt tải", async (t) => {

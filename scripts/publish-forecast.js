@@ -17,6 +17,7 @@ const bot = {
 export async function publish({
   key,
   checkOnly = false,
+  retryMissing = false,
   model = "gemini-3.5-flash-lite",
   cwd = process.cwd(),
   now = Date.now(),
@@ -37,6 +38,18 @@ export async function publish({
     return "checked";
   }
   const date = vnDay(now);
+  const countReady = (feed) =>
+    ["west", "east"].filter((group) => {
+      const section = feed[group];
+      return (
+        section?.day?.date === date &&
+        section.day.sections &&
+        section.next?.date === plus(date, 1) &&
+        section.next.sections &&
+        section.week?.date === monday(date) &&
+        section.week.sections
+      );
+    }).length;
   const env = {
     ...process.env,
     ...bot,
@@ -59,11 +72,14 @@ export async function publish({
     git(["fetch", "--no-tags", "--depth=1", "origin", ref]);
     parent = git(["rev-parse", "FETCH_HEAD"]);
     const last = git(["show", parent + ":last-run.txt"]);
-    if (last >= date) {
+    previous = cleanFeed(JSON.parse(git(["show", parent + ":van.json"])));
+    if (
+      last > date ||
+      (last === date && (!retryMissing || countReady(previous) === 2))
+    ) {
       log(`Đã chạy cho ngày ${date}. Không gọi thêm Gemini.`);
       return "skipped";
     }
-    previous = cleanFeed(JSON.parse(git(["show", parent + ":van.json"])));
   }
 
   // A non-fast-forward push fails before calling Gemini if another job won.
@@ -103,16 +119,9 @@ export async function publish({
     const data = service.read();
     if (JSON.stringify(data) !== JSON.stringify(previous))
       commit(data, "Bản tin tử vi " + date);
-    const complete = ["west", "east"].filter((group) => {
-      const section = data[group];
-      return (
-        section?.day?.date === date &&
-        section.next?.date === plus(date, 1) &&
-        section.week?.date === monday(date)
-      );
-    });
-    log(`${date} · ${complete.length * 12}/24 bản tin cập nhật.`);
-    if (complete.length !== 2)
+    const complete = countReady(data);
+    log(`${date} · ${complete * 12}/24 bản tin cập nhật.`);
+    if (complete !== 2)
       throw Error(
         "Thiếu bản tin. Kiểm tra mã HTTP hoặc dữ liệu trả về trong nhật ký.",
       );
@@ -129,6 +138,7 @@ if (
   await publish({
     key: process.env.GEMINI_API_KEY,
     checkOnly: process.env.CHECK_ONLY === "true",
+    retryMissing: process.env.RETRY_MISSING === "true",
     model: process.env.GEMINI_MODEL?.trim() || undefined,
   });
 }
