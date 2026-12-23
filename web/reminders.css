@@ -88,37 +88,6 @@
   border-color: rgba(154, 109, 32, 0.28);
 }
 
-#morning {
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  border: 0;
-  padding: 0;
-  background: var(--border-strong);
-  position: relative;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  flex-shrink: 0;
-}
-#morning::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s ease;
-}
-#morning[aria-checked="true"] {
-  background: var(--day-accent);
-}
-#morning[aria-checked="true"]::after {
-  transform: translateX(16px);
-}
-
 .btn-add {
   width: 100%;
   height: 42px;
@@ -234,33 +203,12 @@ body[data-calendar] .remForm .field-input:focus {
   font-weight: 700;
 }
 
-.morning-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 14px;
-  font-size: 12.5px;
-}
-.morning-card b + div {
-  font-size: 10.5px;
-  color: var(--text-muted);
-  margin-top: 1px;
-}
-#alarmTime {
-  color: var(--day-accent);
-  font-variant-numeric: tabular-nums;
-}
-#alarmTime,
 .bell,
-.del-link,
-#morning {
+.del-link {
   position: relative;
 }
-#alarmTime::before,
 .bell::before,
-.del-link::before,
-#morning::before {
+.del-link::before {
   content: "";
   position: absolute;
   inset: 50% auto auto 50%;

@@ -93,7 +93,6 @@ const headings = {
   dob: "Chọn ngày sinh",
   time: "Chọn giờ sinh",
   birthYear: "Năm sinh âm lịch",
-  alarm: "Chọn giờ nhắc",
   solar: "Chọn ngày dương lịch",
   lunar: "Chọn ngày âm lịch",
   once: "Chọn ngày",
@@ -109,8 +108,7 @@ export function openWheels(
   leap = false,
 ) {
   const isLunar = kind === "lunarDate";
-  const clock = kind === "time" || kind === "alarm",
-    annual = kind === "solar" || kind === "lunar";
+  const annual = kind === "solar" || kind === "lunar";
   const clearLabel =
     kind === "time"
       ? "Không rõ giờ sinh"
@@ -147,7 +145,7 @@ export function openWheels(
       (y) => y + " · " + yearName(y),
     );
     read = () => String(year.read());
-  } else if (clock) {
+  } else if (kind === "time") {
     const [h, m] = (value || "12:00").split(":").map(Number);
     const hour = wheel(wheels, "Giờ", range(0, 23), h),
       minute = wheel(wheels, "Phút", range(0, 59), m);

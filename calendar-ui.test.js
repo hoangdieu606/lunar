@@ -130,7 +130,44 @@ test("Lời nhắc âm lịch hiện trước 7 ngày, 1 ngày và đúng ngày 
   assert.deepEqual(notices("2026-02-17").at(-1), ["Nhắc lịch", "Giỗ"]);
   assert.match(notices("2026-02-17")[0][1], /Tết Nguyên đán/);
   assert.deepEqual(notices("2026-12-31"), []);
-  for (const s of ["2026-12-23", "2026-12-24", "2026-12-25", min, max]) {
+  assert.deepEqual(notices(max), []);
+});
+
+test("Ưu tiên lễ đúng ngày, ngày thường hiển thị Nên làm thay cho Sắp tới", () => {
+  for (const [s, name] of [
+    [min, "Tết Dương lịch"],
+    ["2026-12-25", "Giáng sinh"],
+    ["2026-02-17", "Tết Nguyên đán"],
+    ["2026-09-02", "Quốc khánh"],
+  ]) {
+    const html = dayContent(info(s));
+    assert.ok(
+      html.includes(
+        `<span>${s.slice(8)}/${s.slice(5, 7)}</span><b>${name}</b>`,
+      ),
+    );
+    assert.match(html, /id="day-holiday"/);
+    assert.doesNotMatch(html, /Nên làm|Sắp tới/);
+  }
+  assert.match(dayContent(info("2026-02-17")), /<strong>\+1<\/strong>/);
+  const day = "2026-12-25";
+  const events = [
+    {
+      title: "Lễ Giáng sinh (Noel)",
+      cat: "holiday",
+      solarAnnual: true,
+      day: 25,
+      month: 12,
+    },
+    { title: "Sinh nhật", date: day },
+  ];
+  const list = dayNotices(day, lunar(day), events);
+  assert.deepEqual(list, [
+    ["25/12", "Giáng sinh"],
+    ["Nhắc lịch", "Sinh nhật"],
+  ]);
+  assert.match(dayContent(info(day), list.length), /<strong>\+1<\/strong>/);
+  for (const s of ["2026-12-23", "2026-12-24", "2026-12-26", max]) {
     const html = dayContent(info(s));
     assert.match(html, /Nên làm/);
     assert.doesNotMatch(html, /Sắp tới/);
@@ -140,7 +177,6 @@ test("Lời nhắc âm lịch hiện trước 7 ngày, 1 ngày và đúng ngày 
     /Cúng tế, Xuất hành, Khai trương/,
   );
   assert.match(dayContent(info("2026-12-28")), /Không có việc nổi bật/);
-  assert.deepEqual(notices(max), []);
 });
 
 test("Lịch tháng chuyển đúng ngày cuối tháng và các năm nhuận", () => {

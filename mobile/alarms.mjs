@@ -1,30 +1,41 @@
 const channelId = "lich-viet";
 
+// Expo chooses its own default channel when a DATE trigger omits channelId.
+// Its SDK 58 identifier is only used to check whether the user muted it.
+const expoDefaultId = "expo_notifications_fallback_notification_channel";
+const unavailable = (error) =>
+  ["ERR_UNEXPECTED", "ERR_UNAVAILABLE"].includes(error?.code);
+
+async function androidChannel(Notifications) {
+  async function read(id) {
+    try {
+      return await Notifications.getNotificationChannelAsync(id);
+    } catch (error) {
+      if (!unavailable(error)) throw error;
+    }
+  }
+  let settings = await read(channelId);
+  if (!settings) {
+    try {
+      settings = await Notifications.setNotificationChannelAsync(channelId, {
+        name: "Lịch Việt",
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    } catch (error) {
+      if (!unavailable(error)) throw error;
+    }
+    // The native channel can exist even if Expo failed to return its settings.
+    settings ??= await read(channelId);
+  }
+  if (settings) return { id: channelId, settings };
+  return { settings: await read(expoDefaultId) };
+}
+
 // The caller supplies the Expo module so the same permission and scheduling
 // paths can be exercised with a simulated Android or iOS device.
-export async function schedule(
-  { daily, events, ask, dailyTime = "07:00" },
-  Notifications,
-  platform,
-) {
+export async function schedule({ events, ask }, Notifications, platform) {
   const android = platform.OS === "android";
-  const channel = android ? { channelId } : {};
   const wanted = new Map();
-  const [hour, minute] = dailyTime.split(":").map(Number);
-  if (daily)
-    wanted.set("morning-" + dailyTime, {
-      content: {
-        title: "Lịch Việt",
-        body: "Xem tử vi hôm nay",
-        sound: "default",
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour,
-        minute,
-        ...channel,
-      },
-    });
   for (const { date, title } of events) {
     const at = new Date(date + "T07:00:00");
     if (!(at.getTime() > Date.now())) continue;
@@ -33,21 +44,29 @@ export async function schedule(
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: at,
-        ...channel,
       },
     });
   }
-  let stage = "channel";
+  let stage = "read";
   const added = [];
   try {
-    if (wanted.size) {
-      let settings;
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    const stale = [];
+    const hasEvents = wanted.size > 0;
+    for (const r of scheduled) {
+      const key = r.content.data?.calendarReminder;
+      if (!key) continue;
+      // Retire both legacy morning reminders even if event permissions are off.
+      if (key === "morning" || /^morning-\d{2}:\d{2}$/.test(key)) {
+        stage = "cancel";
+        await Notifications.cancelScheduledNotificationAsync(r.identifier);
+      } else if (!wanted.delete(key)) stale.push(r.identifier);
+    }
+    let channel;
+    if (hasEvents) {
       if (android && platform.Version >= 26) {
-        settings = await Notifications.setNotificationChannelAsync(channelId, {
-          name: "Lịch Việt",
-          importance: Notifications.AndroidImportance.DEFAULT,
-        });
-        if (!settings) return { ok: false, reason: "channel" };
+        stage = "channel";
+        channel = await androidChannel(Notifications);
       }
       stage = "permissions";
       let permission = await Notifications.getPermissionsAsync();
@@ -65,14 +84,11 @@ export async function schedule(
         permission = await Notifications.requestPermissionsAsync();
       }
       if (!allowed()) return { ok: false, reason: "blocked" };
-      if (settings?.importance === Notifications.AndroidImportance.NONE)
-        return { ok: false, reason: "muted" };
-    }
-    stage = "read";
-    const stale = [];
-    for (const r of await Notifications.getAllScheduledNotificationsAsync()) {
-      const key = r.content.data?.calendarReminder;
-      if (key && !wanted.delete(key)) stale.push(r.identifier);
+      if (
+        channel &&
+        channel.settings?.importance === Notifications.AndroidImportance.NONE
+      )
+        return { ok: false, reason: channel.id ? "muted" : "default-muted" };
     }
     // On Android, keep old alarms until all replacements have been scheduled.
     // On iOS, free slots first to stay below the limit on pending notifications.
@@ -87,7 +103,9 @@ export async function schedule(
       added.push(
         await Notifications.scheduleNotificationAsync({
           content: { ...content, data: { calendarReminder: key } },
-          trigger,
+          trigger: channel?.id
+            ? { ...trigger, channelId: channel.id }
+            : trigger,
         }),
       );
     }

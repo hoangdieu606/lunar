@@ -111,13 +111,11 @@ function day() {
     ...defaults.filter((e) => data.bells?.[e.id]),
   ]);
   $("#month").onclick = () => go(1);
-  $("#day-advice").onclick =
-    $("#detail").onclick =
-    $("#more").onclick =
-      () => {
-        query.from = query.to = date;
-        go(5);
-      };
+  for (const button of view.querySelectorAll("#day-advice, #detail, #more"))
+    button.onclick = () => {
+      query.from = query.to = date;
+      go(5);
+    };
 }
 function calendar() {
   renderMonth(view, date, data.events);
@@ -209,7 +207,7 @@ function profile() {
     return true;
   });
 }
-refreshAlarms(data);
+refreshAlarms(data, save);
 webReminder(data, today());
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) webReminder(data, today());
@@ -230,7 +228,7 @@ setInterval(() => {
   if (now !== current) {
     if (page === 0 && date === current) go(0, now);
     if (page === 3 && !view.querySelector("dialog[open]")) events();
-    refreshAlarms(data);
+    refreshAlarms(data, save);
   }
   webReminder(data, now);
   current = now;

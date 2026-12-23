@@ -13,7 +13,7 @@ import { monthContent, convertDate } from "./src/month-view.js";
 import {
   defaults,
   notificationPlan,
-  reminderTime,
+  refreshAlarms,
   reminderRows,
 } from "./src/reminders.js";
 import { upcoming, occurs } from "./src/planner.js";
@@ -173,7 +173,6 @@ test("Chỉ gửi lời nhắc đã bật trước một ngày, giữ nguyên l�
     bells: { 17: true, 18: true },
   };
   assert.deepEqual(notificationPlan(data, "2026-12-31"), {
-    daily: true,
     events: [{ date: "2026-12-31", title: "Kỷ niệm" }],
   });
   data.bells[17] = false;
@@ -199,11 +198,44 @@ test("Bộ chọn ngày giới hạn tháng ngắn và phân biệt tháng nhu�
   assert.doesNotMatch(month, /id="holidays"|lịch nghỉ Tết/i);
 });
 
-test("Nhắc buổi sáng lưu được giờ riêng và chỉ nhận giờ hợp lệ", () => {
-  for (const dailyTime of ["00:00", "09:15", "23:59"])
-    assert.equal(reminderTime({ dailyTime }), dailyTime);
-  for (const dailyTime of [undefined, "24:00", "07:60", "8:15"])
-    assert.equal(reminderTime({ dailyTime }), "07:00");
+test("Nâng cấp hồ sơ có chuông sáng không tạo lại lịch hằng ngày hay xóa dữ liệu cá nhân", async (t) => {
+  const original = globalThis.window;
+  t.after(() => {
+    if (original === undefined) delete globalThis.window;
+    else globalThis.window = original;
+  });
+  const plans = [];
+  globalThis.window = Object.assign(new EventTarget(), {
+    ReactNativeWebView: {
+      postMessage(message) {
+        const plan = JSON.parse(message);
+        plans.push(plan);
+        window.dispatchEvent(
+          new CustomEvent("alarm", {
+            detail: { seq: plan.seq, ok: plans.length > 1 },
+          }),
+        );
+      },
+    },
+  });
+  const data = {
+    daily: true,
+    dailyTime: "09:15",
+    events: [],
+    profile: { name: "Diệu" },
+  };
+  let saves = 0;
+  const save = () => {
+    saves++;
+  };
+  await refreshAlarms(data, save);
+  assert.equal(saves, 0);
+  await refreshAlarms(data, save);
+  await refreshAlarms(data, save);
+  assert.equal(plans.length, 2);
+  assert.deepEqual(plans[0], { seq: plans[0].seq, ask: false, events: [] });
+  assert.equal(saves, 1);
+  assert.deepEqual(data, { events: [], profile: { name: "Diệu" } });
 });
 
 test("Nhắc nhở xếp sự kiện hôm nay trước sự kiện sắp tới và đã qua", () => {

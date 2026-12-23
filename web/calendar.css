@@ -565,14 +565,24 @@ body[data-calendar] button:disabled {
   padding: 0;
   text-align: left;
 }
-#day-advice {
+#day-advice,
+#day-holiday {
   flex: 1;
+}
+#day-holiday span {
+  color: var(--vermilion);
+  background: var(--vermilion-soft);
+}
+#day-holiday strong {
+  margin-left: auto;
+  color: var(--vermilion);
 }
 #day-advice span {
   background: var(--jade-soft);
   color: var(--jade);
 }
-#day-advice b {
+#day-advice b,
+#day-holiday b {
   font-weight: 600;
   line-height: 1.35;
 }

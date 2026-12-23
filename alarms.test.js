@@ -13,7 +13,10 @@ const blocked = { status: "denied", granted: false, canAskAgain: false };
 function device(options = {}) {
   const calls = [];
   const api = {
-    SchedulableTriggerInputTypes: { DATE: "date", DAILY: "daily" },
+    SchedulableTriggerInputTypes: { DATE: "date" },
+    async getNotificationChannelAsync() {
+      return null;
+    },
     AndroidImportance: { DEFAULT: 5, NONE: 2 },
     IosAuthorizationStatus: { PROVISIONAL: 3 },
     async setNotificationChannelAsync(id, settings) {
@@ -95,7 +98,7 @@ test("Lỗi đặt lịch không báo nhầm thiếu quyền và dọn các chu�
     getAllScheduledNotificationsAsync: async () => [
       {
         identifier: "old",
-        content: { data: { calendarReminder: "morning-06:00" } },
+        content: { data: { calendarReminder: "2099-01-10-Sự kiện khác" } },
       },
     ],
     async scheduleNotificationAsync() {
@@ -103,7 +106,10 @@ test("Lỗi đặt lịch không báo nhầm thiếu quyền và dọn các chu�
       throw Object.assign(Error("sensitive"), { code: "ERR_SCHEDULE" });
     },
   });
-  const r = await d.run({ ...plan, daily: true });
+  const r = await d.run({
+    ...plan,
+    events: [...plan.events, { date: "2099-01-02", title: "Lễ" }],
+  });
   assert.equal(r.reason, "schedule");
   assert.match(alarmIssue(r), /ERR_SCHEDULE/);
   assert.doesNotMatch(alarmIssue(r), /sensitive|quyền/);
@@ -124,22 +130,125 @@ test("Lịch có sẵn không đặt trùng và chỉ xóa thông báo của L�
   assert.equal((await d.run({ events: [], ask: false })).ok, true);
   assert.deepEqual(d.calls, ["lich-viet", "check", "cancel mine"]);
 });
-test("iOS có quyền tạm thời đặt được nhắc hằng ngày, không tạo kênh Android", async () => {
+test("iOS có quyền tạm thời đặt được chuông sự kiện, không tạo kênh Android", async () => {
   const d = device({
     getPermissionsAsync: async () => ({ status: "denied", ios: { status: 3 } }),
   });
+  assert.equal((await d.run(plan, { OS: "ios" })).ok, true);
+  assert.equal(d.calls.length, 1);
+  assert.deepEqual(d.calls[0].trigger, {
+    type: "date",
+    date: new Date("2099-01-01T07:00:00"),
+  });
+});
+
+const channelError = async () => {
+  throw Object.assign(Error("Expo Go"), { code: "ERR_UNEXPECTED" });
+};
+
+test("Khi Expo báo ERR_UNEXPECTED, vẫn xin quyền và đặt lịch qua kênh mặc định", async () => {
+  for (const getNotificationChannelAsync of [async () => null, channelError]) {
+    const d = device({
+      getNotificationChannelAsync,
+      setNotificationChannelAsync: channelError,
+      getPermissionsAsync: async () => ({
+        status: "undetermined",
+        canAskAgain: true,
+      }),
+    });
+    assert.deepEqual(await d.run(), { ok: true });
+    assert.equal(d.calls[0], "ask");
+    assert.deepEqual(d.calls[1].trigger, {
+      type: "date",
+      date: new Date("2099-01-01T07:00:00"),
+    });
+  }
+});
+
+test("Không tạo lại kênh đã có và đọc lại nếu Expo lỗi sau khi tạo kênh", async () => {
+  for (const existing of [true, false]) {
+    let created = existing;
+    const d = device({
+      getNotificationChannelAsync: async () =>
+        created ? { importance: 5 } : null,
+      async setNotificationChannelAsync() {
+        assert.equal(created, false);
+        created = true;
+        return channelError();
+      },
+    });
+    assert.equal((await d.run()).ok, true);
+    assert.equal(d.calls.at(-1).trigger.channelId, "lich-viet");
+  }
+});
+
+test("Lỗi kênh không làm mất kiểm tra quyền, trạng thái tắt kênh hoặc lỗi đặt lịch", async () => {
+  const denied = device({
+    setNotificationChannelAsync: channelError,
+    getPermissionsAsync: async () => blocked,
+  });
+  assert.equal((await denied.run()).reason, "blocked");
+  assert.deepEqual(denied.calls, []);
+  for (const id of [
+    "lich-viet",
+    "expo_notifications_fallback_notification_channel",
+  ]) {
+    const d = device({
+      getNotificationChannelAsync: async (key) =>
+        key === id ? { importance: 2 } : null,
+      setNotificationChannelAsync: channelError,
+    });
+    const result = await d.run();
+    assert.equal(result.reason, id === "lich-viet" ? "muted" : "default-muted");
+    assert.deepEqual(d.calls, ["check"]);
+  }
+  const failed = device({
+    setNotificationChannelAsync: channelError,
+    scheduleNotificationAsync: channelError,
+  });
+  assert.deepEqual(await failed.run(), {
+    ok: false,
+    reason: "schedule",
+    code: "ERR_UNEXPECTED",
+  });
+});
+
+test("Hủy hai kiểu chuông sáng cũ kể cả khi bị chặn quyền, giữ lịch sự kiện", async () => {
+  const scheduled = [
+    { identifier: "a", content: { data: { calendarReminder: "morning" } } },
+    {
+      identifier: "b",
+      content: { data: { calendarReminder: "morning-06:45" } },
+    },
+    {
+      identifier: "c",
+      content: { data: { calendarReminder: "2099-01-01-Kỷ niệm" } },
+    },
+    { identifier: "other", content: {} },
+  ];
+  const d = device({
+    getAllScheduledNotificationsAsync: async () => scheduled,
+    getPermissionsAsync: async () => blocked,
+  });
+  assert.equal((await d.run({ ...plan, ask: false })).reason, "blocked");
+  assert.deepEqual(d.calls, ["cancel a", "cancel b", "lich-viet"]);
+  const onlyOld = device({
+    getAllScheduledNotificationsAsync: async () => scheduled.slice(0, 2),
+  });
   assert.equal(
     (
-      await d.run(
-        { events: [], ask: true, daily: true, dailyTime: "08:15" },
-        { OS: "ios" },
-      )
+      await onlyOld.run({
+        ask: false,
+        events: [],
+        daily: true,
+        dailyTime: "06:45",
+      })
     ).ok,
     true,
   );
-  assert.equal(d.calls.length, 1);
-  assert.deepEqual(d.calls[0].trigger, { type: "daily", hour: 8, minute: 15 });
+  assert.deepEqual(onlyOld.calls, ["cancel a", "cancel b"]);
 });
+
 test("Máy báo lỗi tương ứng khi tạo kênh, xin quyền, đọc hoặc hủy lịch", async () => {
   for (const [method, reason] of [
     ["setNotificationChannelAsync", "channel"],
@@ -155,7 +264,7 @@ test("Máy báo lỗi tương ứng khi tạo kênh, xin quyền, đọc hoặc 
       getAllScheduledNotificationsAsync: async () => [
         {
           identifier: "old",
-          content: { data: { calendarReminder: "morning-06:00" } },
+          content: { data: { calendarReminder: "2099-01-10-Sự kiện khác" } },
         },
       ],
       [method]: async () => {

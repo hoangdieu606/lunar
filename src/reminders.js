@@ -118,7 +118,6 @@ export function notificationPlan(data, from) {
         .map((d) => ({ date: add(d, -1), title: e.title })),
     );
   return {
-    daily: !!data.daily,
     events: events.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 60),
   };
 }
@@ -145,7 +144,6 @@ function sync(data, ask) {
         JSON.stringify({
           seq,
           ask,
-          dailyTime: reminderTime(data),
           ...notificationPlan(data, today()),
         }),
       );
@@ -159,7 +157,8 @@ export function alarmIssue({ reason, expoGo, code }) {
   const instructions = {
     blocked: `Trong cài đặt của ${name}, chọn Thông báo và bật “Cho phép thông báo”. Sau đó, quay lại và bấm chuông lần nữa.`,
     muted: `Trong phần thông báo của ${name}, hãy bật kênh “Lịch Việt” rồi bấm chuông lần nữa.`,
-    channel: "Máy chưa tạo được kênh thông báo Lịch Việt.",
+    "default-muted": `Trong phần thông báo của ${name}, hãy bật kênh mặc định (Miscellaneous) rồi bấm chuông lần nữa.`,
+    channel: "Máy chưa thiết lập được kênh thông báo Lịch Việt.",
     permissions: "Ứng dụng chưa đọc hoặc yêu cầu được quyền thông báo.",
     read: "Máy chưa đọc được danh sách thông báo đã đặt.",
     cancel: "Máy chưa hủy được lịch nhắc cũ.",
@@ -175,7 +174,9 @@ export function alarmIssue({ reason, expoGo, code }) {
 }
 
 function showAlarmIssue(view, result) {
-  const settings = ["blocked", "muted"].includes(result.reason);
+  const settings = ["blocked", "muted", "default-muted"].includes(
+    result.reason,
+  );
   const dlg = sheet(
     view,
     "Thông báo",
@@ -197,29 +198,23 @@ function showAlarmIssue(view, result) {
   }
 }
 
-export function refreshAlarms(data) {
-  if (data.daily || Object.values(data.bells || {}).some(Boolean))
-    sync(data, false);
-}
-export function reminderTime(data) {
-  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.dailyTime)
-    ? data.dailyTime
-    : "07:00";
+export async function refreshAlarms(data, save) {
+  // Đồng bộ cả khi chỉ còn nhắc sáng từ phiên bản cũ để máy hủy lịch đó.
+  const legacy = "daily" in data || "dailyTime" in data;
+  if (!legacy && !Object.values(data.bells || {}).some(Boolean)) return;
+  const result = await sync(data, false);
+  if (legacy && result.ok) {
+    delete data.daily;
+    delete data.dailyTime;
+    save();
+  }
 }
 export function webReminder(data, date) {
   if (window.ReactNativeWebView || document.hidden) return;
-  if (!data.daily && !Object.values(data.bells || {}).some(Boolean)) return;
+  if (!Object.values(data.bells || {}).some(Boolean)) return;
   const time = new Date(Date.now() + 7 * 3600000).toISOString().slice(11, 16);
   const messages = [];
   try {
-    if (
-      data.daily &&
-      time >= reminderTime(data) &&
-      localStorage.dailySeen !== date
-    ) {
-      messages.push("Xem tử vi hôm nay");
-      localStorage.dailySeen = date;
-    }
     if (time >= "07:00" && localStorage.alarmDate !== date) {
       for (const event of notificationPlan(data, date).events)
         if (event.date === date) messages.push("Ngày mai · " + event.title);
@@ -422,10 +417,6 @@ export function showReminders(view, data, save, date) {
   data.bells ??= {};
   const q = (s) => view.querySelector(s);
   view.innerHTML = `<div class="reminders">
-  <div class="morning-card card">
-   <div><b>Nhắc xem tử vi sáng</b><div>Thông báo nhẹ mỗi ngày lúc <button id="alarmTime" aria-label="Chọn giờ nhắc"></button></div></div>
-   <button id="morning" role="switch" aria-label="Bật tắt nhắc tử vi sáng"></button>
-  </div>
   <div class="next-card"></div>
   <div class="seg-bar">${[
     ["all", "Tất cả"],
@@ -456,10 +447,9 @@ export function showReminders(view, data, save, date) {
       const next = { ...data, ...changes };
       const result = await sync(
         next,
-        changes.daily === true ||
-          Object.keys(changes.bells || {}).some(
-            (id) => changes.bells[id] && !data.bells[id],
-          ),
+        Object.keys(changes.bells || {}).some(
+          (id) => changes.bells[id] && !data.bells[id],
+        ),
       );
       if (result.ok) {
         Object.assign(data, changes);
@@ -481,8 +471,6 @@ export function showReminders(view, data, save, date) {
   }
   function render() {
     const rows = reminderRows(data, today());
-    q("#morning").setAttribute("aria-checked", !!data.daily);
-    q("#alarmTime").textContent = reminderTime(data);
     highlight(q(".next-card"), rows);
     for (const b of view.querySelectorAll("[data-cat]"))
       b.setAttribute("aria-pressed", b.dataset.cat === filter);
@@ -544,17 +532,6 @@ export function showReminders(view, data, save, date) {
         ? holidayPanel(+input.value)
         : "");
   };
-  q("#morning").onclick = () =>
-    commit(
-      { daily: !data.daily },
-      data.daily
-        ? "Đã tắt nhắc tử vi sáng"
-        : "Đã bật nhắc tử vi lúc " + reminderTime(data),
-    );
-  q("#alarmTime").onclick = () =>
-    openWheels(view, "alarm", reminderTime(data), (dailyTime) =>
-      commit({ dailyTime }, "Đã chọn " + dailyTime),
-    );
   q("#addReminder").onclick = () =>
     addReminder(view, date, (event) => {
       if (filter !== "all") filter = "personal";

@@ -58,10 +58,27 @@ function explainQuote(view, quote) {
   dialog.querySelector("p").textContent = quote.meaning;
 }
 
-export function dayContent(data) {
+const shortDate = (s) => s.slice(8) + "/" + s.slice(5, 7);
+const holidaysOn = (s) => holidays(+s.slice(0, 4)).get(s) || [];
+
+function dayHighlight(data, noticeCount) {
+  const titles = holidaysOn(data.s);
+  if (titles.length) {
+    const extra = (noticeCount ?? titles.length) - 1;
+    return `<button type="button" id="day-holiday" aria-haspopup="dialog">
+      <span>${shortDate(data.s)}</span><b>${titles[0]}</b>${extra > 0 ? `<strong>+${extra}</strong>` : ""}
+    </button>`;
+  }
+  const { suitable } = dayAdvice(rules(data));
+  return `<button type="button" id="day-advice"><span>Nên làm</span><b>${suitable.join(", ") || "Không có việc nổi bật"}</b></button>
+    <button id="day-notices" type="button" hidden aria-label="Xem sự kiện và nhắc lịch">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M14 20a2.3 2.3 0 0 1-4 0"/></svg><strong></strong>
+    </button>`;
+}
+
+export function dayContent(data, noticeCount) {
   const { s, l, good, god, term, officer, joy, wealth, conflict, element } =
     data;
-  const { suitable } = dayAdvice(rules(data));
   const [y, m, d] = s.split("-");
   const theme = weekday(s);
   const quote = quoteForDay(l.jd);
@@ -92,12 +109,7 @@ export function dayContent(data) {
       </div>
     </div>
   </div>
-  <div id="due" class="surface">
-    <button type="button" id="day-advice"><span>Nên làm</span><b>${suitable.join(", ") || "Không có việc nổi bật"}</b></button>
-    <button id="day-notices" type="button" hidden aria-label="Xem sự kiện và nhắc lịch">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M14 20a2.3 2.3 0 0 1-4 0"/></svg><strong></strong>
-    </button>
-  </div>
+  <div id="due" class="surface">${dayHighlight(data, noticeCount)}</div>
   <div class="day-facts">
     <div class="surface">
       <svg class="fact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
@@ -118,15 +130,18 @@ export function dayContent(data) {
 }
 
 export function dayNotices(s, l, events) {
-  const year = +s.slice(0, 4);
-  const shortDate = (date) => date.slice(8) + "/" + date.slice(5, 7);
-  const notices = (holidays(year).get(s) || []).map((title) => [
-    shortDate(s),
-    title,
-  ]);
+  const notices = holidaysOn(s).map((title) => [shortDate(s), title]);
+  const hasHoliday = notices.length > 0;
   for (const event of events) {
-    if (occurs(event, s, l)) notices.push(["Nhắc lịch", event.title]);
-    else if (event.annual || event.solarAnnual || event.monthly)
+    if (occurs(event, s, l)) {
+      // Ngày lễ đã có trong lịch, kể cả khi người dùng bật chuông cho ngày đó.
+      if (
+        !hasHoliday ||
+        !["holiday", "lunar"].includes(event.cat) ||
+        event.monthly
+      )
+        notices.push(["Nhắc lịch", event.title]);
+    } else if (event.annual || event.solarAnnual || event.monthly)
       for (const n of event.cat ? [1] : [1, 7]) {
         const target = add(s, n);
         if (target <= max && occurs(event, target))
@@ -138,11 +153,14 @@ export function dayNotices(s, l, events) {
 
 export function renderDay(view, s, events) {
   const data = info(s);
-  view.innerHTML = dayContent(data);
+  const notices = dayNotices(s, data.l, events);
+  view.innerHTML = dayContent(data, notices.length);
   view.querySelector(".day-quote button").onclick = () =>
     explainQuote(view, quoteForDay(data.l.jd));
-  const notices = dayNotices(s, data.l, events);
-  if (notices.length) {
+  const holiday = view.querySelector("#day-holiday");
+  if (holiday) {
+    holiday.onclick = () => showNotices(view, notices);
+  } else if (notices.length) {
     const button = view.querySelector("#day-notices");
     button.hidden = false;
     button.querySelector("strong").textContent = notices.length;
