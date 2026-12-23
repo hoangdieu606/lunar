@@ -8,7 +8,11 @@ export const weekday = (s) => weekdayThemes[new Date(s).getUTCDay()];
 export function applyCalendarTheme(s, dark) {
   const { lightBg, darkBg, accent, accentDark, shadow } = weekday(s);
   const body = document.body;
-  body.dataset.calendar = dark ? "dark" : "light";
+  const theme = dark ? "dark" : "light";
+  if (body.dataset.calendar !== theme) {
+    body.dataset.calendar = theme;
+    window.ReactNativeWebView?.postMessage("theme:" + theme);
+  }
   body.style.setProperty("--day-bg", dark ? darkBg : lightBg);
   body.style.setProperty("--day-shadow", shadow);
   body.style.setProperty("--day-accent", dark ? accentDark : accent);

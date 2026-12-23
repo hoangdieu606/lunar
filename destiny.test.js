@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { directory } from "./src/destiny.js";
-import { signs, birthInstant, natalSky, skyWheel } from "./src/birth-sky.js";
+import { signs, birthInstant, natalSky } from "./src/birth-sky.js";
 import { animals, numerology } from "./src/profiles.js";
-import { articles } from "./src/sign-articles.js";
+import { skyReport } from "./src/sky-reading.js";
+import { articles, article } from "./src/sign-articles.js";
 import { deck, draw, spread } from "./src/cards.js";
 import { oracle, oracleResult } from "./src/oracle.js";
 import { birthChart } from "./src/tuvi.js";
@@ -20,12 +21,24 @@ test("Tách thư viện 24 bài viết khỏi hai mục tử vi hằng ngày", (
     assert.ok(menu.includes(`data-tool="day" data-group="${group}"`));
     assert.equal(new Set(list.map((x) => x.name)).size, 12);
     assert.equal(articles[group].length, 12);
-    assert.equal(new Set(articles[group].flat()).size, 36);
-    for (const paragraphs of articles[group]) {
-      assert.equal(paragraphs.length, 3);
-      for (const p of paragraphs) assert.ok(p.length > 90);
-      assert.doesNotMatch(paragraphs.join(" "), /https?:|<a\b/);
-    }
+    const entries = articles[group];
+    assert.equal(new Set(entries.map((x) => x.poem)).size, 12);
+    entries.forEach((x, i) => {
+      assert.equal(x.name_vi, list[i].name);
+      const page = article(group, i);
+      for (const part of [
+        x.glyph,
+        x.summary,
+        x.poem,
+        x.career,
+        x.love_style,
+        x.advice,
+        x.wealth,
+        ...x.suitable_jobs,
+      ])
+        assert.ok(part && page.includes(part), x.name_vi);
+      assert.doesNotMatch(page, /undefined|https?:|<a\b|<script|\bon\w+=/i);
+    });
   }
   assert.equal(animals[3].animal, "Mèo");
   assert.doesNotMatch(
@@ -79,10 +92,11 @@ test("Bản đồ sao Hà Nội đối chiếu kinh độ, cung Mọc, Thiên Đ
   assert.equal(signs[sky.rising.sign].name, "Xử Nữ");
   assert.equal(sky.planets[0].house, 10);
   assert.ok(sky.aspects.length && sky.aspects.every((x) => x.orb <= 5));
-  const wheel = skyWheel(sky);
+  const wheel = skyReport(sky);
   assert.doesNotMatch(wheel, /NaN|undefined/);
   assert.equal(wheel.match(/class="symbol"/g).length, 12);
-  assert.equal(wheel.match(/class="number"/g).length, 10);
+  assert.equal(wheel.match(/class="planet"/g).length, 10);
+  assert.equal(wheel.match(/class="houseNo"/g).length, 12);
   assert.deepEqual(natalSky({ ...input, time: "05:00", offset: 0 }), sky);
   assert.throws(() => natalSky({ ...input, lat: 90 }));
   assert.throws(() => birthInstant("1993-02-29"));
@@ -100,13 +114,33 @@ test("Thần số học bỏ dấu, đổi Đ, giữ số đặc biệt và cho 
 });
 
 test("Tarot có 78 lá khác nhau, rút không trùng và có hai chiều giải", () => {
-  assert.equal(new Set(deck.map((card) => card[0])).size, 78);
-  for (const card of deck) assert.ok(card[2] && card[3] && card[2] !== card[3]);
+  assert.equal(deck.length, 78);
+  assert.equal(new Set(deck.map((card) => card.vi)).size, 78);
+  assert.equal(deck.filter((card) => card.suit === "major").length, 22);
+  deck.forEach((card, index) => {
+    assert.notDeepEqual(card.upright, card.reversed);
+    for (const reversed of [true, false]) {
+      const html = spread([{ index, reversed }]);
+      const text = reversed ? card.reversed : card.upright;
+      for (const part of [
+        card.art,
+        card.vi,
+        card.poem,
+        card.advice,
+        text.overview,
+        text.love,
+        text.career,
+        text.wealth,
+      ])
+        assert.ok(part && html.includes(part), card.vi);
+      assert.doesNotMatch(html, /undefined|<a\b|<script|\bon\w+=|https?:/i);
+    }
+  });
   for (const reversed of [true, false]) {
     const cards = draw(3, reversed, () => 0);
     assert.equal(new Set(cards.map((x) => x.index)).size, 3);
     cards.forEach((c) => assert.equal(c.reversed, reversed));
-    assert.ok(spread(cards).includes(deck[0][reversed ? 3 : 2]));
+    assert.equal(spread(cards).match(/class="drawn readingStack"/g).length, 3);
   }
   assert.equal(draw(1, false).length, 1);
   assert.throws(() => draw(0, true));
@@ -114,22 +148,56 @@ test("Tarot có 78 lá khác nhau, rút không trùng và có hai chiều giải
 
 test("384 quẻ có đủ 64 quẻ gốc, mỗi quẻ chỉ đổi đúng một hào", () => {
   const all = Array.from({ length: 384 }, (_, i) => oracle(i + 1));
-  assert.equal(new Set(all.map((q) => q.primary.text[0])).size, 64);
+  assert.equal(new Set(all.map((q) => q.primary.name)).size, 64);
   assert.equal(
     new Set(all.map((q) => [q.primary.bits, q.line].join("."))).size,
     384,
   );
-  for (const q of all) {
+  assert.equal(new Set(all.map((q) => q.item.poem)).size, 384);
+  for (const [index, q] of all.entries()) {
+    assert.equal(q.item.id, index + 1);
+    assert.equal(q.item.hexagram_name, q.primary.name);
+    assert.equal(q.line, (index % 6) + 1);
+    assert.ok(q.next.name);
     assert.equal(q.primary.bits ^ q.next.bits, 1 << (q.line - 1));
     assert.ok(q.line > 0 && q.line <= 6);
-    assert.doesNotMatch(oracleResult(q.number), /undefined|NaN|https?:/);
+    const html = oracleResult(q.item.id);
+    for (const part of [
+      q.item.poem,
+      q.item.advice,
+      q.item.name,
+      q.item.rank,
+      q.next.name,
+      ...Object.values(q.item.meaning),
+    ])
+      assert.ok(part && html.includes(part), q.item.name);
+    assert.doesNotMatch(html, /NaN/);
+    assert.doesNotMatch(html, /undefined|https?:|<a\b|<script|\bon\w+=/i);
   }
   const detail = (n) => [
-    oracle(n).primary.text[0],
+    oracle(n).primary.name,
     oracle(n).line,
-    oracle(n).next.text[0],
+    oracle(n).next.name,
   ];
-  assert.deepEqual(detail(1), ["Càn", 5, "Đại Hữu"]);
-  assert.deepEqual(detail(384), ["Tiểu Quá", 2, "Hằng"]);
+  assert.deepEqual(detail(1), ["Thuần Càn", 1, "Thiên Phong Cấu"]);
+  assert.deepEqual(detail(384), ["Hỏa Thủy Vị Tế", 6, "Lôi Thủy Giải"]);
   for (const n of [0, 385, 1.5]) assert.throws(() => oracle(n));
+});
+
+test("Tử vi dùng chung thanh điều hướng và nút sáng tối của lịch", () => {
+  const html = readFileSync("web/index.html", "utf8");
+  assert.equal(html.match(/<nav\b/g).length, 1);
+  assert.equal(html.match(/id="calendar-theme"/g).length, 1);
+  for (const file of [
+    "web/index.html",
+    "src/destiny.js",
+    "src/tuvi-ui.js",
+    "src/tuvi.js",
+  ]) {
+    assert.doesNotMatch(
+      readFileSync(file, "utf8"),
+      /tuvi_theme_v3|data-theme-toggle|Huyền Mực|Cổ Thư/i,
+    );
+  }
+  assert.doesNotMatch(directory(), /<nav\b|href=/);
 });

@@ -1,11 +1,11 @@
-import { applyTheme, themeButton, emblem } from "./tuvi-ui.js";
+import { skyReport } from "./sky-reading.js";
 import { showChart } from "./tuvi.js";
 import { today, min } from "./calendar.js";
-import { cities, signs, natalSky, skyWheel } from "./birth-sky.js";
+import { cities, signs, natalSky } from "./birth-sky.js";
 import { animals, numberTraits, numerology } from "./profiles.js";
-import { articles } from "./sign-articles.js";
-import { draw, spread } from "./cards.js";
-import { oracleResult } from "./oracle.js";
+import { showArticles } from "./sign-articles.js";
+import { showTarot } from "./cards.js";
+import { showOracle } from "./oracle.js";
 import { vnDay, monday, plus, forecast } from "./forecast.js";
 
 const icons = {
@@ -104,11 +104,11 @@ async function updateFeed() {
   await loading;
 }
 
-function signView(root, group, isDaily) {
+function showDaily(root, group) {
   const list = lists[group];
   let weekly = false;
   const west = group === "west";
-  root.innerHTML = `${isDaily ? '<div class="segments"><button data-range="day">Hôm nay</button><button data-range="week">Tuần này</button></div>' : ""}
+  root.innerHTML = `<div class="segments"><button data-range="day">Hôm nay</button><button data-range="week">Tuần này</button></div>
  <div class="chooseSigns ${group}">${list.map((entry, i) => `<button data-index="${i}">${entry.name}${!west ? `<small>${entry.animal}</small>` : ""}</button>`).join("")}</div>
  <div class="signBody" aria-live="polite"></div>`;
   function render() {
@@ -122,24 +122,10 @@ function signView(root, group, isDaily) {
       b.setAttribute("aria-pressed", (b.dataset.range === "week") === weekly);
     const host = root.querySelector(".signBody");
     const title = west ? item.name : `Tuổi ${item.name} · ${item.animal}`;
-    if (isDaily) {
-      const prediction = forecast(feed, group, i, date, weekly);
-      host.innerHTML = `<small>${weekly ? fmt(monday(date)) + " – " + fmt(plus(monday(date), 6)) : fmt(date)}</small><h2>${title}</h2><p></p><small>${prediction.generated ? "Bản tin chung · Gemini" : "Gợi ý có sẵn trên máy"}</small>`;
-      host.querySelector("p").textContent = prediction.line;
-    } else {
-      const years = Array.from(
-        { length: 6 },
-        (_, n) => 1960 + i + n * 12,
-      ).filter((y) => y <= Number(date.slice(0, 4)));
-      const meta = west
-        ? `${item.element} · ${item.mode} · ${item.dates}`
-        : `${item.quality} · Năm âm lịch`;
-      const [story, life, work] = articles[group][i];
-      host.innerHTML = `<small>${meta}</small><h2>${title}</h2><p>${story}</p>
-        <h3>Trong công việc</h3><p>${work}</p><h3>Trong những mối quan hệ</h3><p>${life}</p>
-        <div class="thought">${item.description}</div>
-        <small>${west ? "Khoảng ngày chỉ mang tính gần đúng. Nếu sinh gần ranh giới, hãy xem vị trí Mặt Trời trong Bản đồ sao cá nhân." : `Một số năm ${item.name} · ${years.join(", ")}. Người sinh trước Tết tính theo năm âm trước.`}</small>`;
-    }
+
+    const prediction = forecast(feed, group, i, date, weekly);
+    host.innerHTML = `<small>${weekly ? fmt(monday(date)) + " – " + fmt(plus(monday(date), 6)) : fmt(date)}</small><h2>${title}</h2><p></p><small>${prediction.generated ? "Bản tin chung · Gemini" : "Gợi ý có sẵn trên máy"}</small>`;
+    host.querySelector("p").textContent = prediction.line;
   }
   root.onclick = (e) => {
     const b = e.target.closest("button");
@@ -148,7 +134,7 @@ function signView(root, group, isDaily) {
     if (b.dataset.range) weekly = b.dataset.range === "week";
     render();
   };
-  if (!isDaily) return render();
+
   const receive = (e) => {
     feed = e.detail;
     expires = Date.now() + 300000;
@@ -172,66 +158,18 @@ function signView(root, group, isDaily) {
   };
 }
 
-function birthDate() {
-  return `<label>Ngày sinh dương lịch<input name="date" type="date" min="${min}" max="${today()}" required></label>`;
-}
-function skyResult(form) {
-  const { planets, rising, midheaven, aspects } = natalSky({
-    date: form.date,
-    time: form.time,
-    lat: Number(form.lat),
-    lon: Number(form.lon),
-    offset: Number(form.offset),
-  });
-  const point = (p) => `${signs[p.sign].name} · ${p.degree}`;
-  return `<small>Hoàng đạo nhiệt đới · Nhà nguyên cung</small><h2>Bản đồ sao của bạn</h2>
- ${skyWheel({ planets, rising, midheaven, aspects })}
- <div class="thought"><b>Cung Mọc · ${point(rising)}</b><br>Thiên Đỉnh · ${point(midheaven)}</div>
- ${[planets[0], planets[1], rising].map((p, i) => `<p><b>${p.name} ${signs[p.sign].name}.</b> ${["Bạn có xu hướng", "Điều giúp bạn thấy an tâm là", "Người mới gặp dễ chú ý đến cách bạn"][i]} ${signs[p.sign].quality}.</p>`).join("")}
- <h3>Vị trí các thiên thể</h3>
- ${planets.map((p, i) => `<details><summary>${i + 1}. ${p.name} · ${point(p)}</summary><p>Nhà ${p.house} · ${p.subject}. ${p.role} gắn với xu hướng ${signs[p.sign].quality}.</p></details>`).join("")}
- <h3>Góc hợp chính</h3>
- ${aspects.map((x) => `<p>${x.a.name} · ${x.b.name}<br><small>${x.label} ${x.angle}° · Lệch ${x.orb.toFixed(1)}°</small></p>`).join("") || "<p>Không có góc chính trong sai số 5°.</p>"}`;
-}
-
-function setupForm(root, id) {
-  let fields, action, compute;
-  if (id === "numbers") {
-    fields = `${birthDate()}<label>Họ tên khai sinh (tùy chọn)<input name="fullName" maxlength="90" placeholder="Ví dụ Nguyễn Hoài An"></label>
+function showNumbers(root) {
+  const fields = `<label>Ngày sinh dương lịch<input name="date" type="date" min="${min}" max="${today()}" required></label><label>Họ tên khai sinh (tùy chọn)<input name="fullName" maxlength="90" placeholder="Ví dụ Nguyễn Hoài An"></label>
    <label>Năm cá nhân<input name="year" type="number" min="1900" max="2099" value="${today().slice(0, 4)}" required></label>
    <small>Hệ Pythagoras. Đường đời cộng tất cả chữ số ngày sinh, giữ 11, 22, 33. Năm cá nhân rút gọn về 1–9. Tên dùng A–Z lặp 1–9, bỏ dấu, Đ thành D và tính Y là nguyên âm.</small>`;
-    action = "Xem các chỉ số";
-    compute = (form) =>
-      numerology(form.date, form.fullName, +form.year)
-        .map(
-          ({ label, sum, value }) =>
-            `<div class="numberEntry"><b>${value}</b><div><small>${label} · Tổng ${sum}</small><h3>${numberTraits[value][0]}</h3><p>${numberTraits[value][1]}</p></div></div>`,
-        )
-        .join("");
-  } else if (id === "sky") {
-    fields = `<div class="fieldPair">${birthDate()}<label>Giờ sinh địa phương<input type="time" name="time" required></label></div>
-   <label>Nơi sinh<select name="city" required><option value="">Chọn địa điểm</option>${cities.map(([name], i) => `<option value="${i}">${name}</option>`).join("")}<option value="custom">Nhập tọa độ khác</option></select></label>
-   <div class="fieldPair"><label>Vĩ độ (°)<input type="number" name="lat" step="any" min="-89.9999" max="89.9999" required></label>
-   <label>Kinh độ (°)<input type="number" name="lon" step="any" min="-180" max="180" required></label></div>
-   <label>Giờ địa phương so với UTC<input type="number" min="-12" max="14" step="0.25" name="offset" value="7" required></label>
-   <small>Dùng tọa độ trung tâm thành phố, có thể chỉnh lại. Bắc và Đông ghi số dương. Nhập mức lệch giờ tại ngày sinh, kể cả giờ mùa hè nếu có. Việt Nam hiện là +7.</small>`;
-    action = "Lập bản đồ sao";
-    compute = skyResult;
-  } else if (id === "tarot") {
-    fields = `<label>Kiểu trải bài<select name="count"><option value="1">Một lá · Thông điệp</option><option value="3">Ba lá · Hoàn cảnh, lưu ý, hành động</option></select></label>
-   <label class="inlineCheck"><input type="checkbox" name="reverse"/> Có lá ngược</label>
-   <small>Nghĩ về một câu hỏi rồi rút từ bộ 78 lá. Mỗi lượt trải không có lá trùng.</small>`;
-    action = "Rút bài";
-    compute = (form) => spread(draw(+form.count, !!form.reverse));
-  } else {
-    fields = `<label>Số quẻ (tùy chọn)<input type="number" name="number" min="1" max="384" placeholder="Để trống để gieo ngẫu nhiên"></label>
-    <small>Giữ trong đầu điều bạn muốn hỏi. Mỗi quẻ có một hào động, đếm từ dưới lên. Lời gợi ý được biên soạn theo quẻ gốc và quẻ biến.</small>`;
-    action = "Gieo quẻ";
-    compute = (form) =>
-      oracleResult(
-        form.number ? Number(form.number) : 1 + Math.floor(Math.random() * 384),
-      );
-  }
+  const action = "Xem các chỉ số";
+  const compute = (form) =>
+    numerology(form.date, form.fullName, +form.year)
+      .map(
+        ({ label, sum, value }) =>
+          `<div class="numberEntry"><b>${value}</b><div><small>${label} · Tổng ${sum}</small><h3>${numberTraits[value][0]}</h3><p>${numberTraits[value][1]}</p></div></div>`,
+      )
+      .join("");
   root.innerHTML = `<form class="destinyForm">${fields}<button class="action" type="submit">${action}</button><div role="alert"></div></form><div class="toolResult" aria-live="polite" hidden></div>`;
   const form = root.querySelector("form"),
     out = root.querySelector(".toolResult"),
@@ -240,13 +178,6 @@ function setupForm(root, id) {
     out.hidden = true;
     error.textContent = "";
   };
-  if (id === "sky")
-    form.elements.city.onchange = () => {
-      const city = cities[form.elements.city.value];
-      form.elements.lat.value = city?.[1] ?? "";
-      form.elements.lon.value = city?.[2] ?? "";
-      form.elements.offset.value = city ? "7" : "";
-    };
   form.onsubmit = (e) => {
     e.preventDefault();
     error.textContent = "";
@@ -261,40 +192,159 @@ function setupForm(root, id) {
   };
 }
 
+function showSky(root) {
+  const field = (key, label, min, max) =>
+    `<input id="inp-${key}" name="${key}" aria-label="${label}" placeholder="${label}" type="number" inputmode="numeric" min="${min}" max="${max}" required>`;
+  root.innerHTML = `<div class="skyInput readingStack">
+  <div class="surface readingTitle"><b class="caption">12 cung · 12 nhà · 10 thiên thể</b>
+   <h2>Lập bản đồ sao cá nhân</h2>
+   <p>Nhập ngày, giờ sinh dương lịch và nơi sinh để xem vị trí các thiên thể lúc bạn chào đời.</p>
+  </div>
+  <form class="surface destinyForm" id="chart-form">
+    <label>Họ và tên (tuỳ chọn)<input id="inp-name" name="fullName" maxlength="70" placeholder="Nhập họ tên" autocomplete="off"></label>
+    <fieldset><legend>Ngày sinh dương lịch</legend>
+     <div class="skyFields">${field("day", "Ngày", 1, 31)}${field("month", "Tháng", 1, 12)}${field("year", "Năm", 1900, +today().slice(0, 4))}</div>
+    </fieldset>
+    <div class="birthPlace">
+     <fieldset><legend>Giờ sinh</legend><div class="skyFields">${field("hour", "Giờ", 0, 23)}${field("min", "Phút", 0, 59)}</div></fieldset>
+     <label>Nơi sinh<select name="city" id="inp-city" required>
+      <option value="">Chọn nơi sinh</option>${cities.map(([name], i) => `<option value="${i}">${name}</option>`).join("")}
+      <option value="custom">Nơi khác</option>
+     </select></label>
+    </div>
+    <details class="coords" hidden><summary>Toạ độ và múi giờ</summary>
+      <div class="skyFields">
+       <label>Vĩ độ<input name="lat" type="number" min="-89.9999" max="89.9999" step="any" required></label>
+       <label>Kinh độ<input name="lon" type="number" min="-180" max="180" step="any" required></label>
+      </div>
+      <label>Giờ địa phương so với UTC<input name="offset" type="number" min="-12" max="14" step=".25" required></label>
+      <div class="muted">Bắc và Đông ghi số dương. Dùng độ lệch UTC lúc sinh, tính cả giờ mùa hè nếu có. Việt Nam hiện là +7.</div>
+    </details>
+    <div role="alert"></div>
+    <button class="action">Lập bản đồ sao</button>
+    <div class="muted">Thông tin sinh chỉ được xử lý trên thiết bị.</div>
+   </form></div><div class="toolResult" hidden></div>`;
+  const form = root.querySelector("form"),
+    fields = form.elements,
+    coords = root.querySelector(".coords"),
+    error = root.querySelector("[role=alert]");
+  const entry = root.querySelector(".skyInput"),
+    out = root.querySelector(".toolResult"),
+    scroll = root.closest("section");
+  fields.city.onchange = () => {
+    const city = cities[fields.city.value];
+    coords.hidden = !fields.city.value;
+    coords.open = fields.city.value === "custom";
+    fields.lat.value = city?.[1] ?? "";
+    fields.lon.value = city?.[2] ?? "";
+    fields.offset.value = city ? "7" : "";
+    coords.querySelector("summary").textContent = city
+      ? "Toạ độ và múi giờ · UTC+7"
+      : "Toạ độ và múi giờ";
+  };
+  coords.addEventListener(
+    "invalid",
+    () => {
+      if (!coords.hidden) coords.open = true;
+    },
+    true,
+  );
+  coords.oninput = () =>
+    (coords.querySelector("summary").textContent = "Toạ độ và múi giờ");
+  form.oninput = () => (error.textContent = "");
+  const pad = (n) => String(Number(n)).padStart(2, "0");
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    const date = `${Number(f.year)}-${pad(f.month)}-${pad(f.day)}`,
+      time = `${pad(f.hour)}:${pad(f.min)}`;
+    try {
+      const sky = natalSky({
+        date,
+        time,
+        offset: +f.offset,
+        lon: +f.lon,
+        lat: +f.lat,
+      });
+      out.innerHTML = skyReport(sky);
+      out.querySelector(".skyName").textContent =
+        f.fullName.trim() || "Bản đồ sao của bạn";
+      const place = cities[f.city];
+      const city =
+        place && +f.lat === place[1] && +f.lon === place[2]
+          ? place[0]
+          : `${f.lat}°, ${f.lon}°`;
+      out.querySelector(".skyBirth").textContent =
+        `${fmt(date)} · ${time} · ${city} · UTC${+f.offset >= 0 ? "+" : ""}${Number(f.offset)}`;
+      out.querySelector("#btn-edit").onclick = () => {
+        entry.hidden = false;
+        out.hidden = true;
+        scroll.scrollTop = 0;
+      };
+      out.hidden = false;
+      entry.hidden = true;
+      scroll.scrollTop = 0;
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  };
+}
+
 export function showDestiny(view) {
+  const brand = document.querySelector(".brand");
+  const back = brand.querySelector("[data-back]"),
+    title = brand.querySelector("h1"),
+    logo = brand.querySelector("span");
+  const todayButton = document.querySelector("#today");
+  const originalTitle = title.textContent;
   let dispose;
+  function header(text) {
+    title.textContent = text || originalTitle;
+    back.hidden = !text;
+    logo.hidden = todayButton.hidden = !!text;
+  }
   function open(group, id) {
     dispose?.();
     dispose = undefined;
-    const home = !id,
-      chart = id === "chart";
-    view.innerHTML = `<div class="destiny ${home ? "home" : chart ? "chartMode" : "single"}">
-    <div class="destinyTop">${home ? `<div>${emblem}<h1>Tử vi</h1></div>` : '<button class="uiBtn" data-back>‹ Danh mục</button>'}${themeButton}</div>
-    <div id="destinyMain"></div></div>`;
-    const host = view.querySelector("#destinyMain");
-    if (home) {
-      host.innerHTML = directory();
-      host.onclick = (e) => {
-        const b = e.target.closest("[data-tool]");
-        if (b) open(b.dataset.group, b.dataset.tool);
+    header(id && groups[group].entries[id]);
+    view.innerHTML = `<div class="destiny tool-${id || "home"}"></div>`;
+    const root = view.firstElementChild;
+    if (!id) {
+      root.innerHTML = directory();
+      root.onclick = (e) => {
+        const button = e.target.closest("[data-tool]");
+        if (button) open(button.dataset.group, button.dataset.tool);
       };
+    } else if (id === "chart") {
+      dispose = showChart(root);
     } else {
-      view.querySelector("[data-back]").onclick = () => open();
-      if (chart) dispose = showChart(host);
-      else {
-        host.innerHTML = `<div class="panel feature"><small>${groups[group].title}</small><h1>${groups[group].entries[id]}</h1><div class="featureBody"></div></div><p class="informal">Nội dung mang tính tham khảo và giải trí.</p>`;
-        const root = host.querySelector(".featureBody");
-        if (["day", "signs", "animals"].includes(id))
-          dispose = signView(root, group, id === "day");
-        else setupForm(root, id);
-      }
+      const host = document.createElement("div");
+      if (id === "numbers" || id === "day") host.className = "surface feature";
+      root.append(host);
+      if (id === "day") {
+        host.innerHTML = `<b class="caption">${groups[group].title}</b><div class="featureBody"></div>`;
+        dispose = showDaily(host.lastElementChild, group);
+      } else if (id === "animals" || id === "signs")
+        showArticles(host, group, selected);
+      else
+        dispose = {
+          numbers: showNumbers,
+          sky: showSky,
+          tarot: showTarot,
+          oracle: showOracle,
+        }[id](host);
+      root.insertAdjacentHTML(
+        "beforeend",
+        '<p class="informal">Nội dung mang tính tham khảo và giải trí.</p>',
+      );
     }
-    applyTheme(view);
-    window.scrollTo(0, 0);
+    view.scrollTop = 0;
   }
+  back.onclick = () => open();
   open();
   return () => {
     dispose?.();
-    delete document.body.dataset.theme;
+    header();
+    back.onclick = null;
   };
 }

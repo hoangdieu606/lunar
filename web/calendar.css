@@ -131,14 +131,14 @@ body[data-calendar] main {
   background: var(--bg-app);
   overflow: hidden;
 }
-body[data-calendar] section {
+body[data-calendar] main > section {
   min-height: 0;
   padding: 2px 12px 10px;
   overflow-y: auto;
   scrollbar-width: none;
   touch-action: pan-y pinch-zoom;
 }
-body[data-calendar] section::-webkit-scrollbar {
+body[data-calendar] main > section::-webkit-scrollbar {
   display: none;
 }
 body[data-calendar] header {
@@ -186,12 +186,15 @@ body[data-calendar] header {
 }
 body[data-calendar] nav {
   flex: none;
-  margin: 0 12px max(10px, env(safe-area-inset-bottom));
+  margin: 0;
   background: var(--bg-dock);
-  border: 1px solid var(--border-strong);
-  border-radius: 22px;
-  padding: 5px;
-  box-shadow: 0 10px 25px #0002;
+  border-top: 1px solid var(--border-soft);
+  padding: var(--dock-padding, 5px) 10px
+    calc(
+      var(--dock-padding, 5px) +
+        max(env(safe-area-inset-bottom, 0px), var(--native-bottom, 0px))
+    );
+  z-index: 2;
 }
 body[data-calendar] nav button {
   color: var(--text-muted);
@@ -264,9 +267,9 @@ body[data-calendar] button:disabled {
   opacity: 0.4;
   cursor: default;
 }
-@media (max-width: 480px) {
+@media (max-width: 480px), (pointer: coarse) and (max-height: 480px) {
   body[data-calendar] {
-    padding: 0;
+    padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
     background: var(--bg-app);
   }
   body[data-calendar] main {
@@ -600,19 +603,18 @@ body[data-calendar] button:disabled {
   .lunar-footer {
     padding-block: 8px;
   }
-  body[data-calendar] section {
+  body[data-calendar] main > section {
     gap: 7px;
   }
 }
 @container calendar (max-height: 793px) {
   body[data-calendar] header {
-    padding-block: 7px;
+    padding-block: max(7px, env(safe-area-inset-top)) 7px;
   }
   body[data-calendar] nav {
-    padding: 3px;
-    margin-bottom: max(6px, env(safe-area-inset-bottom));
+    --dock-padding: 3px;
   }
-  body[data-calendar] section {
+  body[data-calendar] main > section {
     padding-bottom: 7px;
     gap: 7px;
   }
@@ -657,7 +659,7 @@ body[data-calendar] button:disabled {
   }
 }
 @container calendar (max-height: 722px) {
-  body[data-calendar] section {
+  body[data-calendar] main > section {
     gap: 6px;
   }
   .day-picker {
@@ -702,9 +704,9 @@ body[data-calendar] button:disabled {
 }
 @container calendar (max-height: 656px) {
   body[data-calendar] header {
-    padding-block: 5px;
+    padding-block: max(5px, env(safe-area-inset-top)) 5px;
   }
-  body[data-calendar] section {
+  body[data-calendar] main > section {
     gap: 5px;
     padding-bottom: 5px;
   }

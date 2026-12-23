@@ -3,7 +3,6 @@ import {
   chartStats,
   quickMenu,
   gridOrder,
-  applyTheme,
   chartHeader,
   compass,
   filters,
@@ -249,6 +248,7 @@ function result({ c, date, different }) {
 
 let draft = {};
 export function showChart(view) {
+  const scroller = view.closest("section");
   const $ = (selector) => view.querySelector(selector);
   view.innerHTML = `<div class="birthPage">
     <div class="birthPanel panel">
@@ -272,7 +272,6 @@ export function showChart(view) {
 <button class="action" type="submit">Xem lá số</button><div role="alert" class="red"></div></form>
 </div><p class="birthSource">Lá số được lập ngay trên thiết bị.</p></div>
 <div id="chart" hidden></div>`;
-  applyTheme(view);
   const form = $("form"),
     out = $("#chart");
   for (const [k, v] of Object.entries(draft)) form.elements[k].value = v;
@@ -302,7 +301,6 @@ export function showChart(view) {
       $(".owner").textContent = name ? " · " + name : "";
       $(".birthPage").hidden = true;
       out.hidden = false;
-      applyTheme(view);
       const dialog = $("#explain"),
         card = $(".readingCard"),
         host = $("#readerHost");
@@ -358,22 +356,19 @@ export function showChart(view) {
         if (dialog.open) {
           $("#dismiss").focus({ preventScroll: true });
           dialog.scrollTop = scroll;
-        } else if (page.top != null) window.scrollTo(0, page.top);
+        } else if (page.top != null) scroller.scrollTo(0, page.top);
         else if (host.getBoundingClientRect().top < 0)
           host.scrollIntoView({ block: "start" });
       }
       function navigate(page) {
-        if (
-          !dialog.open &&
-          (window.matchMedia("(max-width: 1000px)").matches || $("#map").open)
-        ) {
+        if (!dialog.open && (scroller.clientWidth <= 1000 || $("#map").open)) {
           trail.length = 0;
           dialog.append(card);
           dialog.showModal();
         } else if (current) {
           trail.push({
             ...current,
-            top: window.scrollY,
+            top: scroller.scrollTop,
             scroll: dialog.scrollTop,
             opened: Array.from(card.querySelectorAll("details"), (el, i) =>
               el.open ? i : -1,
@@ -387,7 +382,7 @@ export function showChart(view) {
         trail.length = 0;
         previous.hidden = true;
         host.append(card);
-        show({ top: window.scrollY });
+        show({ top: scroller.scrollTop });
       };
       previous.onclick = () => show(trail.pop());
       $("#dismiss").onclick = () => dialog.close();
@@ -452,20 +447,23 @@ export function showChart(view) {
             Math.max(0, (host.clientWidth - frame.offsetWidth * ratio) / 2) +
             "px";
       }
-      const navHeight = document.querySelector("main > nav");
+
       function layout() {
         const reserved =
-          container.getBoundingClientRect().top +
-          window.scrollY +
-          navHeight.offsetHeight +
-          10;
-        container.style.setProperty("--reserved", Math.ceil(reserved) + "px");
+          container.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top +
+          scroller.scrollTop +
+          8;
+        container.style.setProperty(
+          "--board-limit",
+          Math.max(125, scroller.clientHeight - reserved) + "px",
+        );
         fit(container, 1);
         fit(pan, factor);
       }
       observer = new ResizeObserver(layout);
       observer.observe(container);
-      observer.observe(navHeight);
+      observer.observe(scroller);
       observer.observe($(".chartHeader"));
       observer.observe(container.firstElementChild);
       observer.observe(pan);
@@ -491,10 +489,10 @@ export function showChart(view) {
       $("#close").onclick = () => $("#map").close();
       $("#edit").onclick = () => {
         reset();
-        window.scrollTo(0, 0);
+        scroller.scrollTo(0, 0);
         form.elements.fullName.focus({ preventScroll: true });
       };
-      window.scrollTo(0, 0);
+      scroller.scrollTo(0, 0);
     } catch (err) {
       reset();
       $("[role=alert]").textContent = err.message;
@@ -502,6 +500,5 @@ export function showChart(view) {
   };
   return () => {
     observer?.disconnect();
-    delete document.body.dataset.theme;
   };
 }

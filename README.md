@@ -37,14 +37,17 @@ Mở [http://localhost:3000](http://localhost:3000). Sau khi sửa mã giao di�
 
 ## Danh mục Tử vi
 
+Lịch và Tử vi dùng cùng nút sáng/tối, phông chữ và thanh điều hướng. Trên điện thoại, nền thanh điều hướng chạm đáy màn hình. Các nút chừa khoảng trống cho vùng cử chỉ của hệ điều hành.
+
+Năm mẫu HTML được cung cấp cho dự án gồm 12 cung hoàng đạo, 12 con giáp, Bài Tarot, Bói quẻ Khổng Minh và Bản đồ sao cá nhân. Nội dung, biểu tượng và hình vẽ được đóng gói trong `src/content/`, `src/ritual-art.js` và `src/sky-reading.js`. Năm mục này dùng được ngoại tuyến trên Expo Go sau khi tải ứng dụng. Web cần tải trang trước. Không tải mã từ các file mẫu hay mở trang ngoài khi sử dụng.
+
 - **Phương Tây** gồm Tử vi hằng ngày, 12 cung hoàng đạo, Thần số học, Bài Tarot và Bản đồ sao cá nhân.
 - **Phương Đông** gồm Tử vi hằng ngày, 12 con giáp, Lá số tử vi và Bói quẻ Khổng Minh.
-- **12 cung hoàng đạo** và **12 con giáp** là hai thư viện 24 bài viết trong `src/sign-articles.js`. Chọn tên để đọc về tính cách, công việc và các mối quan hệ. Khoảng ngày của cung Mặt Trời có thể xê dịch theo năm và giờ. Con giáp Việt Nam dùng năm âm lịch, đổi ở Tết. Hai thư viện hoạt động ngoại tuyến và không cần nhập ngày sinh.
+- **12 cung hoàng đạo** và **12 con giáp** gồm 24 bài viết. Chọn tên để xem biểu tượng, thơ, tính cách, tình cảm, công việc, tài lộc và lời khuyên. Khoảng ngày của cung Mặt Trời có thể xê dịch theo năm và giờ. Con giáp Việt Nam dùng năm âm lịch, đổi ở Tết. Hai thư viện hoạt động ngoại tuyến và không cần nhập ngày sinh.
 - **Thần số học** theo quy ước Pythagoras trong `src/profiles.js`. Ngày sinh dương lịch cho ba chỉ số. Nhập thêm tên để tính Sứ mệnh, Linh hồn và Nhân cách nếu có các nhóm chữ tương ứng. Bỏ dấu, quy Đ về D, coi Y là nguyên âm, dùng A–Z lần lượt 1–9. Cộng các chữ số, giữ 11, 22, 33 trừ năm cá nhân.
-- **Tarot** có 22 lá Ẩn chính và 56 lá Ẩn phụ theo thứ tự Rider–Waite–Smith. Chọn trải một hoặc ba lá, có thể bật chiều ngược. Hình ký hiệu và lời gợi ý trong `src/cards.js` do ứng dụng biên soạn.
-- **Bản đồ sao cá nhân** dùng [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) tính kinh độ hoàng đạo địa tâm của 10 thiên thể. Tính cung Mọc và Thiên Đỉnh từ tọa độ, giờ sao và độ nghiêng hoàng đạo, dùng hệ nhiệt đới và nhà nguyên cung. Năm góc 0°, 60°, 90°, 120°, 180° lấy sai số tối đa 5°. Nhập giờ địa phương và độ lệch UTC tại thời điểm sinh, ứng dụng không tự tra lịch sử múi giờ. Tọa độ thành phố là số gần đúng. Trong `destiny.test.js`, đối chiếu mẫu 06/06/1993 lúc 12 giờ Hà Nội (UTC+7) với Swiss Ephemeris qua `calc_ut` và `houses`. Dung sai 0,01° áp dụng cho mẫu này.
-- **Quẻ Khổng Minh** cho gieo ngẫu nhiên hoặc nhập số 1–384. Quẻ gốc, hào động và quẻ biến được vẽ từ 64 quẻ theo thứ tự Văn Vương. Tham khảo số và tên cặp quẻ trong [bảng 384 quẻ](https://github.com/Kagurazaka135/dify-plugin-cyber-oracle/blob/master/data/zhuge_qian.json). Lời Việt là gợi ý biên soạn theo chủ đề quẻ, vị trí hào động và hướng chuyển. Ứng dụng không dùng các bài thơ hoặc lời phán trong bảng tham khảo.
-- Bảng cặp quẻ có dị bản. `src/oracle.js` chuẩn hóa các tên viết khác nhau. Với sáu mục chưa khớp, ứng dụng suy ra cặp còn thiếu theo quy ước mỗi quẻ gốc đủ sáu hào, mỗi lần chỉ đổi một hào. Đó là số 48 Đại Quá → Cấu, 169 Nhu → Tỉnh, 176 Tấn → Lữ, 226 Thăng → Tỉnh, 300 Đại Súc → Tiểu Súc và 330 Khảm → Tỉnh. Đây là lựa chọn biên soạn của ứng dụng. Kiểm thử xác nhận cấu trúc, không xác thực một bản cổ duy nhất.
+- **Tarot** có 22 lá Ẩn chính và 56 lá Ẩn phụ theo thứ tự Rider–Waite–Smith. Chọn trải một hoặc ba lá, có thể bật chiều ngược. Mỗi lá có thơ và hai bộ lời giải theo chiều xuôi, ngược về tổng quan, tình cảm, công việc và tài chính. Theo mẫu, mỗi lá Ẩn chính có một hình riêng, các lá Ẩn phụ dùng chung hình theo bộ.
+- **Bản đồ sao cá nhân** hiển thị vòng sao, các vị trí, góc hợp và luận giải 12 nhà theo mẫu. Ứng dụng dùng [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) tính kinh độ hoàng đạo địa tâm của 10 thiên thể. Tính cung Mọc và Thiên Đỉnh từ tọa độ, giờ sao và độ nghiêng hoàng đạo, dùng hệ nhiệt đới và nhà nguyên cung. Năm góc 0°, 60°, 90°, 120°, 180° lấy sai số tối đa 5°. Nhập giờ địa phương và độ lệch UTC tại thời điểm sinh, ứng dụng không tự tra lịch sử múi giờ. Tọa độ thành phố là số gần đúng. Trong `destiny.test.js`, đối chiếu mẫu 06/06/1993 lúc 12 giờ Hà Nội (UTC+7) với Swiss Ephemeris qua `calc_ut` và `houses`. Dung sai 0,01° áp dụng cho mẫu này.
+- **Quẻ Khổng Minh** cho gieo ngẫu nhiên hoặc nhập số 1–384. Mỗi quẻ có thơ, lời khuyên và bốn phần luận về công danh, tài lộc, tình duyên và xuất hành. Số quẻ theo mẫu mới, mỗi nhóm sáu số liên tiếp ứng với sáu hào từ dưới lên của một quẻ gốc. Ứng dụng đảo hào động để xác định quẻ biến. Ví dụ quẻ số 1 là Thuần Càn, hào 1 động, biến thành Thiên Phong Cấu. Khi tra lại số đã xem ở bản cũ, bạn có thể gặp quẻ khác do đổi bảng đánh số.
 
 ## Bản tin hằng ngày và hằng tuần
 
@@ -116,11 +119,11 @@ Riêng Hóa Khoa, [Sao.py dòng 192](https://github.com/doanguyen/lasotuvi/blob/
 
 ## Giao diện Thiên Bàn
 
-Mở **Tử vi → Tử vi phương Đông → Lá số tử vi**, nhập dữ liệu rồi chọn **Xem lá số**. Chọn **Tuỳ chọn** để mở các công cụ trình bày. Chuyển giữa Huyền Mực và Cổ Thư, bật hoặc tắt đường tam hợp và xung chiếu, thu gọn phụ tinh, chọn dạng thẻ, phóng to hoặc in một trang A4. Giao diện ghi nhớ lựa chọn sáng, tối trong trình duyệt. Nút **Sửa thông tin** giữ các ô đã nhập.
+Mở **Tử vi → Tử vi phương Đông → Lá số tử vi**, nhập dữ liệu rồi chọn **Xem lá số**. Chọn **Tuỳ chọn** để mở các công cụ trình bày. Bạn có thể bật hoặc tắt đường tam hợp và xung chiếu, thu gọn phụ tinh, chọn dạng thẻ, phóng to hoặc in một trang A4. Lá số theo chế độ sáng hoặc tối đã chọn trên lịch. Nút **Sửa thông tin** giữ các ô đã nhập.
 
 - Bấm ô giữa để đọc tổng quan. Chọn cung hoặc nút chọn nhanh để xem điểm sáng, điều cần lưu ý và lời khuyên. Chọn mốc tuổi để xem đại vận, chọn năm trong đại vận hoặc bấm **Vận năm** để xem chi tiết. Trên điện thoại, phần đọc mở trong hộp thoại.
 - Chọn một hành để làm nổi các sao tương ứng, chọn lại để bỏ lọc. Tỷ lệ đếm số sao trên cả 12 cung, gồm Tứ Hóa, trừ vòng Tràng Sinh. Đây là thống kê số lượng, không phải thước đo vận may.
-- Phần trình bày dựa trên mẫu HTML người dùng cung cấp. Dữ liệu mẫu và 12 bài viết cố định của file không được đưa vào ứng dụng.
+- Lá số dùng bố cục từ mẫu Thiên Bàn. Dữ liệu sinh và phần luận 12 cung được tạo theo thông tin bạn nhập.
 
 ## Luận giải trên thiết bị
 

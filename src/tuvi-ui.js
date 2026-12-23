@@ -12,34 +12,6 @@ const icons = {
   layout: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <rect x="3" y="3" width="7" height="7"></rect> <rect x="14" y="3" width="7" height="7"></rect> <rect x="14" y="14" width="7" height="7"></rect> <rect x="3" y="14" width="7" height="7"></rect> </svg>`,
   print: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <polyline points="6 9 6 2 18 2 18 9"></polyline> <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path> <rect x="6" y="14" width="12" height="8"></rect> </svg>`,
 };
-export const themeButton =
-  '<button type="button" class="uiBtn" data-theme-toggle></button>';
-let theme;
-export function applyTheme(view, toggle = false) {
-  if (!theme) {
-    try {
-      theme = localStorage.getItem("tuvi_theme_v3");
-    } catch {}
-    if (theme !== "light") theme = "dark";
-  }
-  if (toggle) {
-    theme = theme === "dark" ? "light" : "dark";
-    try {
-      localStorage.setItem("tuvi_theme_v3", theme);
-    } catch {}
-  }
-  document.body.dataset.theme = theme;
-  for (const btn of view.querySelectorAll("[data-theme-toggle]")) {
-    btn.innerHTML =
-      theme === "dark" ? "☀ <span>Cổ Thư</span>" : "☾ <span>Huyền Mực</span>";
-    btn.title =
-      theme === "dark"
-        ? "Chuyển sang giao diện sáng"
-        : "Chuyển sang giao diện tối";
-    btn.onclick = () => applyTheme(view, true);
-  }
-}
-
 export function chartHeader(c) {
   const life = c.palaces[c.lifePalace],
     body = c.palaces[c.bodyPalace];

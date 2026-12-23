@@ -66,8 +66,7 @@ function go(n, s = date) {
   date = s;
   page = n;
   view.dataset.page = n;
-  if (n === 2) delete document.body.dataset.calendar;
-  else applyCalendarTheme(date, !!data.dark);
+  applyCalendarTheme(date, !!data.dark);
   for (const button of document.querySelectorAll("nav button")) {
     const active = (n === 5 ? 0 : n) === +button.dataset.tab;
     button.classList.toggle("active", active);

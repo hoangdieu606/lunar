@@ -131,51 +131,30 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-body[data-theme] {
-  --font-sans: "Be Vietnam Pro", "Inter Variable", system-ui, sans-serif;
-  --font-serif: "Noto Serif Variable", Georgia, serif;
-}
-
-/* Giao diện: Cổ Thư (Silk Parchment — Signature Light) */
-body[data-theme] {
-  --bg-page: #f4eee1;
-  --bg-ambient:
-    radial-gradient(
-      circle at 14% 8%,
-      rgba(181, 56, 46, 0.055),
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 86% 90%,
-      rgba(168, 120, 44, 0.09),
-      transparent 44%
-    ),
-    linear-gradient(180deg, #f8f3e8 0%, #ebe1cc 100%);
-  --bg-board: #fdfaf2;
-  --bg-palace: #fdfaf2;
-  --bg-palace-hover: #f7eedb;
-  --bg-palace-selected: linear-gradient(155deg, #faecc5 0%, #fdfaf2 72%);
-  --bg-palace-related: rgba(168, 120, 44, 0.085);
-  --bg-center: radial-gradient(
-    circle at center,
-    #fffdf8 0%,
-    #f6eddc 78%,
-    #efe3cb 100%
+.destiny {
+  --bg-board: var(--bg-card);
+  --bg-palace: var(--bg-card);
+  --bg-palace-hover: var(--bg-card-soft);
+  --bg-palace-selected: linear-gradient(
+    150deg,
+    var(--gold-soft),
+    var(--bg-card) 85%
   );
-  --bg-center-card: rgba(253, 250, 242, 0.94);
-  --bg-panel: #fdfaf2;
-  --bg-soft: rgba(90, 68, 38, 0.045);
-  --bg-chip: rgba(74, 58, 35, 0.055);
-  --bg-chip-hover: rgba(181, 56, 46, 0.09);
-  --border-outer: #b59868;
-  --border-cell: #ddd0b3;
-  --border-divider: rgba(120, 96, 62, 0.16);
-  --border-active: #ab7826;
-  --text-primary: #221b13;
-  --text-secondary: #4a3f31;
-  --text-muted: #786955;
-  --gold: #8a5e19;
-  --gold-soft: rgba(138, 94, 25, 0.12);
+  --bg-palace-related: var(--gold-soft);
+  --bg-center: var(--bg-card-soft);
+  --bg-center-card: var(--bg-card);
+  --bg-panel: var(--bg-card);
+  --bg-soft: var(--bg-card-soft);
+  --bg-chip: var(--bg-card-soft);
+  --bg-chip-hover: var(--jade-soft);
+  --border-outer: var(--border-strong);
+  --border-cell: var(--border-soft);
+  --border-divider: var(--border-soft);
+  --border-active: var(--gold);
+  --text-secondary: var(--text-body);
+  --shadow-board: var(--shadow-card);
+  --shadow-panel: var(--shadow-card);
+  --shadow-selected: inset 0 0 0 1px var(--gold);
   --seal-bg: #b5382e;
   --seal-text: #fffaf4;
   --pos-bg: rgba(21, 128, 61, 0.075);
@@ -190,65 +169,14 @@ body[data-theme] {
   --line-tamhop: rgba(168, 120, 38, 0.56);
   --line-xung: rgba(185, 56, 48, 0.54);
   --ring-color: rgba(138, 94, 25, 0.12);
-  --shadow-board:
-    0 22px 54px rgba(69, 51, 24, 0.13), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
-  --shadow-panel: 0 14px 34px rgba(69, 51, 24, 0.09);
-  --shadow-selected:
-    inset 0 0 0 1.5px #ab7826, 0 0 18px rgba(171, 120, 38, 0.16);
-
-  /* Ngũ Hành (Sáng) — Hành Thủy xanh dương đồng bộ với giao diện tối */
   --el-kim: #64748b;
   --el-moc: #15803d;
   --el-thuy: #006ca2;
   --el-hoa: #bb3026;
   --el-tho: #b45309;
 }
-
 @media screen {
-  /* Giao diện: Huyền Mực (Midnight Ink — Signature Dark) */
-  body[data-theme="dark"] {
-    --bg-page: #090c12;
-    --bg-ambient:
-      radial-gradient(
-        circle at 12% 8%,
-        rgba(226, 190, 112, 0.095),
-        transparent 40%
-      ),
-      radial-gradient(
-        circle at 88% 90%,
-        rgba(200, 75, 62, 0.09),
-        transparent 40%
-      ),
-      linear-gradient(180deg, #090c12 0%, #0f141e 100%);
-    --bg-board: #101520;
-    --bg-palace: #131a27;
-    --bg-palace-hover: #1a2335;
-    --bg-palace-selected: linear-gradient(
-      155deg,
-      rgba(226, 190, 112, 0.18) 0%,
-      rgba(19, 26, 39, 0.98) 68%
-    );
-    --bg-palace-related: rgba(226, 190, 112, 0.07);
-    --bg-center: radial-gradient(
-      circle at center,
-      #1b2436 0%,
-      #111723 74%,
-      #0e131d 100%
-    );
-    --bg-center-card: rgba(14, 19, 30, 0.92);
-    --bg-panel: #121825;
-    --bg-soft: rgba(255, 255, 255, 0.038);
-    --bg-chip: rgba(255, 255, 255, 0.05);
-    --bg-chip-hover: rgba(226, 190, 112, 0.15);
-    --border-outer: rgba(226, 190, 112, 0.5);
-    --border-cell: rgba(226, 190, 112, 0.17);
-    --border-divider: rgba(255, 255, 255, 0.085);
-    --border-active: #e2be70;
-    --text-primary: #f6f0e3;
-    --text-secondary: #c4cbd8;
-    --text-muted: #a0aabd;
-    --gold: #e2be70;
-    --gold-soft: rgba(226, 190, 112, 0.15);
+  body[data-calendar="dark"] .destiny {
     --seal-bg: #bf3f34;
     --seal-text: #fff8f2;
     --pos-bg: rgba(74, 222, 128, 0.1);
@@ -263,13 +191,6 @@ body[data-theme] {
     --line-tamhop: rgba(226, 190, 112, 0.62);
     --line-xung: rgba(244, 114, 114, 0.68);
     --ring-color: rgba(226, 190, 112, 0.095);
-    --shadow-board:
-      0 26px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(226, 190, 112, 0.18);
-    --shadow-panel: 0 16px 40px rgba(0, 0, 0, 0.28);
-    --shadow-selected:
-      inset 0 0 0 1.5px #e2be70, 0 0 24px rgba(226, 190, 112, 0.16);
-
-    /* Ngũ Hành (Tối) */
     --el-kim: #cbd5e1;
     --el-moc: #4ade80;
     --el-thuy: #38bdf8;
@@ -277,74 +198,18 @@ body[data-theme] {
     --el-tho: #f5b951;
   }
 }
-
-body[data-theme] {
-  background: var(--bg-ambient) fixed;
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-}
-@media screen {
-  body[data-theme="dark"] {
-    color-scheme: dark;
-  }
-}
-body[data-theme] main {
-  max-width: 1440px;
-  background: none;
-}
-body[data-theme] main > header {
-  display: none;
-}
-body[data-theme] section {
-  padding: 16px 24px 22px;
-  min-width: 0;
-  touch-action: pan-y pinch-zoom;
-}
-body[data-theme] [hidden] {
+[hidden] {
   display: none !important;
 }
-body[data-theme] nav {
-  border-color: var(--border-cell);
-  background: var(--bg-panel);
-  z-index: 10;
-  justify-content: center;
-}
-body[data-theme] nav button {
-  max-width: 130px;
-  color: var(--text-muted);
-}
-body[data-theme] nav .active,
-body[data-theme] a,
-body[data-theme] details[open] > summary {
-  color: var(--gold);
-}
-body[data-theme] .red {
-  color: var(--warn-text);
-}
-body[data-theme] button:hover {
-  background-color: var(--bg-chip-hover);
-}
-body[data-theme] :focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 1px;
-}
-body[data-theme] details {
-  color: var(--text-secondary);
-  border-color: var(--border-divider);
-}
-body[data-theme] summary {
+.destiny summary {
   font-size: 13px;
 }
-body[data-theme] p,
-body[data-theme] label {
-  color: var(--text-secondary);
-}
-body[data-theme] h1,
-body[data-theme] h2 {
+.destiny :is(h1, h2, h3) {
   margin: 0;
-  font-family: var(--font-serif);
-  letter-spacing: 0.025em;
   overflow-wrap: anywhere;
+}
+.destiny :is(h1, h2) {
+  font-family: var(--font-serif);
 }
 .panel {
   background: var(--bg-panel);
@@ -549,16 +414,7 @@ body[data-theme] h2 {
 .pair {
   grid-template-columns: 1fr 1fr;
 }
-body[data-theme] .action {
-  background: var(--gold);
-  color: var(--bg-page);
-  font-weight: 700;
-  border-radius: 12px;
-  margin-bottom: 0;
-}
-body[data-theme] .action:hover {
-  filter: brightness(1.08);
-}
+
 .birthSource {
   margin-top: 12px;
   border: 0;
@@ -1268,7 +1124,7 @@ body[data-theme] .action:hover {
   margin: auto;
 }
 /* Mobile and tablet layout */
-@media (max-width: 1200px) {
+@container calendar (max-width: 1200px) {
   .chartWorkspace {
     grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   }
@@ -1282,13 +1138,7 @@ body[data-theme] .action:hover {
     grid-template-columns: 1.45fr 1fr;
   }
 }
-@media (max-width: 1000px) {
-  body[data-theme] main {
-    max-width: 860px;
-  }
-  body[data-theme] section {
-    padding: 12px;
-  }
+@container calendar (max-width: 1000px) {
   .chartWorkspace {
     display: block;
   }
@@ -1303,7 +1153,7 @@ body[data-theme] .action:hover {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .viewport {
-    max-height: max(125px, calc(100dvh - var(--reserved, 240px)));
+    max-height: var(--board-limit, 60dvh);
     box-shadow: none;
     border-radius: 0;
   }
@@ -1349,10 +1199,7 @@ body[data-theme] .action:hover {
     font-size: 14px;
   }
 }
-@media (max-width: 630px) {
-  body[data-theme] section {
-    padding: 10px 8px;
-  }
+@container calendar (max-width: 630px) {
   .chartStats {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -1533,18 +1380,29 @@ body[data-theme] .action:hover {
   margin: 10mm;
 }
 @media print {
-  body[data-theme] {
+  body[data-calendar] {
+    height: auto;
+    display: block;
     print-color-adjust: exact;
     background: white;
   }
-  body[data-theme] main,
-  body[data-theme] section {
+  body[data-calendar] main,
+  body[data-calendar] section {
+    container-type: normal;
+    overflow: visible;
+    height: auto;
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: white;
     display: block;
     min-height: 0;
     margin: 0;
     padding: 0;
   }
-  body[data-theme] nav,
+  body[data-calendar] nav,
+  body[data-calendar] header,
   .chartTools,
   .chartWorkspace aside,
   .chartStats,
@@ -1598,7 +1456,7 @@ body[data-theme] .action:hover {
 .centerCard {
   backdrop-filter: blur(5px);
 }
-@media (max-width: 630px) {
+@container calendar (max-width: 630px) {
   .chartTools #edit {
     grid-column: span 2;
   }

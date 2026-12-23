@@ -1,83 +1,10 @@
 import { birthInstant } from "./birth-sky.js";
-export const animals = [
-  [
-    "Tý",
-    "Chuột",
-    "Nhanh trí",
-    "Bạn thường nhận ra cơ hội từ những chi tiết nhỏ. Chọn một cơ hội đáng theo đuổi để tránh phân tán sức lực.",
-  ],
-  [
-    "Sửu",
-    "Trâu",
-    "Bền bỉ",
-    "Bạn dễ tạo niềm tin bằng việc giữ lời. Khi kế hoạch thay đổi, hãy hỏi xem mục tiêu cũ còn phù hợp không.",
-  ],
-  [
-    "Dần",
-    "Hổ",
-    "Can đảm",
-    "Bạn sẵn lòng nhận việc khó. Mời người khác cùng góp ý sẽ giúp bạn nhìn thấy những rủi ro còn khuất.",
-  ],
-  [
-    "Mão",
-    "Mèo",
-    "Tinh tế",
-    "Bạn nhạy với bầu không khí xung quanh. Hãy nói ra điều mình muốn trước khi tìm cách chiều lòng mọi người.",
-  ],
-  [
-    "Thìn",
-    "Rồng",
-    "Có tầm nhìn",
-    "Bạn hứng thú với những dự định lớn. Chọn một mốc nhỏ ngay tuần này để biến mong muốn thành hành động.",
-  ],
-  [
-    "Tỵ",
-    "Rắn",
-    "Sâu sắc",
-    "Bạn thường suy nghĩ kỹ trước khi chia sẻ. Giải thích một phần lý do của mình có thể giúp người khác đồng hành.",
-  ],
-  [
-    "Ngọ",
-    "Ngựa",
-    "Yêu tự do",
-    "Thay đổi môi trường dễ đem lại cho bạn cảm hứng. Chừa một khoảng nghỉ sau mỗi chuyến đi hay dự án mới.",
-  ],
-  [
-    "Mùi",
-    "Dê",
-    "Chu đáo",
-    "Bạn để ý những nhu cầu ít được nói ra. Một câu hỏi đúng lúc giúp bạn biết sự hỗ trợ nào thật sự cần thiết.",
-  ],
-  [
-    "Thân",
-    "Khỉ",
-    "Ứng biến",
-    "Bạn nhanh chóng nghĩ ra cách làm khác khi gặp trở ngại. Ghi lại kết quả của từng lần thử để khỏi lặp việc.",
-  ],
-  [
-    "Dậu",
-    "Gà",
-    "Chỉn chu",
-    "Bạn coi trọng nề nếp và chất lượng. Khi góp ý, hãy bắt đầu từ điều đáng giữ trước khi nói đến lỗi cần sửa.",
-  ],
-  [
-    "Tuất",
-    "Chó",
-    "Trọng nghĩa",
-    "Bạn thường đứng về phía người mình tin cậy. Dành thời gian nghe cả hai phía khi giải quyết bất đồng.",
-  ],
-  [
-    "Hợi",
-    "Lợn",
-    "Rộng lòng",
-    "Bạn dễ tạo cảm giác gần gũi và thoải mái. Đặt giới hạn cho những lời nhờ để có thể giúp đỡ lâu dài.",
-  ],
-].map(([name, animal, quality, description]) => ({
-  name,
-  animal,
-  quality,
-  description,
+import zodiac from "./content/animals.json" with { type: "json" };
+export const animals = zodiac.map(({ name_vi, animal_vi }) => ({
+  name: name_vi,
+  animal: animal_vi,
 }));
+
 export const numberTraits = {
   1: [
     "Tiên phong",
