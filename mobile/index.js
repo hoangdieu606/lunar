@@ -16,6 +16,7 @@ import {
 } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { schedule } from "./alarms.mjs";
+import { loadPublicFeed } from "./feed.mjs";
 import html from "./calendar.generated";
 
 Notifications.setNotificationHandler({
@@ -30,7 +31,7 @@ Notifications.setNotificationHandler({
 // Stable storage origin for local reminders. The document itself is bundled.
 const source = { html, baseUrl: "https://lich-viet.invalid/" };
 
-// Optional public feed only. Never put a provider key in Expo.
+// Optional override for a self-hosted feed.
 const feedHost = process.env.EXPO_PUBLIC_FORECAST_ORIGIN;
 function App() {
   return (
@@ -92,13 +93,11 @@ function Calendar() {
       );
       return;
     }
-    if (message !== "van" || !feedHost?.startsWith("https://")) return;
+    if (message !== "van") return;
     try {
-      const res = await fetch(feedHost.replace(/\/$/, "") + "/van.json", {
-        credentials: "omit",
-      });
-      if (res.status !== 200) return;
-      const data = JSON.stringify(await res.json());
+      const result = await loadPublicFeed(feedHost);
+      if (!result) return;
+      const data = JSON.stringify(result);
       web.current?.injectJavaScript(
         `window.dispatchEvent(new CustomEvent("van",{detail:JSON.parse(${JSON.stringify(data)})}));true;`,
       );

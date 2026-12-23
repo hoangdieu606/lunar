@@ -167,7 +167,7 @@ test("Ưu tiên lễ đúng ngày, ngày thường hiển thị Nên làm thay c
     ["Nhắc lịch", "Sinh nhật"],
   ]);
   assert.match(dayContent(info(day), list.length), /<strong>\+1<\/strong>/);
-  for (const s of ["2026-12-23", "2026-12-24", "2026-12-26", max]) {
+  for (const s of ["2026-12-24", "2026-12-26", max]) {
     const html = dayContent(info(s));
     assert.match(html, /Nên làm/);
     assert.doesNotMatch(html, /Sắp tới/);
@@ -177,6 +177,39 @@ test("Ưu tiên lễ đúng ngày, ngày thường hiển thị Nên làm thay c
     /Cúng tế, Xuất hành, Khai trương/,
   );
   assert.match(dayContent(info("2026-12-28")), /Không có việc nổi bật/);
+});
+
+test("Rằm và mùng 1 tự hiện trước Nên làm, kể cả tháng nhuận và khi tắt chuông", () => {
+  for (const [s, title] of [
+    ["2026-12-23", "Ngày Rằm 15/11 âm lịch"],
+    ["2026-12-09", "Mùng 1 tháng 11 âm lịch"],
+    ["2025-08-08", "Ngày Rằm 15/6 nhuận âm lịch"],
+    ["2025-07-25", "Mùng 1 tháng 6 nhuận âm lịch"],
+  ]) {
+    const html = dayContent(info(s));
+    assert.ok(html.includes(title));
+    assert.doesNotMatch(html, /Nên làm|Chặt cây/);
+    const l = lunar(s);
+    const notices = dayNotices(s, l, []);
+    assert.equal(notices[0][1], title);
+    assert.deepEqual(
+      dayNotices(s, l, [
+        { title: "Chuông", monthly: true, day: l.day, cat: "lunar" },
+      ]),
+      notices,
+    );
+    assert.deepEqual(dayNotices(s, l, [{ title: "Giỗ", date: s }]).at(-1), [
+      "Nhắc lịch",
+      "Giỗ",
+    ]);
+  }
+  assert.deepEqual(dayNotices("2026-03-03", lunar("2026-03-03"), []), [
+    ["03/03", "Rằm tháng Giêng"],
+  ]);
+  assert.deepEqual(
+    dayNotices("2026-09-25", lunar("2026-09-25"), []).map((r) => r[1]),
+    ["Tết Trung thu", "Ngày Rằm 15/8 âm lịch"],
+  );
 });
 
 test("Lịch tháng chuyển đúng ngày cuối tháng và các năm nhuận", () => {

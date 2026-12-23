@@ -59,10 +59,18 @@ function explainQuote(view, quote) {
 }
 
 const shortDate = (s) => s.slice(8) + "/" + s.slice(5, 7);
-const holidaysOn = (s) => holidays(+s.slice(0, 4)).get(s) || [];
+function occasions(s, l) {
+  const titles = holidays(+s.slice(0, 4)).get(s) || [];
+  const month = l.month + (l.leap ? " nhuận" : "");
+  if (l.day === 15 && !titles.includes("Rằm tháng Giêng"))
+    return [...titles, `Ngày Rằm 15/${month} âm lịch`];
+  if (l.day === 1 && !titles.includes("Tết Nguyên đán"))
+    return [...titles, `Mùng 1 tháng ${month} âm lịch`];
+  return titles;
+}
 
 function dayHighlight(data, noticeCount) {
-  const titles = holidaysOn(data.s);
+  const titles = occasions(data.s, data.l);
   if (titles.length) {
     const extra = (noticeCount ?? titles.length) - 1;
     return `<button type="button" id="day-holiday" aria-haspopup="dialog">
@@ -130,16 +138,12 @@ export function dayContent(data, noticeCount) {
 }
 
 export function dayNotices(s, l, events) {
-  const notices = holidaysOn(s).map((title) => [shortDate(s), title]);
+  const notices = occasions(s, l).map((title) => [shortDate(s), title]);
   const hasHoliday = notices.length > 0;
   for (const event of events) {
     if (occurs(event, s, l)) {
       // Ngày lễ đã có trong lịch, kể cả khi người dùng bật chuông cho ngày đó.
-      if (
-        !hasHoliday ||
-        !["holiday", "lunar"].includes(event.cat) ||
-        event.monthly
-      )
+      if (!hasHoliday || !["holiday", "lunar"].includes(event.cat))
         notices.push(["Nhắc lịch", event.title]);
     } else if (event.annual || event.solarAnnual || event.monthly)
       for (const n of event.cat ? [1] : [1, 7]) {

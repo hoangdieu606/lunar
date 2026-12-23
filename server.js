@@ -1,4 +1,6 @@
 import { createForecast } from "./server/forecast.js";
+import { cleanFeed } from "./src/forecast.js";
+import { loadPublicFeed } from "./mobile/feed.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -18,6 +20,30 @@ function send(res, status, body = "", type = "text/plain") {
   });
   res.end(body);
 }
+// Keep the web client same-origin. Concurrent visitors share one public JSON fetch.
+export function githubFeed(fallback, load = loadPublicFeed) {
+  let pending,
+    expires = 0,
+    data;
+  return {
+    async read() {
+      if (Date.now() >= expires) {
+        pending ??= load()
+          .then((raw) => {
+            const next = cleanFeed(raw);
+            if (Object.keys(next).length) data = next;
+          })
+          .catch(() => {})
+          .finally(() => {
+            expires = Date.now() + (data ? 300000 : 60000);
+            pending = undefined;
+          });
+        await pending;
+      }
+      return data ?? fallback.read();
+    },
+  };
+}
 export function app(forecast) {
   return createServer(async (req, res) => {
     try {
@@ -25,7 +51,7 @@ export function app(forecast) {
       if (req.url === "/favicon.ico") return send(res, 204);
       const path = req.url.split("?")[0];
       if (path === "/van.json") {
-        const data = forecast?.read();
+        const data = await forecast?.read();
         if (!data || !Object.keys(data).length) return send(res, 204);
         res.writeHead(200, {
           "Content-Type": "application/json; charset=utf-8",
@@ -60,7 +86,11 @@ if (
         "Không đọc được bản tin. Lịch vẫn chạy với nội dung có sẵn.",
       ),
     );
-  const server = app(forecast);
+  const server = app(
+    process.env.GEMINI_API_KEY && process.env.GEMINI_MODEL
+      ? forecast
+      : githubFeed(forecast),
+  );
   if (stop) server.once("close", stop);
   server.listen(port, "0.0.0.0", () =>
     console.log("Lịch Việt · http://localhost:" + port),

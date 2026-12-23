@@ -17,6 +17,59 @@ export function validLine(line) {
   );
 }
 
+export const topics = ["love", "career", "wealth", "health", "advice"];
+export const dailyRanges = ["day", "prev", "next"];
+
+// Only carry public reading fields through the server, device cache and UI.
+// Keep support for the original summary-only feeds.
+export function cleanBlock(block) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(block?.date) ||
+    !Array.isArray(block.values) ||
+    block.values.length !== 12 ||
+    !block.values.every(validLine)
+  )
+    return;
+  const values = block.values.map((line) => line.trim());
+  if (new Set(values).size !== 12) return;
+  const clean = { date: block.date, values };
+  if (block.sections !== undefined) {
+    if (!Array.isArray(block.sections) || block.sections.length !== 12) return;
+    const sections = [];
+    for (const row of block.sections) {
+      const entry = {};
+      for (const name of topics) {
+        const line = row?.[name];
+        if (!validLine(line)) return;
+        entry[name] = line.trim();
+      }
+      sections.push(entry);
+    }
+    clean.sections = sections;
+  }
+  return clean;
+}
+
+export function cleanFeed(feed) {
+  const clean = {};
+  for (const group of ["west", "east"]) {
+    for (const period of [...dailyRanges, "week"]) {
+      const block = cleanBlock(feed?.[group]?.[period]);
+      if (block) {
+        clean[group] ??= {};
+        clean[group][period] = block;
+      }
+    }
+  }
+  return clean;
+}
+
+export function dailyBlock(group, date) {
+  return dailyRanges
+    .map((range) => group?.[range])
+    .find((block) => block?.date === date);
+}
+
 const ideas = [
   [
     "Ưu tiên",
@@ -86,10 +139,10 @@ const ideas = [
 ];
 export function forecast(feed, group, index, date, weekly) {
   const start = weekly ? monday(date) : date;
-  const key = weekly ? "week" : "day";
-  const line = feed?.[group]?.[key]?.values?.[index];
-  if (feed?.[group]?.[key]?.date === start && validLine(line))
-    return { line, generated: true };
+  const block = weekly ? feed?.[group]?.week : dailyBlock(feed?.[group], start);
+  const line = block?.values?.[index];
+  if (block?.date === start && validLine(line))
+    return { line, generated: true, sections: block.sections?.[index] };
   const n = Date.parse(start) / DAY;
   const seed =
     (weekly ? Math.floor(n / 7) + 3 : n) + (group === "east" ? 7 : 0);

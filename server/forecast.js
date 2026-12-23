@@ -1,45 +1,74 @@
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { monday, validLine, vnDay } from "../src/forecast.js";
-import { signs } from "../src/birth-sky.js";
-import { animals } from "../src/profiles.js";
+import {
+  cleanBlock,
+  cleanFeed,
+  dailyBlock,
+  monday,
+  plus,
+  topics,
+  vnDay,
+} from "../src/forecast.js";
+import { SIGNS } from "../src/daily-west.js";
+import { ANIMALS } from "../src/daily-east.js";
 
 const categories = {
-  west: signs.map((x) => x.name),
-  east: animals.map((x) => x.name),
+  west: SIGNS.map((x) => x.name),
+  east: ANIMALS.map((x) => x.name),
 };
 const defaultDir = fileURLToPath(new URL("../data/forecast/", import.meta.url));
-const validValues = (rows) =>
-  Array.isArray(rows) &&
-  rows.length === 12 &&
-  rows.every(validLine) &&
-  new Set(rows.map((x) => x.trim())).size === 12;
+const readingFields = ["overview", ...topics];
+const readingSchema = {
+  type: "OBJECT",
+  properties: Object.fromEntries(
+    readingFields.map((k) => [k, { type: "STRING" }]),
+  ),
+  required: readingFields,
+};
 
-async function generate({ key, model, request }, group, date, needWeek) {
+async function generate({ key, model, request }, group, date, previous) {
   const names = categories[group];
-  const fields = ["name", "day", ...(needWeek ? ["week"] : [])];
+  const ranges = { day: date, next: plus(date, 1), week: monday(date) };
+  const result = {};
+  const yesterday = dailyBlock(previous, plus(date, -1));
+  if (yesterday) result.prev = yesterday;
+  // Carry forecasts forward so tomorrow's reading won't change at midnight.
+  for (const [range, start] of Object.entries(ranges)) {
+    const saved =
+      range === "week" ? previous?.week : dailyBlock(previous, start);
+    if (saved?.date === start && saved.sections) result[range] = saved;
+  }
+  const fields = Object.keys(ranges).filter((range) => !result[range]);
+  if (!fields.length) return result;
   const schema = {
     type: "ARRAY",
     minItems: 12,
     maxItems: 12,
     items: {
       type: "OBJECT",
-      properties: Object.fromEntries(
-        fields.map((k) => [k, { type: "STRING" }]),
-      ),
-      required: fields,
+      properties: {
+        name: { type: "STRING", enum: names },
+        ...Object.fromEntries(fields.map((k) => [k, readingSchema])),
+      },
+      required: ["name", ...fields],
     },
   };
-  const prompt = `Viết tử vi giải trí tiếng Việt cho ${group === "west" ? "12 cung hoàng đạo" : "12 con giáp"} theo đúng 12 tên sau, mỗi tên một lần: ${names.join(", ")}.
-    name là tên chính xác, day cho ngày ${date} theo giờ Việt Nam.${needWeek ? ` week là đoạn riêng cho tuần bắt đầu thứ Hai ${monday(date)}.` : ""}
-    Mỗi đoạn gồm 2–3 câu ngắn, khác nhau, có gợi ý ứng xử thiết thực cho công việc và quan hệ. Không viết tiêu đề, URL, quảng cáo, HTML, dự đoán chắc chắn, lời khuyên y tế, đầu tư hoặc cờ bạc.`;
+  const periods = fields.map((k) =>
+    k === "week"
+      ? `week cho tuần từ ${ranges.week} đến ${plus(ranges.week, 6)}`
+      : `${k} cho ngày ${ranges[k]}`,
+  );
+  const prompt = `Viết bản tin tử vi giải trí bằng tiếng Việt cho ${group === "west" ? "12 cung hoàng đạo" : "12 con giáp"}. Mỗi tên sau xuất hiện đúng một lần ở trường name, giữ nguyên dấu và chính tả. ${names.join(", ")}.
+Các kỳ theo giờ Việt Nam gồm ${periods.join(", ")}. Viết theo đúng kỳ, không gọi ngày mai hay hôm qua vì bản tin sẽ được đọc lại.
+Mỗi kỳ có overview (tổng quan hai câu), love (tình cảm), career (công việc), wealth (quản lý chi tiêu), health (sinh hoạt và nghỉ ngơi), advice (lời nhắn). Mỗi mục viết một câu cụ thể dài 45–120 ký tự, riêng overview 90–200 ký tự.
+Cho từng tên một tình huống đời thường khác nhau và một hành động khả thi. Giữ giọng tự nhiên, không lặp câu hoặc chỉ thay tên. Không viết thêm tiêu đề, trích dẫn, số điểm, số may mắn, liên kết, HTML, lời tiên đoán chắc chắn, tư vấn y tế, đầu tư hay cờ bạc.`;
   const reply = await request(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: "POST",
       redirect: "error",
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(180000),
       headers: { "x-goog-api-key": key, "content-type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
@@ -60,13 +89,18 @@ async function generate({ key, model, request }, group, date, needWeek) {
       .join(""),
   );
   if (!Array.isArray(rows) || rows.length !== 12) throw Error("Thiếu mục");
-  const result = {};
-  for (const field of fields.slice(1)) {
-    const values = names.map((n) =>
-      rows.find((r) => r?.name === n)?.[field]?.trim(),
-    );
-    if (!validValues(values)) throw Error("Nội dung không hợp lệ");
-    result[field] = { date: field === "week" ? monday(date) : date, values };
+  const byName = new Map(
+    rows.map((row) => [row?.name?.normalize("NFC").trim(), row]),
+  );
+  for (const field of fields) {
+    const entries = names.map((n) => byName.get(n)?.[field]);
+    const block = cleanBlock({
+      date: ranges[field],
+      values: entries.map((r) => r?.overview),
+      sections: entries,
+    });
+    if (!block) throw Error("Nội dung không hợp lệ");
+    result[field] = block;
   }
   return result;
 }
@@ -86,22 +120,7 @@ export function createForecast({
   const enabled = Boolean(key && model);
   async function load() {
     try {
-      const raw = JSON.parse(await readFile(path, "utf8"));
-      const clean = {};
-      for (const group of Object.keys(categories)) {
-        for (const range of ["day", "week"]) {
-          const block = raw?.[group]?.[range];
-          if (
-            block &&
-            /^\d{4}-\d{2}-\d{2}$/.test(block.date) &&
-            validValues(block.values)
-          ) {
-            clean[group] ??= {};
-            clean[group][range] = { date: block.date, values: block.values };
-          }
-        }
-      }
-      data = clean;
+      data = cleanFeed(JSON.parse(await readFile(path, "utf8")));
     } catch (err) {
       if (err.code !== "ENOENT")
         log("Tệp bản tin không đọc được. Dùng gợi ý có sẵn.");
@@ -128,16 +147,13 @@ export function createForecast({
     }
     await load();
     for (const group of Object.keys(categories)) {
-      const week = data[group]?.week;
-      const needWeek =
-        week?.date !== monday(date) || !validValues(week?.values);
       let generated;
       try {
         generated = await generate(
           { key, model, request },
           group,
           date,
-          needWeek,
+          data[group],
         );
       } catch (err) {
         log(
@@ -149,7 +165,7 @@ export function createForecast({
         );
         continue;
       }
-      const next = { ...data, [group]: { ...data[group], ...generated } };
+      const next = { ...data, [group]: generated };
       const tmp = path + "." + date + ".tmp";
       await writeFile(tmp, JSON.stringify(next));
       await rename(tmp, path);

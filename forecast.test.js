@@ -4,9 +4,21 @@ import { once } from "node:events";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { app } from "./server.js";
+import { app, githubFeed } from "./server.js";
+import { execFileSync } from "node:child_process";
+import { publish } from "./scripts/publish-forecast.js";
+import { loadPublicFeed } from "./mobile/feed.mjs";
+import { dailyReading } from "./src/destiny.js";
 import { createForecast } from "./server/forecast.js";
-import { forecast, monday, plus, validLine, vnDay } from "./src/forecast.js";
+import {
+  cleanFeed,
+  forecast,
+  monday,
+  plus,
+  topics,
+  validLine,
+  vnDay,
+} from "./src/forecast.js";
 import { signs } from "./src/birth-sky.js";
 import { animals } from "./src/profiles.js";
 
@@ -27,14 +39,29 @@ async function fixture(t, mutate) {
       const prompt = contents[0].parts[0].text;
       const fields = generationConfig.responseSchema.items.required;
       const list = prompt.includes("Bạch Dương") ? signs : animals;
-      calls.push({ url, headers, fields, prompt });
+      calls.push({
+        url,
+        headers,
+        fields,
+        prompt,
+        schema: generationConfig.responseSchema.items.properties,
+      });
       const rows = list
         .map(({ name }) => ({
           name,
-          day: `${name} dành thời gian cho gia đình ngày thứ ${calls.length}.`,
-          ...(fields.includes("week")
-            ? { week: `${name} hưởng một tuần yên tĩnh, số ${calls.length}.` }
-            : {}),
+          ...Object.fromEntries(
+            fields
+              .slice(1)
+              .map((range) => [
+                range,
+                Object.fromEntries(
+                  ["overview", ...topics].map((field) => [
+                    field,
+                    `${name} dành thời gian cho gia đình, mục ${field} kỳ ${range} số ${calls.length}.`,
+                  ]),
+                ),
+              ]),
+          ),
         }))
         .reverse();
       const response = mutate?.(rows, calls.length);
@@ -100,12 +127,14 @@ test("Hai lượt cho 24 mục dù chạy đồng thời, khởi động lại h
   const data = restored.read();
   assert.equal(calls.length, 2);
   assert.deepEqual(logs, []);
-  for (const { url, headers, prompt, fields } of calls) {
+  for (const { url, headers, prompt, fields, schema } of calls) {
     assert.ok(!url.includes(opts.key));
     assert.equal(headers["x-goog-api-key"], opts.key);
     assert.ok(prompt.includes(date));
     assert.doesNotMatch(prompt, /1993|Hoàng Diệu|mock-key/);
-    assert.deepEqual(fields, ["name", "day", "week"]);
+    assert.deepEqual(fields, ["name", "day", "next", "week"]);
+    assert.deepEqual(schema.day.required, ["overview", ...topics]);
+    assert.equal(schema.name.enum.length, 12);
   }
   for (const [group, list] of [
     ["west", signs],
@@ -116,7 +145,15 @@ test("Hai lượt cho 24 mục dù chạy đồng thời, khởi động lại h
       assert.ok(daily.generated && daily.line.startsWith(item.name));
       assert.ok(forecast(data, group, i, plus(date, 6), true).generated);
       assert.ok(!forecast(data, group, i, plus(date, 7), true).generated);
-      assert.ok(!forecast(data, group, i, plus(date, 1), false).generated);
+      assert.ok(forecast(data, group, i, plus(date, 1), false).generated);
+      assert.ok(!forecast(data, group, i, plus(date, 2), false).generated);
+      const { detail, generated } = dailyReading(group, i, date, false, data);
+      assert.ok(generated);
+      assert.equal(detail.overview, daily.line);
+      for (const topic of topics)
+        assert.ok(
+          detail[topic].startsWith(item.name) && detail[topic].includes(topic),
+        );
     }
   }
   const cached = createForecast({ ...opts, key: undefined });
@@ -132,7 +169,9 @@ test("Hai lượt cho 24 mục dù chạy đồng thời, khởi động lại h
   assert.equal(calls.length, 2);
   await restored.run(now + 86400000);
   assert.equal(calls.length, 4);
-  assert.deepEqual(calls[2].fields, ["name", "day"]);
+  assert.deepEqual(calls[2].fields, ["name", "next"]);
+  assert.deepEqual(restored.read().east.prev, data.east.day);
+  assert.deepEqual(restored.read().east.day, data.east.next);
   assert.deepEqual(restored.read().east.week, data.east.week);
   assert.notDeepEqual(restored.read().east.day, data.east.day);
   await restored.run(now + 7 * 86400000);
@@ -143,7 +182,7 @@ test("Hai lượt cho 24 mục dù chạy đồng thời, khởi động lại h
 test("Lỗi, trùng tên, phản hồi dở dang hoặc chứa liên kết đều chuyển về nội dung tại máy", async (t) => {
   const { opts, calls, logs } = await fixture(t, (rows, n) => {
     if (n === 1) rows[0].name = rows[1].name;
-    if (n === 2) rows[1].day += " https://example.com";
+    if (n === 2) rows[1].day.wealth += " https://example.com";
     if (n === 3) throw Error("mock-key");
     if (n === 4)
       return Response.json({ candidates: [{ finishReason: "MAX_TOKENS" }] });
@@ -195,4 +234,110 @@ test("Hẹn lúc 05:00 theo giờ Việt Nam, không chạy lại các phút sau
   } finally {
     stop();
   }
+});
+
+test("Chỉ lưu văn bản hợp lệ, nhánh lỗi hoặc bản tin sai kỳ dùng nội dung có sẵn", async (t) => {
+  const { opts } = await fixture(t);
+  const service = createForecast(opts);
+  await service.run(now);
+  const feed = service.read();
+  feed.east.day.sections[0].advice = "<img src=x onerror=alert(1)>";
+  feed.west.week.sections[0].extra = "Nội dung thừa";
+  feed.west.day.values[0] = "https://example.com/invalid-data";
+  const safe = cleanFeed(feed);
+  assert.ok(!safe.east.day && !safe.west.day);
+  assert.equal(safe.west.week.sections[0].extra, undefined);
+  assert.ok(!dailyReading("east", 0, date, false, safe).generated);
+  assert.ok(dailyReading("west", 0, date, true, safe).generated);
+  assert.ok(!dailyReading("west", 0, plus(date, 7), true, safe).generated);
+  assert.ok(!dailyReading("west", 0, plus(date, -1), false, safe).generated);
+  const legacy = {
+    west: { day: { date, values: service.read().east.day.values } },
+  };
+  assert.ok(forecast(cleanFeed(legacy), "west", 0, date, false).generated);
+});
+
+test("GitHub Actions dùng nhánh riêng và giữ giới hạn hai lượt khi chạy lại trên máy mới", async (t) => {
+  const { opts, calls } = await fixture(t);
+  const git = (args, cwd = opts.dir) =>
+    execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  git(["init", "--bare", "--quiet", "origin.git"]);
+  function checkout(path) {
+    git(["init", "--quiet", "--initial-branch=main", path]);
+    const cwd = join(opts.dir, path);
+    git(["remote", "add", "origin", join(opts.dir, "origin.git")], cwd);
+    return cwd;
+  }
+  const cwd = checkout("runner1");
+  const params = {
+    cwd,
+    now,
+    key: opts.key,
+    request: opts.request,
+    log: opts.log,
+  };
+  assert.equal(await publish({ ...params, key: "" }), "disabled");
+  assert.equal(await publish(params), "published");
+  assert.equal(
+    await publish({ ...params, cwd: checkout("runner2") }),
+    "skipped",
+  );
+  assert.equal(calls.length, 2);
+  assert.ok(calls[0].url.endsWith("/gemini-3.5-flash-lite:generateContent"));
+  const bare = join(opts.dir, "origin.git");
+  assert.equal(
+    git(["ls-tree", "--name-only", "tu-vi"], bare),
+    "last-run.txt\nvan.json",
+  );
+  const read = () => JSON.parse(git(["show", "tu-vi:van.json"], bare));
+  const first = read();
+  assert.doesNotMatch(JSON.stringify(first), /mock-key|GEMINI_API_KEY|1993/);
+  const next = { ...params, cwd: checkout("runner3"), now: now + 86400000 };
+  assert.equal(await publish(next), "published");
+  assert.deepEqual(read().west.day, first.west.next);
+  assert.equal(calls.length, 4);
+  const error = {
+    ...params,
+    now: now + 2 * 86400000,
+    request: async () => {
+      calls.push({});
+      return new Response("", { status: 429 });
+    },
+  };
+  await assert.rejects(publish(error), /Thiếu bản tin/);
+  assert.equal(await publish(error), "skipped");
+  assert.equal(calls.length, 6);
+  assert.equal(read().east.day.date, plus(date, 1));
+});
+
+test("Expo và máy chủ đọc cùng tệp công khai, không gửi khóa và gộp lượt tải", async (t) => {
+  const { opts } = await fixture(t);
+  const api = createForecast(opts);
+  await api.run(now);
+  let loads = 0;
+  const load = () =>
+    loadPublicFeed(undefined, async (url, init) => {
+      loads++;
+      assert.equal(
+        url,
+        "https://raw.githubusercontent.com/hoangdieu606/lunar/tu-vi/van.json",
+      );
+      assert.equal(init.credentials, "omit");
+      assert.equal(init.headers, undefined);
+      return Response.json(api.read());
+    });
+  const get = await serve(t, githubFeed({ read: () => ({}) }, load));
+  const results = await Promise.all(
+    Array.from({ length: 20 }, async () => (await get()).json()),
+  );
+  assert.equal(loads, 1);
+  assert.deepEqual(results[0], api.read());
+  assert.equal(await loadPublicFeed("http://invalid"), undefined);
+  assert.equal(
+    await loadPublicFeed(
+      undefined,
+      async () => new Response(null, { status: 404 }),
+    ),
+    undefined,
+  );
 });

@@ -11,7 +11,14 @@ import { profileSigns } from "./profiles.js";
 import { showArticles } from "./sign-articles.js";
 import { showTarot } from "./cards.js";
 import { showOracle } from "./oracle.js";
-import { vnDay, monday, plus, forecast } from "./forecast.js";
+import {
+  vnDay,
+  monday,
+  plus,
+  forecast,
+  cleanFeed,
+  topics,
+} from "./forecast.js";
 
 const icons = {
   day: '<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
@@ -77,12 +84,32 @@ export function directory() {
     .join("")}</div>`;
 }
 
+const dailyKey = "lv_daily_forecast";
+function cachedFeed() {
+  try {
+    return cleanFeed(JSON.parse(localStorage.getItem(dailyKey)));
+  } catch {
+    return {};
+  }
+}
+function acceptFeed(raw) {
+  const next = cleanFeed(raw);
+  if (!Object.keys(next).length) return;
+  feed = { ...feed, ...next };
+  expires = Date.now() + 300000;
+  try {
+    localStorage.setItem(dailyKey, JSON.stringify(feed));
+  } catch {
+    // The current session can still show the downloaded text.
+  }
+}
 let feed,
   expires = 0,
   loading;
 async function updateFeed() {
   if (Date.now() < expires) return;
   if (window.ReactNativeWebView) {
+    expires = Date.now() + 60000;
     window.ReactNativeWebView.postMessage("van");
     return;
   }
@@ -93,11 +120,10 @@ async function updateFeed() {
       credentials: "omit",
       referrerPolicy: "no-referrer",
       redirect: "error",
-      signal: AbortSignal.timeout?.(5000),
+      signal: AbortSignal.timeout?.(12000),
     })
       .then(async (r) => {
-        if (r.status === 200) feed = await r.json();
-        expires = Date.now() + 300000;
+        if (r.status === 200) acceptFeed(await r.json());
       })
       .catch(() => {})
       .finally(() => (loading = undefined));
@@ -118,15 +144,23 @@ const periods = [
   ["next", "Ngày mai"],
   ["week", "Tuần này"],
 ];
-export function dailyReading(group, index, date, weekly) {
+export function dailyReading(group, index, date, weekly, bulletin) {
   const lib = group === "west" ? western : eastern;
   const item = (lib.SIGNS || lib.ANIMALS)[index];
   const detail = weekly
     ? lib.weeklyReading(item, monday(date))
     : lib.dayReading(item, date);
-  return { item, detail };
+  const prediction = forecast(bulletin, group, index, date, weekly);
+  if (prediction.generated) {
+    detail.overview = prediction.line;
+    for (const key of topics) {
+      if (prediction.sections?.[key]) detail[key] = prediction.sections[key];
+    }
+  }
+  return { item, detail, generated: prediction.generated };
 }
 function showDaily(root, group, selected, mine) {
+  feed ??= cachedFeed();
   const west = group === "west",
     list = west ? western.SIGNS : eastern.ANIMALS;
   let period = "day";
@@ -166,8 +200,11 @@ function showDaily(root, group, selected, mine) {
     const i = selected[group],
       date = plus(vnDay(), period === "prev" ? -1 : period === "next" ? 1 : 0),
       weekly = period === "week";
-    const { item, detail: d } = dailyReading(group, i, date, weekly);
-    const prediction = forecast(feed, group, i, date, weekly);
+    const {
+      item,
+      detail: d,
+      generated,
+    } = dailyReading(group, i, date, weekly, feed);
     const host = root.querySelector(".dailyBody");
     const meta = west
       ? [
@@ -207,8 +244,8 @@ function showDaily(root, group, selected, mine) {
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px;">
                 <span class="ed-badge">${weekly ? fmt(monday(date)) + " – " + fmt(plus(monday(date), 6)) : weekday(date).name + " · " + fmt(date)}</span>
                 <span class="ed-badge">
-                  <span style="width:6px;height:6px;border-radius:50%;background:${prediction.generated ? "var(--jade)" : "var(--gold)"};display:inline-block;"></span>
-                  ${prediction.generated ? "API · Cache" : "Bản mẫu offline"}
+                  <span style="width:6px;height:6px;border-radius:50%;background:${generated ? "var(--jade)" : "var(--gold)"};display:inline-block;"></span>
+                  ${generated ? "Gemini" : "Có sẵn"}
                 </span>
               </div>
               <div style="display:flex;align-items:center;gap:12px;">
@@ -241,22 +278,22 @@ function showDaily(root, group, selected, mine) {
           <section class="lucky-grid">
 ${meta.map(([k, v], i) => `<div class="lucky-cell"><div class="dailyLabel">${k}</div><b style="color:${i === (west ? 0 : 2) ? "var(--gold)" : i === (west ? 2 : 0) ? "var(--accent)" : "inherit"}">${v}</b></div>`).join("")}
           </section>
-          <div class="dailyBlocks">${blocks.map(([key, label, color]) => `<section class="detail-block"><div class="dailyLabel" style="color:var(--${color})">${label}</div><p>${d[key]}</p></section>`).join("")}</div>
-          <section class="dailyTip"><div class="dailyLabel">${west ? "Lời nhắn" : "Lời khuyên"} ${weekly ? "tuần này" : west ? "trong ngày" : "hôm nay"}</div>“${d.advice}”</section>
+          <div class="dailyBlocks">${blocks.map(([key, label, color]) => `<section class="detail-block"><div class="dailyLabel" style="color:var(--${color})">${label}</div><p data-topic="${key}"></p></section>`).join("")}</div>
+          <section class="dailyTip"><div class="dailyLabel">${west ? "Lời nhắn" : "Lời khuyên"} ${weekly ? "tuần này" : west ? "trong ngày" : "hôm nay"}</div><span></span></section>
           <button class="btn-refresh">Làm mới dữ liệu ${weekly ? "tuần" : "ngày"} này</button>
         </div>`;
     host.querySelector(".btn-refresh").onclick = () => {
       expires = 0;
       refresh();
     };
-    host.querySelector(".surface-card p").textContent = prediction.generated
-      ? prediction.line
-      : d.overview;
+    host.querySelector(".surface-card p").textContent = d.overview;
+    for (const p of host.querySelectorAll("[data-topic]"))
+      p.textContent = d[p.dataset.topic];
+    host.querySelector(".dailyTip span").textContent = `“${d.advice}”`;
   }
 
   const receive = (e) => {
-    feed = e.detail;
-    expires = Date.now() + 300000;
+    acceptFeed(e.detail);
     render();
   };
   window.addEventListener("van", receive);

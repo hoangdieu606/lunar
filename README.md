@@ -9,7 +9,7 @@ npm ci
 npm test
 ```
 
-`npm test` chạy kiểm thử tự động. Để mở giao diện, chọn một trong hai cách dưới đây. Lịch, các bài viết và công cụ đều dùng được không cần khóa. Riêng bản tin ngày và tuần có tùy chọn bổ sung Gemini trên máy chủ.
+`npm test` chạy kiểm thử tự động. Để mở giao diện, chọn một trong hai cách dưới đây. Lịch, các bài viết và công cụ đều dùng được không cần khóa. Ứng dụng lấy bản tin ngày và tuần đã tạo sẵn bằng Gemini khi có mạng, không cần khóa trên điện thoại.
 
 ## Thử trên điện thoại bằng Expo Go
 
@@ -22,7 +22,7 @@ npm run expo
 
 - Quét mã QR trong terminal bằng Expo Go trên Android hoặc Camera trên iPhone. Cho phép truy cập mạng cục bộ nếu điện thoại hỏi. Giữ terminal mở trong lúc thử và nhấn Ctrl+C khi xong.
 - Lần sau chỉ cần `npm run expo` nếu các gói phụ thuộc chưa đổi. Lệnh này tự build và gọi Expo Metro. Không cần chạy máy chủ lịch riêng.
-- Expo Go dùng mạng để nhận gói thử từ Metro. Sau khi tải xong, WebView dùng bản HTML, JavaScript, CSS và phông chữ nhúng trong `mobile/calendar.generated.js`. Có thể ngắt mạng để tra lịch và dùng các công cụ. Cần mạng để tải lại gói phát triển hoặc nhận bản tin chung khi đã cấu hình. Bản Expo Go chưa phải bộ cài phân phối trên cửa hàng.
+- Expo Go dùng mạng để nhận gói thử từ Metro. Sau khi tải xong, WebView dùng bản HTML, JavaScript, CSS và phông chữ nhúng trong `mobile/calendar.generated.js`. Có thể ngắt mạng để tra lịch và dùng các công cụ. Cần mạng để tải lại gói phát triển hoặc nhận bản tin chung mới. Bản Expo Go chưa phải bộ cài phân phối trên cửa hàng.
 - Khi đổi mã, chạy lại `npm run build` ở thư mục gốc. Tệp sinh tự động được bỏ qua trong Git. Build trước khi xuất ứng dụng từ thư mục `mobile`.
 - Bản di động dùng địa chỉ nội bộ cố định `https://lich-viet.invalid/` cho kho lưu trữ của WebView, không kết nối đến địa chỉ này. Lời nhắc và cài đặt đã lưu ở địa chỉ LAN trước đây có thể không hiện trong bản nhúng. Kho cũ không bị xóa.
 
@@ -60,31 +60,31 @@ Trong **Nhắc**, có thể lọc ngày lễ, lịch âm hoặc ngày cá nhân.
 - Để kiểm tra, vào **Nhắc** và tạo một sự kiện một lần vào ngày kia. Nếu đã cấp quyền, chuông của sự kiện sẽ bật và điện thoại sẽ có lịch nhắc vào 7 giờ sáng mai. Khi nâng cấp, ứng dụng tự hủy các lịch nhắc tử vi buổi sáng cũ.
 - Trên web, thông báo hiện khi trang đang mở. Có thể tải tệp `.ics` cho sự kiện cá nhân và nhập vào ứng dụng lịch để nhận nhắc khi đóng trang. Các kỳ lặp được xuất đến hết năm 2099, kèm nhắc lúc 9 giờ sáng hôm trước nếu ứng dụng lịch hỗ trợ. Sau khi xóa trên web cần xóa riêng những sự kiện đã nhập vào lịch thiết bị.
 
-## Bản tin hằng ngày và hằng tuần
+## Tử vi hằng ngày với Gemini
 
-Chọn **Tử vi hằng ngày** của một nhóm rồi chọn **Hôm qua**, **Hôm nay**, **Ngày mai** hoặc **Tuần này**. Mốc thời gian theo Việt Nam, tuần từ thứ Hai tới Chủ nhật. Khi chưa có bản tin đúng kỳ, ứng dụng hiển thị gợi ý có sẵn trên máy. Các gợi ý này luân phiên theo ngày hoặc tuần và có thể lặp lại. Bản tin chỉ mang tính giải trí.
+### Chạy tự động trên GitHub Actions
 
-### Bật Gemini trên máy chủ nếu cần
+1. Đăng nhập [Google AI Studio](https://aistudio.google.com/apikey). Nếu tài khoản mới đã có dự án mặc định, có thể dùng luôn dự án này. Để chọn một dự án Google Cloud có sẵn, vào **Dashboard → Projects → Import projects**. Kiểm tra hạn mức và gói giá của dự án trước khi dùng.
+2. Trong **API Keys**, chọn **Create API key**, đặt tên `Lich Viet`, chọn dự án rồi chọn **Create key** và sao chép khóa. Khóa mới có thể mất một phút để có hiệu lực.
+3. Vào [Settings → Secrets and variables → Actions](https://github.com/hoangdieu606/lunar/settings/secrets/actions) của repo. Chọn **New repository secret**, nhập `GEMINI_API_KEY` ở ô **Name**, dán khóa vào **Secret** và chọn **Add secret**. Không đưa khóa vào Git, tin nhắn, biến `EXPO_PUBLIC_*` hoặc bản cài điện thoại.
+4. Vào [Actions → Tử vi hằng ngày](https://github.com/hoangdieu606/lunar/actions/workflows/tu-vi.yml), chọn **Run workflow**, nhánh `main`, rồi **Run workflow**. Trong bước tạo bản tin, kiểm tra dòng **24/24 bản tin cập nhật**. Khi thiếu khóa, tác vụ chỉ báo cảnh báo và chưa tính lượt tạo.
+5. Chạy `npm run expo`, mở **Tử vi → Tử vi hằng ngày** ở từng nhóm và bấm **Làm mới dữ liệu**. Nhãn **Gemini** cho biết nội dung đúng kỳ đã tải về. GitHub có thể mất vài phút để cập nhật tệp. Không cần máy chủ riêng hoặc cấu hình `mobile/.env`.
 
-1. Dùng một máy chủ Node có thư mục lưu trữ bền vững. Chọn một mô hình Gemini hỗ trợ `generateContent` và đầu ra JSON theo lược đồ. Kiểm tra hạn mức và bảng giá trong tài khoản trước khi bật. Số lượt gọi ít không bảo đảm miễn phí.
-2. Tại thư mục gốc cạnh `server.js`, tạo tệp `.env` cục bộ và thay cả hai giá trị mẫu dưới đây. Nhập mã mô hình không kèm tiền tố `models/`. Có thể đặt hai biến trong phần quản lý bí mật của máy chủ. Không đưa khóa vào Git, mã giao diện hay biến `EXPO_PUBLIC_*`.
+Tác vụ được hẹn lúc **05:07 giờ Việt Nam** mỗi sáng, có thể chạy muộn nếu GitHub bận. GitHub có thể tạm dừng lịch sau 60 ngày repo công khai không hoạt động. Nếu thấy bị tắt, chọn **Enable workflow**. Mô hình mặc định là `gemini-3.5-flash-lite`. Có thể chọn mô hình hỗ trợ `generateContent` và JSON có cấu trúc qua **Settings → Secrets and variables → Actions → Variables → New repository variable** với tên `GEMINI_MODEL`. Hạn mức miễn phí phụ thuộc vào dự án và mô hình.
 
-```dotenv
-GEMINI_API_KEY=thay_bang_khoa_cua_ban
-GEMINI_MODEL=thay_bang_ma_mo_hinh
-```
+Mỗi ngày tối đa hai yêu cầu Gemini cho cả repo, một cho 12 cung hoàng đạo và một cho 12 con giáp. Tác vụ chỉ gửi tên cung, tên con giáp, mốc thời gian và yêu cầu viết. Không gửi hồ sơ, giờ sinh hoặc vị trí. Nội dung gồm tổng quan, tình cảm, công việc, tài chính, sức khỏe và lời nhắn. Điểm số, màu sắc, con số và các chỉ số khác do ứng dụng tính. Bản tin chỉ mang tính giải trí.
 
-3. Chạy `npm run build` và `npm start`. Máy chủ cần chạy thường xuyên. Khi có đủ hai biến, tác vụ chạy vào khoảng **05:00 giờ Việt Nam** hoặc chạy bù khi máy chủ khởi động sau 05:00 cùng ngày. Để tắt, bỏ các biến rồi khởi động lại. Máy chủ vẫn đọc được bản tin đã lưu.
-4. Mở `/van.json` trên chính máy chủ để kiểm tra. Khi chưa có dữ liệu, HTTP 204 là bình thường. Khi có dữ liệu, JSON gồm `west` và/hoặc `east`, mỗi nhóm có `day` và `week` ghi ngày bắt đầu cùng 12 nội dung theo thứ tự trong ứng dụng. Kiểm tra ngày trong JSON khi một lần tạo mới gặp lỗi.
-5. Web tự đọc cùng máy chủ. Với Expo, đặt `EXPO_PUBLIC_FORECAST_ORIGIN` trong `mobile/.env` thành địa chỉ HTTPS của máy chủ Lịch Việt do bạn quản lý, chỉ gồm giao thức và tên miền, sau đó khởi động lại Metro hoặc xuất gói mới. Nếu bỏ trống, ứng dụng nhúng chỉ dùng nội dung trên máy.
+Nhánh `tu-vi` chỉ chứa [van.json](https://raw.githubusercontent.com/hoangdieu606/lunar/tu-vi/van.json) công khai và `last-run.txt` đánh dấu ngày trước khi gọi API. Chạy lại sau khi đã lấy lượt, kể cả khi gặp lỗi, sẽ không gọi thêm trong ngày đó. Nếu gặp HTTP 401/403 hãy kiểm tra khóa và quyền của dự án, HTTP 404 kiểm tra mô hình, HTTP 429 kiểm tra hạn mức. Sau khi khắc phục, chờ lượt tự động tiếp theo. Nhánh này cần được phép ghi bằng `GITHUB_TOKEN` của tác vụ.
 
-Máy chủ tạo tối đa hai yêu cầu Gemini mỗi ngày cho một thư mục dữ liệu bền vững. Mỗi nhóm dùng một yêu cầu cho cả 12 tên, kèm nội dung tuần khi tuần đó chưa có. Chỉ gửi tên cung hoặc con giáp và mốc thời gian cùng yêu cầu viết. Không gửi tên người dùng, ngày sinh, vị trí hoặc lịch sử xem. Việc mở một mục trong app chỉ đọc JSON dùng chung, có thể lưu đệm 5 phút.
+Lần đầu tạo nội dung cho hôm nay, ngày mai và tuần hiện tại. Các lần sau dùng lại nội dung đã có, giữ hôm qua và tạo kỳ còn thiếu. Tuần bắt đầu thứ Hai, mốc ngày tính theo giờ Việt Nam. Điện thoại lưu bản tin để đọc khi mất mạng. Nếu chưa có bản tin đúng kỳ, nhãn **Có sẵn** cho biết ứng dụng dùng nội dung ngoại tuyến. Việc mở màn hình hoặc bấm làm mới chỉ tải tệp chung.
 
-Tệp `data/forecast/current.json` được thay thế sau khi kiểm tra dữ liệu từng nhóm. Tệp `YYYY-MM-DD.lock` đánh dấu lượt chạy trước khi gọi dịch vụ. Không tự thử lại trong ngày, kể cả khi API lỗi hoặc máy chủ bị dừng giữa chừng. Nếu triển khai lại, giữ nguyên thư mục `data/forecast/`. Dùng một tiến trình tạo và phục vụ bản tin, có thể thêm bộ nhớ đệm HTTP phía trước. Nhiều máy chủ có ổ đĩa độc lập sẽ có hạn mức riêng. Thư mục tạm mất sau mỗi lần triển khai sẽ không duy trì được giới hạn này.
+### Tùy chọn máy chủ riêng
+
+`npm start` mặc định phục vụ tệp GitHub qua `/van.json` và dùng bộ nhớ đệm 5 phút. Nếu muốn tự tạo bản tin trên máy chủ riêng, tắt tác vụ GitHub để tránh tốn thêm lượt, đặt `GEMINI_API_KEY` và `GEMINI_MODEL` trong `.env` cục bộ cạnh `server.js` và chạy `npm run build` rồi `npm start`. Giữ một tiến trình với thư mục bền vững `data/forecast/`. Máy chủ tạo bản tin lúc 05:00 giờ Việt Nam hoặc chạy bù khi khởi động sau giờ này. Để chuyển điện thoại sang máy chủ riêng, đặt `EXPO_PUBLIC_FORECAST_ORIGIN` trong `mobile/.env` thành địa chỉ HTTPS của máy chủ rồi khởi động lại Metro hoặc xuất gói mới.
 
 ## Câu mỗi ngày
 
-- Vào ngày lễ, tờ lịch hiện ngày và tên lễ. Chạm vào tên lễ để xem tất cả sự kiện và lời nhắc cùng ngày. Những ngày khác, dòng **Nên làm** dùng cùng danh sách công việc với **Chi tiết ngày**. Chạm vào dòng để xem chi tiết hoặc vào chuông bên cạnh để đọc lời nhắc nếu có.
+- Tờ lịch ưu tiên ngày lễ, tiếp theo là ngày Rằm và mùng 1 âm lịch, kể cả tháng nhuận và khi tắt chuông. Chạm vào dòng này để xem tất cả sự kiện và lời nhắc cùng ngày. Những ngày khác, dòng **Nên làm** dùng cùng danh sách công việc với **Chi tiết ngày**. Chạm vào dòng để xem chi tiết hoặc vào chuông bên cạnh để đọc lời nhắc nếu có.
 - Kho có **366 câu** gồm 117 danh ngôn, 109 châm ngôn, 109 ngạn ngữ, 16 câu ca dao và 15 câu tục ngữ. Các câu cũ được giữ nguyên thứ tự lưu. Bản mới bổ sung 327 câu trong `src/world-quotes.js`.
 - Lật từng ngày hoặc vuốt ngang. Nhãn bên dưới ghi thể loại kèm tên tác giả khi có, ví dụ “Danh ngôn - Nguyễn Du”. Chạm vào câu để đọc lời giải nghĩa ngắn ngay cả khi ngoại tuyến. Trên máy tính có thể rê chuột lên câu để xem tên tác phẩm hoặc nguồn khi có. Các câu quốc tế là bản dịch ý ngắn. Địa danh hoặc ngôn ngữ của ngạn ngữ chỉ truyền thống lưu truyền, nhiều câu có dị bản ở nhiều nơi.
 - Lịch luân phiên theo số ngày liên tục, cùng một ngày luôn hiện cùng một câu. Chu kỳ dài 366 ngày, đi qua ngày 29/2, Tết và đầu năm dương lịch mà không quay về câu đầu. Không gọi API để lấy câu.
