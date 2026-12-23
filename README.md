@@ -56,6 +56,8 @@ Hồ sơ, danh sách tra hộ và lời nhắc được lưu trên thiết bị 
 Trong **Nhắc**, có thể lọc ngày lễ, lịch âm hoặc ngày cá nhân. Thêm ngày lặp hằng năm theo âm hoặc dương lịch, hoặc nhắc một lần theo dương lịch. Ngày 29/2 dương chỉ lặp vào năm nhuận. Lời nhắc âm ngày 30 chuyển về 29 nếu tháng thiếu. Mặc định dùng tháng thường, có thể ưu tiên tháng nhuận. Rằm và mùng 1 tính cả tháng nhuận.
 
 - Trên điện thoại, bật chuông để nhận thông báo cục bộ vào 7 giờ sáng hôm trước theo giờ thiết bị. Chạm vào giờ nhắc tử vi để chọn giờ thông báo mỗi ngày (mặc định 7 giờ sáng). Hãy cấp quyền thông báo khi bật lần đầu. Ứng dụng đặt tối đa 60 kỳ sự kiện sắp tới và cập nhật khi mở lại hoặc thay đổi cài đặt. Giờ nhận thực tế phụ thuộc hệ điều hành.
+- Expo Go trên Android hỗ trợ thông báo cục bộ. Nếu máy không hỏi quyền, vào **Cài đặt → Ứng dụng → Expo Go → Thông báo** để kiểm tra quyền và kênh **Lịch Việt**. Android 12 trở xuống không có hộp thoại xin quyền thông báo như Android 13 trở lên. Với bản cài riêng, chọn **Lịch Việt** thay cho **Expo Go**. Nếu quyền hoặc kênh bị chặn, dùng nút **Mở cài đặt** trong ứng dụng rồi quay lại và bật chuông lần nữa.
+- Để thử nhanh, vào **Nhắc**, chạm vào giờ ở mục **Nhắc xem tử vi sáng**, chọn thời điểm sau hiện tại 2–3 phút và bật công tắc. Khi thử xong, tắt hoặc đặt lại giờ mong muốn.
 - Trên web, thông báo hiện khi trang đang mở. Có thể tải tệp `.ics` cho sự kiện cá nhân và nhập vào ứng dụng lịch để nhận nhắc khi đóng trang. Các kỳ lặp được xuất đến hết năm 2099, kèm nhắc lúc 9 giờ sáng hôm trước nếu ứng dụng lịch hỗ trợ. Sau khi xóa trên web cần xóa riêng những sự kiện đã nhập vào lịch thiết bị.
 
 ## Bản tin hằng ngày và hằng tuần
@@ -82,8 +84,9 @@ Tệp `data/forecast/current.json` được thay thế sau khi kiểm tra dữ l
 
 ## Câu mỗi ngày
 
+- Dòng **Nên làm** dùng cùng danh sách công việc với **Chi tiết ngày**. Chạm vào dòng để xem chi tiết hoặc vào chuông bên cạnh để đọc sự kiện và lời nhắc nếu có.
 - Kho có **366 câu** gồm 117 danh ngôn, 109 châm ngôn, 109 ngạn ngữ, 16 câu ca dao và 15 câu tục ngữ. Các câu cũ được giữ nguyên thứ tự lưu. Bản mới bổ sung 327 câu trong `src/world-quotes.js`.
-- Lật từng ngày hoặc vuốt ngang. Tên tác giả hiện ngay dưới câu. Nếu không rõ tác giả, tờ lịch chỉ ghi thể loại. Trên máy tính có thể rê chuột lên câu để xem tên tác phẩm hoặc nguồn khi có. Các câu quốc tế là bản dịch ý ngắn. Địa danh hoặc ngôn ngữ của ngạn ngữ chỉ truyền thống lưu truyền, nhiều câu có dị bản ở nhiều nơi.
+- Lật từng ngày hoặc vuốt ngang. Nhãn bên dưới ghi thể loại kèm tên tác giả khi có, ví dụ “Danh ngôn - Nguyễn Du”. Chạm vào câu để đọc lời giải nghĩa ngắn ngay cả khi ngoại tuyến. Trên máy tính có thể rê chuột lên câu để xem tên tác phẩm hoặc nguồn khi có. Các câu quốc tế là bản dịch ý ngắn. Địa danh hoặc ngôn ngữ của ngạn ngữ chỉ truyền thống lưu truyền, nhiều câu có dị bản ở nhiều nơi.
 - Lịch luân phiên theo số ngày liên tục, cùng một ngày luôn hiện cùng một câu. Chu kỳ dài 366 ngày, đi qua ngày 29/2, Tết và đầu năm dương lịch mà không quay về câu đầu. Không gọi API để lấy câu.
 
 ## Dữ liệu và kiểm tra

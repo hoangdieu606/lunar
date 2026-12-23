@@ -213,7 +213,8 @@ body[data-calendar] #calendar-theme::before {
 
 .cityOptions button {
   width: 100%;
-  height: 44px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
   border: 0;
   border-bottom: 1px solid var(--border-soft);
   background: transparent;
@@ -335,12 +336,9 @@ body[data-calendar] #calendar-theme::before {
   font: 400 16px/1.4 var(--font-sans);
   color: var(--text-primary);
 }
-.bioRow > button,
-body[data-calendar] .bioForm .profilesList select {
+.bioRow > button {
   background: var(--bg-app);
   border: 1px solid var(--border-soft);
-}
-.bioRow > button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -504,4 +502,239 @@ body[data-calendar] header.tool-header {
   width: 44px;
   margin-left: auto;
   flex: none;
+}
+
+/* Màn nhập liệu dùng chiều cao thực giữa tiêu đề và thanh điều hướng. */
+body[data-calendar]
+  main
+  > section[data-page="2"]:has(.birthInput:not([hidden])) {
+  container: birth / size;
+  padding-bottom: 6px;
+}
+.template:has(.birthInput:not([hidden])) {
+  margin: 4px;
+}
+.birthInput {
+  --space: clamp(7px, calc(3cqh - 8px), 12px);
+  --pad: clamp(10px, calc(3cqh - 4px), 16px);
+  --control: clamp(38px, 7.1cqh, 46px);
+  display: grid;
+  gap: var(--space);
+}
+.birthInput > .surface-card {
+  padding: var(--pad);
+}
+.birthInput .bioForm,
+.birthInput .bioForm .fields {
+  gap: var(--space);
+}
+.birthInput .bioRow button,
+.birthInput .bioName input {
+  margin-top: 3px;
+  min-height: var(--control);
+  padding: 6px 11px;
+}
+.birthInput .profilesList button {
+  margin: 0;
+}
+.bioRow strong {
+  min-width: 0;
+}
+.profilesList strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.birthPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 9px;
+}
+.birthPair button[data-field] {
+  padding-inline: 9px;
+  gap: 3px;
+  font-size: clamp(11px, 3.45cqw, 14px);
+}
+.birthInput .bioForm > button[type="submit"] {
+  padding-block: 6px;
+  min-height: var(--control);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+.birthInput .coords summary {
+  padding-block: 6px;
+}
+.birthInput .surface-card h2 {
+  font-size: clamp(16px, 3.2cqh, 20px);
+  margin: 4px 0 0;
+}
+.birthInput .surface-card p {
+  font-size: clamp(11px, 2cqh, 12px);
+  line-height: 1.45;
+}
+.numInput > section:first-child svg {
+  width: clamp(60px, calc(38cqh - 146px), 110px);
+  height: auto;
+}
+.numInput [data-browse] {
+  padding: 0;
+  min-height: clamp(31px, 6.3cqh, 40px);
+}
+@container birth (max-height:715px) {
+  .numInput > section:first-child {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 10px;
+    text-align: left;
+  }
+  .numInput > section:first-child > div {
+    grid-row: 1/3;
+  }
+  .numInput > section:first-child svg {
+    width: clamp(47px, 11cqh, 68px);
+  }
+  .numInput > section:first-child h2 {
+    margin: 0;
+  }
+}
+@container birth (max-height:605px) {
+  .birthInput .bioForm :is(label, .bioRow > span) {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .birthInput .bioRow button {
+    margin-top: 2px;
+  }
+  .numInput > section:last-child > div:first-child {
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .birthInput .coords summary {
+    padding-block: 3px;
+  }
+}
+@container birth (max-width:335px) {
+  .numInput {
+    --pad: clamp(8px, calc(3cqh - 9px), 12px);
+    --space: clamp(6px, calc(3cqh - 11px), 10px);
+  }
+  .numInput > section:last-child > div:first-child {
+    letter-spacing: 0;
+    font-size: 9.5px;
+  }
+  .numInput > section:first-child h2 {
+    font-size: clamp(15px, 5.3cqw, 17px);
+  }
+}
+@container birth (max-height:500px) {
+  .birthInput {
+    --pad: 8px;
+    --space: 6px;
+    --control: 36px;
+  }
+  .birthInput .surface-card p {
+    margin-top: 2px;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .birthInput .bioRow button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .birthInput .birthPair button {
+    font-size: 11px;
+  }
+  .birthInput .bioForm > button[type="submit"] {
+    font-size: 12px;
+  }
+  .numInput [data-browse] {
+    font-size: 12px;
+    min-height: 30px;
+  }
+}
+@container birth (max-height:450px) {
+  .birthInput {
+    --control: 32px;
+    --space: 4px;
+    --pad: 6px;
+  }
+  .birthInput .bioForm :is(input, button) {
+    padding-block: 3px;
+  }
+  .birthInput .bioForm :is(label, .bioRow > span) {
+    line-height: 1.2;
+    font-size: 10.5px;
+  }
+  .birthInput .surface-card p {
+    font-size: 10px;
+    line-height: 1.27;
+  }
+  .numInput [data-browse] {
+    min-height: 26px;
+  }
+  .numInput > section:last-child > div:first-child {
+    margin-bottom: 3px;
+    font-size: 9px;
+  }
+  .birthInput .coords summary {
+    padding: 0;
+  }
+  .birthInput .bioForm > button[type="submit"] {
+    min-height: 32px;
+    padding-block: 3px;
+  }
+}
+@container birth (min-width:505px) and (max-height:425px) {
+  .template:has(.birthInput:not([hidden])) {
+    margin-block: 0;
+  }
+  .birthInput {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr);
+    align-items: center;
+  }
+  .birthInput .bioForm {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .birthInput .surface-card:first-child {
+    grid-column: 1;
+  }
+  .numInput > section:first-child {
+    display: block;
+    text-align: center;
+  }
+  .numInput > section:first-child > div {
+    display: none;
+  }
+  .numInput > section:last-child > div:first-child {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .numInput > section:last-child .grid {
+    gap: 3px;
+  }
+  .numInput [data-browse] {
+    min-height: 26px;
+  }
+  .skyInput .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .skyInput .profilesList,
+  .birthPair {
+    grid-column: 1/-1;
+  }
+  .skyInput .bioRow button,
+  .skyInput .bioName input {
+    font-size: 11.5px;
+    padding: 3px 6px;
+  }
+  .skyInput .bioForm :is(label, .bioRow > span) {
+    font-size: 10.5px;
+  }
+  .skyInput .coords summary {
+    font-size: 11px;
+    padding: 0;
+  }
 }

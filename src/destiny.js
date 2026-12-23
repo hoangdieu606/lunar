@@ -278,7 +278,7 @@ ${meta.map(([k, v], i) => `<div class="lucky-cell"><div class="dailyLabel">${k}<
 }
 
 function showSky(root, data) {
-  root.innerHTML = `          <div class="skyInput space-y-3 pt-1">
+  root.innerHTML = `          <div class="birthInput skyInput">
             <section class="surface-card p-4 text-center">
               <div class="text-[10px] font-bold uppercase tracking-[0.16em]" style="color: var(--accent);">12 Cung · 12 Nhà · 10 Hành tinh</div>
               <h2 class="text-[20px] font-bold mt-1" style="color: var(--text-primary);">Lập bản đồ sao cá nhân</h2>
@@ -287,7 +287,7 @@ function showSky(root, data) {
               </p>
             </section>
 
-<form class="surface-card p-4 space-y-3 bioForm" id="chart-form"><div class="fields"></div>
+<form class="surface-card p-4 bioForm" id="chart-form"><div class="fields"></div>
  <details class="coords" hidden><summary>Toạ độ và múi giờ</summary>
       <div class="skyFields">
        <label>Vĩ độ<input name="lat" type="number" min="-89.9999" max="89.9999" step="any" required></label>

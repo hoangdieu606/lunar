@@ -23,10 +23,14 @@ test("327 câu quốc tế có nguồn và 39 câu cũ luân phiên đủ 366 ng
   }
 
   const quotes = new Set();
+  const meanings = new Set();
   const start = lunar("2028-01-01").jd;
   for (let i = 0; i < 366; i++) {
     const quote = quoteForDay(start + i);
-    const { text, kind, author, source } = quote;
+    const { text, kind, author, source, meaning } = quote;
+    assert.ok(meaning.length > 24 && meaning.length < 200);
+    assert.notEqual(meaning, text);
+    meanings.add(meaning);
     const key = text
       .normalize("NFC")
       .toLowerCase()
@@ -44,6 +48,7 @@ test("327 câu quốc tế có nguồn và 39 câu cũ luân phiên đủ 366 ng
   }
   assert.equal(expected.size, 0);
   assert.equal(quotes.size, 366);
+  assert.equal(meanings.size, 366);
 });
 
 test("Không lặp trong 366 ngày bất kỳ, kể cả qua giao thừa và 29/2", () => {
@@ -74,10 +79,10 @@ test("Mỗi tờ lịch chỉ có một câu, nhãn ngắn và không có nút l
       /<figure class="day-quote">([\s\S]*?)<\/figure>/,
     )[1];
     const caption = figure.match(/<figcaption[^>]*>(.*?)<\/figcaption>/)[1];
-    assert.equal(caption, author || kind);
+    assert.equal(caption, author ? kind + " - " + author : kind);
     if (source) assert.ok(figure.includes('title="' + source + '"'));
-    if (author) assert.notEqual(caption, kind);
-    assert.doesNotMatch(figure, /<button|<dialog|aria-pressed|onclick/);
+    assert.match(figure, /aria-haspopup="dialog"/);
+    assert.doesNotMatch(figure, /<dialog|aria-pressed|onclick/);
     assert.doesNotMatch(
       html,
       /[♥♡❤]|id="like"|data-week-day|Quyết đoán|Vững vàng|Ca dao Việt Nam/,
@@ -124,9 +129,17 @@ test("Lời nhắc âm lịch hiện trước 7 ngày, 1 ngày và đúng ngày 
   assert.deepEqual(notices("2026-02-16").at(-1), ["Ngày mai", "Giỗ"]);
   assert.deepEqual(notices("2026-02-17").at(-1), ["Nhắc lịch", "Giỗ"]);
   assert.match(notices("2026-02-17")[0][1], /Tết Nguyên đán/);
-  assert.deepEqual(notices("2026-12-31"), [
-    ["Sắp tới", "01/01 · Tết Dương lịch"],
-  ]);
+  assert.deepEqual(notices("2026-12-31"), []);
+  for (const s of ["2026-12-23", "2026-12-24", "2026-12-25", min, max]) {
+    const html = dayContent(info(s));
+    assert.match(html, /Nên làm/);
+    assert.doesNotMatch(html, /Sắp tới/);
+  }
+  assert.match(
+    dayContent(info("2026-12-24")),
+    /Cúng tế, Xuất hành, Khai trương/,
+  );
+  assert.match(dayContent(info("2026-12-28")), /Không có việc nổi bật/);
   assert.deepEqual(notices(max), []);
 });
 

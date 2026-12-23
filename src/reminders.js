@@ -124,29 +124,79 @@ export function notificationPlan(data, from) {
 }
 let request = 0;
 function sync(data, ask) {
-  if (!window.ReactNativeWebView) return Promise.resolve(true);
+  if (!window.ReactNativeWebView) return Promise.resolve({ ok: true });
   const seq = ++request;
   return new Promise((resolve) => {
-    function end(ok) {
+    function end(result) {
       clearTimeout(timer);
       window.removeEventListener("alarm", receive);
-      resolve(ok);
+      resolve(result);
     }
     function receive(e) {
-      if (e.detail.seq === seq) end(e.detail.ok);
+      if (e.detail.seq === seq) end(e.detail);
     }
-    const timer = setTimeout(() => end(false), 60000);
-    window.addEventListener("alarm", receive);
-    window.ReactNativeWebView.postMessage(
-      JSON.stringify({
-        seq,
-        ask,
-        dailyTime: reminderTime(data),
-        ...notificationPlan(data, today()),
-      }),
+    const timer = setTimeout(
+      () => end({ ok: false, reason: "timeout" }),
+      60000,
     );
+    window.addEventListener("alarm", receive);
+    try {
+      window.ReactNativeWebView.postMessage(
+        JSON.stringify({
+          seq,
+          ask,
+          dailyTime: reminderTime(data),
+          ...notificationPlan(data, today()),
+        }),
+      );
+    } catch {
+      end({ ok: false, reason: "bridge" });
+    }
   });
 }
+export function alarmIssue({ reason, expoGo, code }) {
+  const name = expoGo ? "Expo Go" : "Lịch Việt";
+  const instructions = {
+    blocked: `Trong cài đặt của ${name}, chọn Thông báo và bật “Cho phép thông báo”. Sau đó, quay lại và bấm chuông lần nữa.`,
+    muted: `Trong phần thông báo của ${name}, hãy bật kênh “Lịch Việt” rồi bấm chuông lần nữa.`,
+    channel: "Máy chưa tạo được kênh thông báo Lịch Việt.",
+    permissions: "Ứng dụng chưa đọc hoặc yêu cầu được quyền thông báo.",
+    read: "Máy chưa đọc được danh sách thông báo đã đặt.",
+    cancel: "Máy chưa hủy được lịch nhắc cũ.",
+    schedule: "Máy chưa đặt được lịch nhắc mới.",
+    timeout:
+      "Máy chưa phản hồi sau 60 giây. Hãy mở lại ứng dụng và kiểm tra chuông.",
+    bridge: "Không gửi được lịch nhắc tới thiết bị. Hãy mở lại ứng dụng.",
+  };
+  return (
+    (instructions[reason] || instructions.schedule) +
+    (code ? " (" + code + ")" : "")
+  );
+}
+
+function showAlarmIssue(view, result) {
+  const settings = ["blocked", "muted"].includes(result.reason);
+  const dlg = sheet(
+    view,
+    "Thông báo",
+    `<p></p>${settings ? '<button type="button" class="action">Mở cài đặt</button>' : ""}`,
+  );
+  dlg.querySelector("p").textContent = alarmIssue(result);
+  dlg.querySelector("[data-cancel]").textContent = "Đóng";
+  if (settings) {
+    const failed = () => {
+      dlg.querySelector("p").textContent =
+        "Hãy mở phần Thông báo trong Cài đặt của điện thoại.";
+    };
+    window.addEventListener("settings-failed", failed);
+    dlg.addEventListener("close", () =>
+      window.removeEventListener("settings-failed", failed),
+    );
+    dlg.querySelector(".action").onclick = () =>
+      window.ReactNativeWebView.postMessage("notification-settings");
+  }
+}
+
 export function refreshAlarms(data) {
   if (data.daily || Object.values(data.bells || {}).some(Boolean))
     sync(data, false);
@@ -404,14 +454,14 @@ export function showReminders(view, data, save, date) {
     button.disabled = true;
     try {
       const next = { ...data, ...changes };
-      const ok = await sync(
+      const result = await sync(
         next,
         changes.daily === true ||
           Object.keys(changes.bells || {}).some(
             (id) => changes.bells[id] && !data.bells[id],
           ),
       );
-      if (ok) {
+      if (result.ok) {
         Object.assign(data, changes);
         if (save()) toast(message);
       } else {
@@ -421,7 +471,7 @@ export function showReminders(view, data, save, date) {
             if (!changes.bells[id]) delete data.bells[id];
           save();
         }
-        toast("Chưa bật được chuông. Kiểm tra quyền thông báo trên thiết bị.");
+        if (view.contains(status)) showAlarmIssue(view, result);
       }
       if (view.contains(status)) render();
     } finally {

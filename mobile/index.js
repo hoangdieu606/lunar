@@ -1,7 +1,10 @@
-import { registerRootComponent } from "expo";
+import { registerRootComponent, isRunningInExpoGo } from "expo";
+import * as Notifications from "expo-notifications";
 import React, { useRef, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
+  Platform,
   StyleSheet,
   StatusBar,
   BackHandler,
@@ -12,8 +15,17 @@ import {
   initialWindowMetrics,
 } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
-import { schedule } from "./alarms";
+import { schedule } from "./alarms.mjs";
 import html from "./calendar.generated";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 // Stable storage origin for local reminders. The document itself is bundled.
 const source = { html, baseUrl: "https://lich-viet.invalid/" };
@@ -51,6 +63,14 @@ function Calendar() {
       setDark(message === "theme:dark");
       return;
     }
+    if (message === "notification-settings") {
+      await Linking.openSettings().catch(() => {
+        web.current?.injectJavaScript(
+          'window.dispatchEvent(new Event("settings-failed"));true;',
+        );
+      });
+      return;
+    }
     if (message.startsWith("{")) {
       let plan;
       try {
@@ -60,11 +80,15 @@ function Calendar() {
       }
       if (!Number.isInteger(plan.seq) || !Array.isArray(plan.events)) return;
       queue.current = queue.current
-        .then(() => schedule(plan))
-        .catch(() => false);
-      const ok = await queue.current;
+        .then(() => schedule(plan, Notifications, Platform))
+        .catch(() => ({ ok: false, reason: "schedule" }));
+      const reply = {
+        seq: plan.seq,
+        ...(await queue.current),
+        expoGo: isRunningInExpoGo(),
+      };
       web.current?.injectJavaScript(
-        `window.dispatchEvent(new CustomEvent("alarm",{detail:{seq:${plan.seq},ok:${ok}}}));true;`,
+        `window.dispatchEvent(new CustomEvent("alarm",{detail:${JSON.stringify(reply)}}));true;`,
       );
       return;
     }

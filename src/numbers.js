@@ -175,11 +175,12 @@ function supporting(numbers) {
 
 export function showNumbers(app, data) {
   const scroll = app.closest("section");
-  let draft = data.profile;
+  let draft,
+    selected = 0;
   function input() {
     scroll.scrollTop = 0;
     app.innerHTML = `
-          <div class="space-y-3 pt-1">
+          <div class="birthInput numInput">
             <section class="surface-card p-4 text-center">
               <div class="flex justify-center">${sacredMedallionSvg(7, 110)}</div>
               <h2 class="text-[20px] font-bold mt-2" style="color: var(--text-primary);">
@@ -190,7 +191,7 @@ export function showNumbers(app, data) {
               </p>
             </section>
 
-            <form id="num-form" class="bioForm surface-card p-4 space-y-3">
+            <form id="num-form" class="bioForm surface-card p-4">
  <div class="fields"></div><div role="alert"></div>              <button type="submit"
                       class="w-full py-3 rounded-2xl text-[13.5px] font-bold text-white border-0 cursor-pointer transition-transform active:scale-[0.99]"
                       style="background: var(--day-bg); box-shadow: var(--day-shadow);">
@@ -218,9 +219,15 @@ export function showNumbers(app, data) {
     const form = app.querySelector("form");
     const read = birthFields(form.querySelector(".fields"), {
       mode: "numbers",
-      profile: draft,
+      profile: data.profile,
+      draft,
+      selected,
       relatives: data.relatives,
-      changed: (v) => (draft = v),
+      changed: (v, index) => {
+        draft = v;
+        selected = index;
+        form.querySelector("[role=alert]").textContent = "";
+      },
     });
     form.onsubmit = (e) => {
       e.preventDefault();

@@ -111,10 +111,13 @@ function day() {
     ...defaults.filter((e) => data.bells?.[e.id]),
   ]);
   $("#month").onclick = () => go(1);
-  $("#detail").onclick = $("#more").onclick = () => {
-    query.from = query.to = date;
-    go(5);
-  };
+  $("#day-advice").onclick =
+    $("#detail").onclick =
+    $("#more").onclick =
+      () => {
+        query.from = query.to = date;
+        go(5);
+      };
 }
 function calendar() {
   renderMonth(view, date, data.events);

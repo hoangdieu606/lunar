@@ -440,6 +440,33 @@ body[data-calendar] button:disabled {
   gap: 7px;
   min-height: 4.6em;
 }
+.day-quote button {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  width: 100%;
+  background: transparent;
+}
+.quoteNote {
+  padding: 4px 4px 12px;
+  text-align: left;
+}
+.quoteNote blockquote {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: pre-line;
+  margin: 0 0 6px;
+}
+.quoteNote b {
+  color: var(--day-accent);
+  font-size: 12px;
+}
+.quoteNote p {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  line-height: 1.65;
+}
 .day-quote blockquote {
   font: italic 450 clamp(14px, 3.86vw, 16px)/1.5 var(--font-sans);
   white-space: pre-line;
@@ -458,15 +485,15 @@ body[data-calendar] button:disabled {
   text-transform: uppercase;
 }
 .day-quote .quote-author {
-  font-size: 11px;
+  font-size: clamp(10px, 3cqw, 11px);
   text-transform: none;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.01em;
 }
 .day-quote figcaption::before,
 .day-quote figcaption::after {
   content: "";
   height: 1px;
-  width: 34px;
+  width: clamp(14px, 6cqw, 34px);
   background: currentColor;
   opacity: 0.44;
 }
@@ -517,8 +544,7 @@ body[data-calendar] button:disabled {
   font-size: 11px;
   padding: 3px 10px;
 }
-.unlucky,
-#due span {
+.unlucky {
   color: var(--vermilion);
   background: var(--vermilion-soft);
 }
@@ -527,19 +553,38 @@ body[data-calendar] button:disabled {
   font-size: 11.5px;
   font-weight: 600;
 }
-#due:empty {
-  display: none;
-}
-#due:not(:empty) {
+#due,
+#due button {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 7px;
   min-width: 0;
   min-height: 0;
 }
-#due strong {
-  margin-left: auto;
-  color: var(--day-accent);
+#due button {
+  padding: 0;
+  text-align: left;
+}
+#day-advice {
+  flex: 1;
+}
+#day-advice span {
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+#day-advice b {
+  font-weight: 600;
+  line-height: 1.35;
+}
+#due #day-notices {
+  color: var(--vermilion);
+  gap: 3px;
+  position: relative;
+}
+#day-notices::before {
+  content: "";
+  position: absolute;
+  inset: -9px -7px;
 }
 .noticeList {
   text-align: left;
@@ -996,12 +1041,6 @@ body[data-calendar] main > section:is([data-page="0"], [data-page="1"]) {
 }
 .selected-date > div {
   min-width: 0;
-}
-#due b {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
 }
 
 #convert {

@@ -1,4 +1,5 @@
 import { add, branches, info, min, max } from "./calendar.js";
+import { dayAdvice, rules } from "./almanac.js";
 import { sheet } from "./pickers.js";
 import { holidays, occurs } from "./planner.js";
 import { quoteForDay } from "./quotes.js";
@@ -33,25 +34,34 @@ function dayArrow(direction, s) {
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${prev ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"}"/></svg></button>`;
 }
 
-function dailyQuote({ text, kind, author, source }) {
+function caption({ kind, author }) {
+  return author ? kind + " - " + author : kind;
+}
+
+function dailyQuote(quote) {
   return `<figure class="day-quote">
-    <blockquote${source ? ` title="${source}"` : ""}>${text}</blockquote>
-    <figcaption${author ? ' class="quote-author"' : ""}>${author || kind}</figcaption>
+    <blockquote>${quote.text}</blockquote>
+    <figcaption${quote.author ? ' class="quote-author"' : ""}>${caption(quote)}</figcaption>
+    <button type="button" aria-label="Xem ý nghĩa câu nói" aria-haspopup="dialog"${quote.source ? ` title="${quote.source}"` : ""}></button>
   </figure>`;
 }
 
-export function dayContent({
-  s,
-  l,
-  good,
-  god,
-  term,
-  officer,
-  joy,
-  wealth,
-  conflict,
-  element,
-}) {
+function explainQuote(view, quote) {
+  const dialog = sheet(
+    view,
+    "Ý nghĩa",
+    '<div class="quoteNote"><blockquote></blockquote><b></b><p></p></div>',
+  );
+  dialog.querySelector("[data-cancel]").textContent = "Đóng";
+  dialog.querySelector("blockquote").textContent = quote.text;
+  dialog.querySelector("b").textContent = caption(quote);
+  dialog.querySelector("p").textContent = quote.meaning;
+}
+
+export function dayContent(data) {
+  const { s, l, good, god, term, officer, joy, wealth, conflict, element } =
+    data;
+  const { suitable } = dayAdvice(rules(data));
   const [y, m, d] = s.split("-");
   const theme = weekday(s);
   const quote = quoteForDay(l.jd);
@@ -82,7 +92,12 @@ export function dayContent({
       </div>
     </div>
   </div>
-  <button type="button" id="due" class="surface"></button>
+  <div id="due" class="surface">
+    <button type="button" id="day-advice"><span>Nên làm</span><b>${suitable.join(", ") || "Không có việc nổi bật"}</b></button>
+    <button id="day-notices" type="button" hidden aria-label="Xem sự kiện và nhắc lịch">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M14 20a2.3 2.3 0 0 1-4 0"/></svg><strong></strong>
+    </button>
+  </div>
   <div class="day-facts">
     <div class="surface">
       <svg class="fact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
@@ -118,38 +133,21 @@ export function dayNotices(s, l, events) {
           notices.push([n === 1 ? "Ngày mai" : "Còn 7 ngày", event.title]);
       }
   }
-  if (!notices.length) {
-    // holidays() trả về các mốc đã sắp xếp theo ngày.
-    for (let y = year; y <= +max.slice(0, 4); y++) {
-      const next = [...holidays(y)].find(([day]) => day > s);
-      if (next) {
-        const [day, titles] = next;
-        notices.push(["Sắp tới", shortDate(day) + " · " + titles.join(" · ")]);
-        break;
-      }
-    }
-  }
   return notices;
 }
 
 export function renderDay(view, s, events) {
   const data = info(s);
   view.innerHTML = dayContent(data);
-  const due = view.querySelector("#due");
+  view.querySelector(".day-quote button").onclick = () =>
+    explainQuote(view, quoteForDay(data.l.jd));
   const notices = dayNotices(s, data.l, events);
-  if (!notices.length) return;
-  const [[label, title]] = notices;
-  const badge = document.createElement("span");
-  badge.textContent = label;
-  const name = document.createElement("b");
-  name.textContent = title;
-  due.append(badge, name);
-  if (notices.length > 1) {
-    const count = document.createElement("strong");
-    count.textContent = "+" + (notices.length - 1);
-    due.append(count);
+  if (notices.length) {
+    const button = view.querySelector("#day-notices");
+    button.hidden = false;
+    button.querySelector("strong").textContent = notices.length;
+    button.onclick = () => showNotices(view, notices);
   }
-  due.onclick = () => showNotices(view, notices);
 }
 
 export function showNotices(view, notices) {

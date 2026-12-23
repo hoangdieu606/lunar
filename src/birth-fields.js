@@ -6,7 +6,14 @@ const fieldHint = (text) =>
 
 export function birthFields(
   host,
-  { mode, profile = {}, relatives = [], changed = () => {} },
+  {
+    mode,
+    profile = {},
+    relatives = [],
+    selected = 0,
+    draft: initial,
+    changed = () => {},
+  },
 ) {
   const sky = mode === "sky",
     personal = mode === "profile";
@@ -14,27 +21,34 @@ export function birthFields(
   const row = (key, label, hint) =>
     `<div class="bioRow"><span id="${mode}-${key}-label">${label}${fieldHint(hint)}</span><button type="button" data-field="${key}" aria-labelledby="${mode}-${key}-label"><strong></strong><i>⌄</i></button></div>`;
   const profiles = [profile, ...relatives];
-  host.innerHTML = `${!personal && relatives.length ? '<div class="profilesList"><select aria-label="Chọn hồ sơ"></select></div>' : ""}
- <label class="bioName">Họ và tên${fieldHint(personal ? "dùng cho Thần số học" : numbers ? "có dấu" : "")}<input name="fullName" maxlength="70" autocomplete="off" placeholder="${numbers ? "Ví dụ: Nguyễn Minh Anh" : "Nhập họ và tên"}" ${numbers ? "required" : ""}></label>
+  const names = profiles.map((p, i) =>
+    i ? p.name || "Hồ sơ " + i : "Hồ sơ của tôi",
+  );
+  const time = row("time", "Giờ sinh", personal && "Bản đồ sao");
+  const city = row("city", "Nơi sinh", personal && "Tùy chọn");
+  host.innerHTML = `${!personal && relatives.length ? '<div class="bioRow profilesList"><button type="button" data-field="profile" aria-haspopup="dialog"><strong></strong><i>⌄</i></button></div>' : ""}
+ <label class="bioName">Họ và tên${fieldHint(personal && "dùng cho Thần số học")}<input name="fullName" maxlength="70" autocomplete="off" placeholder="${numbers ? "Ví dụ: Nguyễn Minh Anh" : "Nhập họ và tên"}" ${numbers ? "required" : ""}></label>
  ${row("dob", "Ngày sinh (Dương lịch)")}
- ${personal || sky ? row("time", "Giờ sinh", personal && "Bản đồ sao") : ""}
- ${personal || sky ? row("city", "Nơi sinh", personal && "Tùy chọn") : ""}
+ ${sky ? `<div class="birthPair">${time}${city}</div>` : personal ? time + city : ""}
  ${personal ? genderPicker() : ""}`;
   const input = host.querySelector("input");
   const draft = {};
   function paint() {
     const values = {
+      profile: names[selected],
       dob: draft.dob ? fmt(draft.dob) : "Chọn ngày / tháng / năm",
-      time: draft.time || "Không rõ giờ sinh",
+      time: draft.time || (sky ? "Chọn giờ sinh" : "Không rõ giờ sinh"),
       city: draft.city || "Chọn nơi sinh",
     };
     for (const b of host.querySelectorAll("[data-field]")) {
       b.firstElementChild.textContent = values[b.dataset.field];
-      b.classList.toggle("empty", !draft[b.dataset.field]);
+      if (b.dataset.field === "profile")
+        b.setAttribute("aria-label", "Chọn hồ sơ, " + names[selected]);
+      else b.classList.toggle("empty", !draft[b.dataset.field]);
     }
     for (const b of host.querySelectorAll("[data-gender]"))
       b.setAttribute("aria-pressed", draft.gender === b.dataset.gender);
-    changed({ ...draft });
+    changed({ ...draft }, selected);
   }
   function fill(p) {
     Object.assign(draft, {
@@ -49,40 +63,47 @@ export function birthFields(
   }
   input.oninput = () => {
     draft.name = input.value.trim();
-    changed({ ...draft });
+    changed({ ...draft }, selected);
   };
-  const select = host.querySelector("select");
-  if (select) {
-    profiles.forEach((p, i) =>
-      select.add(new Option(i ? p.name : "Hồ sơ của tôi", i)),
-    );
-    select.onchange = () => fill(profiles[select.value]);
-  }
   host.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     const { field, gender } = b.dataset;
-    if (field === "city") {
+    if (field === "profile" || field === "city") {
+      const choosingProfile = field === "profile";
+      const options = choosingProfile
+        ? names
+        : [...cities.map((c) => c[0]), sky ? "Nơi khác" : "Không chọn"];
       const dlg = sheet(
         host,
-        "Chọn nơi sinh",
+        choosingProfile ? "Chọn hồ sơ" : "Chọn nơi sinh",
         '<div class="cityOptions"></div>',
       );
-      for (const name of [
-        ...cities.map((c) => c[0]),
-        sky ? "Nơi khác" : "Không chọn",
-      ]) {
+      const list = dlg.querySelector(".cityOptions");
+      options.forEach((name, i) => {
         const c = document.createElement("button");
         c.type = "button";
         c.textContent = name;
-        c.setAttribute("aria-pressed", draft.city === name);
+        const active = choosingProfile
+          ? i === selected
+          : (draft.city || "Không chọn") === name;
+        c.setAttribute("aria-pressed", active);
+        if (active)
+          c.append(
+            Object.assign(document.createElement("span"), { textContent: "✓" }),
+          );
         c.onclick = () => {
-          draft.city = name === "Không chọn" ? "" : name;
           dlg.close();
-          paint();
+          if (choosingProfile) {
+            selected = i;
+            fill(profiles[i]);
+          } else {
+            draft.city = name === "Không chọn" ? "" : name;
+            paint();
+          }
         };
-        dlg.querySelector(".cityOptions").append(c);
-      }
+        list.append(c);
+      });
     } else if (field)
       openWheels(host, field, draft[field], (v) => {
         draft[field] = v;
@@ -93,7 +114,7 @@ export function birthFields(
       paint();
     }
   };
-  fill(profile);
+  fill(initial ?? profiles[selected]);
   return () => {
     const { dob, name, time, gender, city } = draft;
     if (!personal) {
