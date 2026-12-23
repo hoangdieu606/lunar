@@ -4,6 +4,8 @@
     "slug": "lich-viet",
     "version": "1.0.0",
     "userInterfaceStyle": "automatic",
+    "android": { "package": "com.hoquocdieu.lichviet" },
+    "ios": { "bundleIdentifier": "com.hoquocdieu.lichviet" },
     "plugins": ["expo-notifications"]
   }
 }

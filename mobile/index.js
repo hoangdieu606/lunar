@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import React, { useRef, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Linking,
   Platform,
   StyleSheet,
@@ -17,6 +18,7 @@ import {
 import { WebView } from "react-native-webview";
 import { schedule } from "./alarms.mjs";
 import { loadPublicFeed } from "./feed.mjs";
+import { supportLinks, supportEmail } from "./support.mjs";
 import html from "./calendar.generated";
 
 Notifications.setNotificationHandler({
@@ -56,6 +58,24 @@ function Calendar() {
   }, []);
   async function onMessage(event) {
     const message = event.nativeEvent.data;
+    if (message === "support:apps" || message === "support:feedback") {
+      const key = message.slice("support:".length);
+      try {
+        await Linking.openURL(supportLinks[key]);
+      } catch {
+        if (key === "feedback")
+          Alert.alert(
+            "Không mở được ứng dụng email",
+            "Bạn có thể gửi góp ý đến " + supportEmail,
+          );
+        else
+          Alert.alert(
+            "Không mở được Google Play",
+            "Hãy kiểm tra trình duyệt trên thiết bị.",
+          );
+      }
+      return;
+    }
     if (message === "exit") {
       BackHandler.exitApp();
       return;

@@ -1,0 +1,135 @@
+/* Cá nhân */
+.pageStack .supportCard {
+  padding: 13px 14px 10px;
+}
+.pageStack .supportCard h3 {
+  color: var(--text-muted);
+  font: 700 clamp(10px, 2.8cqw, 12px)/1.6 var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+.profileRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  gap: clamp(8px, 3cqw, 14px);
+  font: 700 clamp(13px, 3.7cqw, 16px)/1.4 var(--font-sans);
+  text-align: left;
+  padding: 8px 2px;
+}
+.profileRow::after {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 0 1px;
+  transform: rotate(-45deg);
+  border-right: 1.6px solid var(--text-muted);
+  border-bottom: 1.6px solid var(--text-muted);
+}
+.supportCard .profileRow {
+  border-radius: 0;
+}
+.profileRow + .profileRow {
+  border-top: 1px solid var(--border-soft);
+}
+.profileRow:active {
+  background: var(--bg-card-soft);
+}
+.profileIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(32px, 9.3cqw, 40px);
+  aspect-ratio: 1;
+  border-radius: 32%;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-soft);
+  color: var(--jade);
+}
+.profileIcon svg {
+  width: 60%;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.profileIcon + span {
+  margin-right: auto;
+}
+.profilePill {
+  font-size: clamp(10.5px, 2.8cqw, 12px);
+  padding: 3px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+#openRelatives {
+  padding: 10px 16px;
+}
+#openRelatives :is(.profilePill, .profileIcon) {
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+.profileSheet {
+  text-align: left;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.profileSheet .sheetTitle {
+  text-align: center;
+}
+.profileSheet .relatives {
+  text-align: left;
+  max-height: 58dvh;
+  overflow-y: auto;
+  color: var(--text-muted);
+  overscroll-behavior: contain;
+}
+.profileSheet .relatives:has(.row) {
+  color: var(--text-primary);
+}
+.profileSheet .relatives .row {
+  gap: 8px;
+}
+.profileSheet .relatives small {
+  display: block;
+  font: 400 12px/1.5 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+body[data-calendar] main .profileSheet .relatives small {
+  color: var(--text-muted);
+}
+.guideTopics {
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.guideTopics summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: clamp(13px, 3.6vw, 15px);
+  list-style: none;
+}
+.guideTopics summary::-webkit-details-marker {
+  display: none;
+}
+.guideTopics summary::after {
+  content: "+";
+  color: var(--jade);
+  line-height: 1;
+  font-size: 20px;
+  font-weight: 500;
+}
+.guideTopics details[open] summary::after {
+  content: "−";
+}
+.guideTopics p {
+  font-size: clamp(13px, 3.4vw, 14px);
+  margin: 0 0 10px;
+}

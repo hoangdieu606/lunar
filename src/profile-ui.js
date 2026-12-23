@@ -5,6 +5,7 @@ import { clearDaily } from "./destiny.js";
 import { today, lunar } from "./calendar.js";
 import { fmt, lunarText } from "./month-view.js";
 import { articles } from "./sign-articles.js";
+import { profileActions, bindSupport, profileSheet } from "./support.js";
 
 export function showProfile(view, data, save) {
   view.innerHTML = `<div class="pageStack">
@@ -22,7 +23,7 @@ export function showProfile(view, data, save) {
    <button class="action">Lưu hồ sơ cá nhân</button>
  </form>
  <div class="facts"></div>
- <div class="surface"><div class="row"><h3>Danh sách tra hộ</h3><button class="textAction" id="addRelative">＋ Thêm</button></div><div class="relatives"></div></div>
+ ${profileActions()}
  <button class="textAction" id="clearDaily">Xóa bộ nhớ đệm tử vi</button></div>`;
   const q = (s) => view.querySelector(s);
   const form = q("#ownProfile");
@@ -78,10 +79,40 @@ export function showProfile(view, data, save) {
       edit.focus({ preventScroll: true });
     } else Object.assign(data, previous);
   };
-  const relatives = (data.relatives ??= []);
+  bindSupport(view);
+  data.relatives ??= [];
+  const count = q("#relativeCount");
+  count.textContent = data.relatives.length + " hồ sơ";
+  q("#openRelatives").onclick = () => showRelatives(view, data, save, count);
+  q("#clearDaily").onclick = (e) => {
+    clearDaily();
+    e.currentTarget.textContent = "Đã xóa bộ nhớ đệm tử vi";
+  };
+}
+
+function showRelatives(view, data, save, count) {
+  const panel = profileSheet(
+    view,
+    "Danh sách tra hộ",
+    `<div class="relatives"></div>
+       <button class="action" id="addRelative">＋ Thêm hồ sơ</button>`,
+  );
+  const list = panel.querySelector(".relatives");
+  function update(next) {
+    const previous = data.relatives;
+    data.relatives = next;
+    if (!save()) {
+      data.relatives = previous;
+      return false;
+    }
+    count.textContent = next.length + " hồ sơ";
+    renderRelatives();
+    return true;
+  }
   function renderRelatives() {
-    const list = q(".relatives");
-    list.replaceChildren();
+    const { relatives } = data;
+    list.textContent = relatives.length ? "" : "Chưa có hồ sơ tra hộ.";
+
     relatives.forEach((rel, i) => {
       const row = document.createElement("div");
       row.className = "row";
@@ -90,16 +121,25 @@ export function showProfile(view, data, save) {
       row.querySelector("b").textContent = rel.name;
       row.querySelector("small").textContent =
         fmt(rel.dob) + " · " + lunar(rel.dob).getYearName();
-      row.querySelector("button").onclick = () => {
-        relatives.splice(i, 1);
-        save();
-        renderRelatives();
+      const remove = row.querySelector("button");
+      remove.setAttribute("aria-label", "Xóa hồ sơ " + rel.name);
+      remove.onclick = () => {
+        const confirm = sheet(
+          view,
+          "Xóa hồ sơ tra hộ?",
+          '<p></p><button class="red">Xóa hồ sơ</button>',
+        );
+        confirm.querySelector("p").textContent =
+          rel.name + " · " + fmt(rel.dob);
+        confirm.querySelector(".red").onclick = () => {
+          if (update(relatives.filter((_, j) => j !== i))) confirm.close();
+        };
       };
       list.append(row);
     });
   }
   renderRelatives();
-  q("#addRelative").onclick = () => {
+  panel.querySelector("#addRelative").onclick = () => {
     const dlg = sheet(
       view,
       "Thêm hồ sơ tra hộ",
@@ -113,17 +153,13 @@ export function showProfile(view, data, save) {
       try {
         const { name, dob } = readRelative();
         if (!name) throw Error("Nhập tên để nhận biết hồ sơ.");
-        relatives.push({ name, dob });
-        save();
-        renderRelatives();
-        dlg.close();
+        if (update([...data.relatives, { name, dob }])) {
+          dlg.close();
+          list.scrollTop = list.scrollHeight;
+        }
       } catch (err) {
         dlg.querySelector("[role=alert]").textContent = err.message;
       }
     };
-  };
-  q("#clearDaily").onclick = (e) => {
-    clearDaily();
-    e.currentTarget.textContent = "Đã xóa bộ nhớ đệm tử vi";
   };
 }

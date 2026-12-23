@@ -53,6 +53,10 @@ Nội dung và hình vẽ được tích hợp từ các mẫu HTML cung cấp c
 
 Hồ sơ, danh sách tra hộ và lời nhắc được lưu trên thiết bị trong `localStorage.vietCalendar`. Chọn ngày và giờ bằng bánh xe. Hồ sơ đã lưu điền sẵn vào Thần số học và Bản đồ sao. Năm sinh âm lịch dùng cho tra ngày, tuổi làm nhà. Con giáp lấy theo năm âm lịch tại Việt Nam. Cung hoàng đạo dùng khoảng ngày trong mẫu.
 
+Trong **Cá nhân**, nút **Danh sách tra hộ** hiển thị số hồ sơ người thân đã lưu. Chạm nút để thêm hoặc xóa hồ sơ. Khi mở **Thần số học** hoặc **Bản đồ sao cá nhân**, chạm **Hồ sơ của tôi** để chọn một người trong danh sách.
+
+Phần **Ứng dụng & hỗ trợ** có hướng dẫn đọc được khi ngoại tuyến. **App cùng tác giả** mở trang nhà phát triển trên Google Play. **Góp ý & Báo lỗi** mở ứng dụng email để bạn soạn và tự gửi thư. Lịch Việt chỉ điền sẵn địa chỉ nhận và tiêu đề thư.
+
 Trong **Nhắc**, có thể lọc ngày lễ, lịch âm hoặc ngày cá nhân. Thêm ngày lặp hằng năm theo âm hoặc dương lịch, hoặc nhắc một lần theo dương lịch. Ngày 29/2 dương chỉ lặp vào năm nhuận. Lời nhắc âm ngày 30 chuyển về 29 nếu tháng thiếu. Mặc định dùng tháng thường, có thể ưu tiên tháng nhuận. Rằm và mùng 1 tính cả tháng nhuận.
 
 - Trên điện thoại, bật chuông để nhận thông báo cục bộ vào 7 giờ sáng hôm trước theo giờ thiết bị. Hãy cấp quyền thông báo khi bật lần đầu. Ứng dụng đặt tối đa 60 kỳ sự kiện sắp tới và cập nhật khi mở lại hoặc thay đổi cài đặt. Giờ nhận thực tế phụ thuộc hệ điều hành.
