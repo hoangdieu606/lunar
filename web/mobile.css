@@ -72,6 +72,10 @@ body[data-calendar] #calendar-theme::before {
   color: var(--text-body);
   text-align: left;
 }
+.bioForm .fieldHint {
+  color: var(--text-muted);
+  font-weight: 400;
+}
 .bioForm :is(input, select),
 .bioRow > button {
   width: 100%;

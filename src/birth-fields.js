@@ -142,20 +142,23 @@ function openWheels(host, kind, value, done) {
   };
 }
 
+const fieldHint = (text) =>
+  text ? ` <span class="fieldHint">(${text})</span>` : "";
+
 export function birthFields(
   host,
   { mode, profile = {}, relatives = [], changed = () => {} },
 ) {
   const sky = mode === "sky",
     personal = mode === "profile";
-  const row = (key, label) =>
-    `<div class="bioRow"><span>${label}</span><button type="button" data-field="${key}" aria-label="${label}"><strong></strong><i>⌄</i></button></div>`;
+  const row = (key, label, hint) =>
+    `<div class="bioRow"><span id="${mode}-${key}-label">${label}${fieldHint(hint)}</span><button type="button" data-field="${key}" aria-labelledby="${mode}-${key}-label"><strong></strong><i>⌄</i></button></div>`;
   const profiles = [profile, ...relatives];
   host.innerHTML = `${!personal && relatives.length ? '<div class="profilesList"><select aria-label="Chọn hồ sơ"></select></div>' : ""}
- <label class="bioName">Họ và tên<input name="fullName" maxlength="70" autocomplete="off" placeholder="Nhập họ và tên"></label>
+ <label class="bioName">Họ và tên${fieldHint(personal && "dùng cho Thần số học")}<input name="fullName" maxlength="70" autocomplete="off" placeholder="Nhập họ và tên"></label>
  ${row("dob", "Ngày sinh (Dương lịch)")}
- ${personal || sky ? row("time", "Giờ sinh") : ""}
- ${personal || sky ? row("city", "Nơi sinh") : ""}
+ ${personal || sky ? row("time", "Giờ sinh", personal && "Bản đồ sao") : ""}
+ ${personal || sky ? row("city", "Nơi sinh", personal && "Tùy chọn") : ""}
  ${personal ? genderPicker() : ""}`;
   const input = host.querySelector("input");
   const draft = {};
@@ -248,5 +251,5 @@ export function genderPicker(optional = true) {
     ["female", "Nữ"],
   ];
   if (optional) opts.unshift(["", "Không chọn"]);
-  return `<div class="bioRow"><span>Giới tính</span><div class="pills">${opts.map(([value, label]) => `<button type="button" data-gender="${value}">${label}</button>`).join("")}</div></div>`;
+  return `<div class="bioRow"><span id="gender-label">Giới tính${fieldHint(optional && "Tùy chọn")}</span><div class="pills" role="group" aria-labelledby="gender-label">${opts.map(([value, label]) => `<button type="button" data-gender="${value}">${label}</button>`).join("")}</div></div>`;
 }
