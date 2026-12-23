@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { info, add, jobs } from "./src/calendar.js";
-import { rules, judge, relation } from "./src/almanac.js";
+import { dayAdvice, rules, judge, relation } from "./src/almanac.js";
 import { personal } from "./src/personal.js";
 test("Đối chiếu XemLichAm ngày 17 và 18 tháng 2 năm 2026", () => {
   const r = rules(info("2026-02-17"));
@@ -75,4 +75,35 @@ test("Bảng Ngọc Hạp rút gọn đủ 12 tháng, không tự gán sao mặc
   assert.deepEqual(ngocHap(1, 0), { good: [], bad: [] });
   assert.match(ngocHap(1, 10).good[0], /Lộc Khố/);
   assert.deepEqual(ngocHap(1, 1).good, ["Thiên Hỷ"]);
+});
+
+test("Gợi ý của ngày chỉ lấy việc có căn cứ và khớp bộ lọc khi chưa nhập tuổi", () => {
+  const tasks = {
+    "Cưới gả": ["Cưới hỏi"],
+    "Động thổ": ["Làm nhà, động thổ"],
+    "Khai trương": ["Khai trương", "Mở hàng"],
+    "Chuyển nhà": ["Nhập trạch"],
+    "Xuất hành": ["Xuất hành"],
+    "Ký kết, giao dịch": ["Ký hợp đồng", "Mua xe"],
+  };
+  for (let n = 0; n < 365; n++) {
+    const r = rules(info(add("2026-01-01", n)));
+    const { suitable, avoid } = dayAdvice(r);
+    assert.ok(suitable.length <= 3 && avoid.length <= 3);
+    for (const name of suitable) {
+      assert.ok(
+        r.notes.some(
+          (note) => note.name === name && note.suitable && !note.avoid,
+        ),
+      );
+      assert.ok(!avoid.includes(name));
+      for (const job of tasks[name] ?? []) assert.ok(judge(r, job).pass);
+    }
+    for (const name of avoid)
+      assert.ok(r.notes.some((note) => note.name === name && note.avoid));
+  }
+  assert.ok(
+    dayAdvice(rules(info("2026-12-24"))).suitable.includes("Khai trương"),
+  );
+  assert.equal(dayAdvice(rules(info("2026-12-28"))).suitable.length, 0);
 });

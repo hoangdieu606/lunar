@@ -1,28 +1,13 @@
-import { tapRow, openWheels } from "./pickers.js";
+import { showDayDetail } from "./day-detail.js";
 import { genderPicker } from "./birth-fields.js";
 import { showDestiny } from "./destiny.js";
 
 import { personal } from "./personal.js";
-import { dayPanel, rules, judge, reasons, sources } from "./almanac.js";
+import { sources } from "./almanac.js";
 import { assess, report } from "./house.js";
-import {
-  today,
-  min,
-  max,
-  add,
-  lunar,
-  info,
-  jobs,
-  branches,
-} from "./calendar.js";
+import { today, min, max, add, lunar, jobs } from "./calendar.js";
 import { applyCalendarTheme, renderDay } from "./day-view.js";
-import {
-  fmt,
-  lunarText,
-  changeMonth,
-  renderMonth,
-  renderConverter,
-} from "./month-view.js";
+import { changeMonth, renderMonth, renderConverter } from "./month-view.js";
 import { showProfile } from "./profile-ui.js";
 import {
   showReminders,
@@ -35,14 +20,6 @@ const $ = (s) => document.querySelector(s),
 
 const field = (title, name, val, type = "number", props = "") =>
   `<label>${title}<input name="${name}" type="${type}" value="${val}" ${props}></label>`;
-const birth = (y) =>
-  field(
-    "Năm sinh âm lịch (tuỳ chọn)",
-    "year",
-    y,
-    "number",
-    'min="1800" max="2099"',
-  );
 let current = today(),
   date = current,
   page = 0,
@@ -58,11 +35,11 @@ function save() {
     alert("Trình duyệt không lưu được thay đổi sau khi đóng trang.");
   }
 }
-let query = {
+const query = {
   from: date,
   to: add(date, 30) > max ? max : add(date, 30),
   job: Object.keys(jobs)[0],
-  year: data.year,
+  year: /^(18|19|20)\d{2}$/.test(data.year) ? String(data.year) : "",
 };
 let disposeDestiny;
 function go(n, s = date) {
@@ -87,7 +64,7 @@ function go(n, s = date) {
     },
     events,
     profile,
-    search,
+    () => showDayDetail(view, date, query, houseView, toolsView),
   ][page]();
   view.scrollTop = 0;
   scrollTo(0, 0);
@@ -102,8 +79,6 @@ $("nav").onclick = (e) => {
   const b = e.target.closest("button");
   if (b) go(+b.dataset.tab);
 };
-const arrows = (html) =>
-  `<div class="row"><button class="arrow" aria-label="Trước" data-step="-1">‹</button>${html}<button class="arrow" aria-label="Sau" data-step="1">›</button></div>`;
 function move(n) {
   if (page === 0) go(0, add(date, n));
   if (page === 5 && $("#results")) {
@@ -221,145 +196,14 @@ ${field("Năm xem âm lịch", "target", Math.max(1900, lunar(date).year), "numb
   view.scrollTop = 0;
   scrollTo(0, 0);
 }
-function renderDates(items) {
-  return items
-    .map(
-      ({
-        s,
-        i,
-        a,
-      }) => `<details><summary>${fmt(s)} · ${i.l.day}/${i.l.month}${i.l.leap_month ? " nhuận" : ""} âm<br><span>${i.god} · Trực ${i.officer}</span></summary>
-${reasons(a)}<button class="result" data-day="${s}">Mở lịch ngày ›</button></details>`,
-    )
-    .join("");
-}
-function search() {
-  const selectedInfo = info(date);
-  const { l, good, god, term, officer, joy, wealth, conflict, element } =
-    selectedInfo;
-  const hours = l
-    .getLuckyHours()
-    .map((h) => `<div><b>${h.name}</b><br>${h.time.join("–")}h</div>`)
-    .join("");
-
-  view.innerHTML = `<button data-day="${date}" class="red">‹ Lịch ngày</button>
-${arrows("<h2>" + fmt(date) + "</h2>")}
-<p>${lunarText(l)} âm · ${l.getDayName()} · ${term}</p>
-<article><b>${god} · ${good ? "Hoàng đạo" : "Hắc đạo"} · Trực ${officer}</b>
-<p>${element} · Xung tuổi ${branches[conflict]}</p>
-<h3>Giờ hoàng đạo</h3><div class="hours">${hours}</div>
-<b>Hướng xuất hành</b><p>Hỷ thần · ${joy}<br>Tài thần · ${wealth}</p>
-<details><summary>Tra sao và ngày kỵ</summary>${dayPanel(rules(selectedInfo))}</details></article>
-<h2>Tìm ngày tốt</h2><p>Chọn việc để xem ngày này hoặc mở rộng khoảng ngày.</p><button id="house" class="tag">Xem tuổi làm nhà ›</button><button class="tag" id="tools">Hướng nhà và sao hạn ›</button><form><label>Việc dự định<select name="job">${Object.keys(
-    jobs,
-  )
-    .map((j) => "<option>" + j + "</option>")
-    .join(
-      "",
-    )}</select></label><div id="first">${birth(query.year)}</div><div id="second">${field("Năm sinh âm lịch cô dâu (tuỳ chọn)", "partner", query.partner || "", "number", 'min="1800" max="2099"')}</div><div class="dateRange">${tapRow("from", "Từ ngày")}${tapRow("to", "Đến ngày")}</div><button class="action">Tìm ngày phù hợp</button></form><div id="results"></div>${sources}`;
-  const range = { from: query.from, to: query.to };
-  for (const btn of view.querySelectorAll(".dateRange button")) {
-    const key = btn.dataset.field;
-    const paint = () =>
-      (btn.querySelector(".fieldValue").textContent = fmt(range[key]));
-    paint();
-    btn.onclick = () =>
-      openWheels(
-        view,
-        "date",
-        range[key],
-        (v) => {
-          range[key] = v;
-          paint();
-          $("#results").replaceChildren();
-        },
-        btn.querySelector(".tap-label").textContent,
-      );
-  }
-  $("#house").onclick = () => {
-    const f = $("form");
-    if (!f.elements.year.reportValidity()) return;
-
-    houseView(f.elements.year.value, Math.max(1900, lunar(range.from).year));
-  };
-  $("#tools").onclick = toolsView;
-  $("select").value = query.job;
-  $("select").onchange = () => {
-    const wedding = $("select").value === "Cưới hỏi";
-    $("#first label").firstChild.nodeValue = wedding
-      ? "Năm sinh âm lịch chú rể (tuỳ chọn)"
-      : "Năm sinh âm lịch (tuỳ chọn)";
-    $("#second").hidden = $("#second input").disabled = !wedding;
-  };
-  $("select").onchange();
-  $("form").oninput = () => $("#results").replaceChildren();
-  $("form").onsubmit = (e) => {
-    e.preventDefault();
-    query = { ...Object.fromEntries(new FormData(e.target)), ...range };
-    const { from, to, year, job } = query;
-    if (job === "Cưới hỏi" && year && query.partner && from <= to) {
-      const bride = +query.partner;
-      if (bride > lunar(to).year || +year > lunar(to).year) {
-        $("#results").textContent =
-          "Năm sinh phải từ năm âm lịch đang xét trở về trước.";
-        return;
-      }
-    }
-    let out = $("#results");
-    if (to < from || to > add(from, 365)) {
-      out.textContent = "Chọn khoảng từ 1 đến 366 ngày.";
-      return;
-    }
-    const byYear = new Set();
-    const house = job === "Làm nhà, động thổ" && year;
-    const selected = [],
-      rejected = [],
-      alternatives = [];
-    for (let s = from; s <= to; s = add(s, 1)) {
-      const i = info(s);
-      if (house) byYear.add(i.l.year);
-      const a = judge(rules(i), job, year, query.partner);
-      (a.pass ? selected : rejected).push({ s, i, a });
-    }
-    if (!selected.length) {
-      for (
-        let s = add(to, 1);
-        s <= max && s <= add(to, 365) && alternatives.length < 3;
-        s = add(s, 1)
-      ) {
-        const i = info(s),
-          a = judge(rules(i), job, year, query.partner);
-        if (a.pass) alternatives.push({ s, i, a });
-      }
-    }
-    out.innerHTML = `<h3>${selected.length} ngày phù hợp</h3><p>${job} · Chạm vào ngày để xem lý do.</p>
-    ${!year || (job === "Cưới hỏi" && !query.partner) ? "<p>Chưa xét đủ tuổi. Kết quả chỉ áp dụng cho dữ liệu đã nhập.</p>" : ""}
-    ${selected.length ? "" : "<p>Thử mở rộng khoảng ngày hoặc chọn năm khác.</p>"}
-    <div class="picks">${renderDates(selected)}</div>
-    ${alternatives.length ? "<h3>Gợi ý ngoài khoảng đã chọn</h3><p>Ngày phù hợp trong 365 ngày kế tiếp.</p>" + renderDates(alternatives) : ""}
-    <details class="reject"><summary>${rejected.length} ngày bị loại · Xem lý do</summary></details>
-    ${[...byYear.keys()].map((y) => report(+year, y)).join("")}`;
-    const reject = $(".reject");
-    reject.ontoggle = () => {
-      if (reject.open && reject.children.length === 1)
-        reject.insertAdjacentHTML("beforeend", renderDates(rejected));
-    };
-    if (from === to && rejected.length) {
-      reject.open = true;
-      reject.insertAdjacentHTML("beforeend", renderDates(rejected));
-      reject.querySelector("details").open = true;
-      out.prepend(reject);
-    }
-    out.scrollIntoView();
-  };
-}
 function events() {
   showReminders(view, data, save, date);
 }
 function profile() {
   showProfile(view, data, () => {
+    if (!save()) return false;
     query.year = data.year;
-    return save();
+    return true;
   });
 }
 refreshAlarms(data);

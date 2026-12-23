@@ -147,6 +147,45 @@ export function judge(r, job, year, partner) {
   if (!year || (wedding && !partner)) other.push("Chưa xét đủ tuổi cá nhân");
   return { no, yes, other, pass: no.length === 0 };
 }
+// Only recommend a searchable activity if it passes the same checks as the finder without ages.
+export function dayAdvice(r) {
+  const suitable = [],
+    avoid = [];
+  const common = [
+    "Cúng tế",
+    "Xuất hành",
+    "Khai trương",
+    "Cưới gả",
+    "Động thổ",
+    "Chuyển nhà",
+    "Ký kết, giao dịch",
+    "Nhập học",
+    "Họp mặt thân hữu",
+    "Quét dọn nhà",
+    "Trồng trọt",
+    "Kê giường",
+    "Cắt tóc",
+    "Nhậm chức",
+    "Nạp tài",
+    "May mặc",
+    "Chăn nuôi",
+    "Chặt cây",
+  ];
+  for (const name of common) {
+    const note = r.notes.find((n) => n.name === name);
+    if (!note) continue;
+    if (note.avoid) {
+      if (avoid.length < 3) avoid.push(name);
+    } else if (note.suitable && suitable.length < 3) {
+      const related = Object.keys(activity).filter(
+        (j) => activity[j] === note.han,
+      );
+      if (related.every((job) => judge(r, job).pass)) suitable.push(name);
+    }
+    if (avoid.length === 3 && suitable.length === 3) break;
+  }
+  return { suitable, avoid };
+}
 export function reasons({ no, yes, other }) {
   return [
     [no, "Điểm loại", "red"],
@@ -163,6 +202,7 @@ export function reasons({ no, yes, other }) {
 export const sources = `<details class="sources"><summary>Nguồn và cách đánh giá</summary>
 <p>Vạn Niên 0.2.0 · Bảng thiên văn UTC+7 cho cả giai đoạn, có thể khác lịch lịch sử trước 1968. Hoàng đạo và trực theo tháng tiết khí. Nhị thập bát tú theo chu kỳ 28 ngày.</p>
 <p>Sao và việc theo cách thư viện diễn giải Hiệp Kỷ Biện Phương Thư, quyển 10–11. Mua xe và ký hợp đồng xét như giao dịch, mở hàng như khai trương, nhập trạch như chuyển nhà, làm nhà xét động thổ.</p>
+<p>Nên làm và Nên tránh tóm tắt tối đa ba việc thường gặp mỗi nhóm theo Hiệp Kỷ. Việc được gợi ý có trong bộ lọc phải qua cả tiêu chí tìm ngày trước khi xét tuổi.</p>
 <p>Bảng ngày kỵ VN v1 · Sát Chủ và Thọ Tử theo chi ngày, tháng nhuận dùng cùng số tháng. Có dị bản. Dương Công theo Vạn Niên 0.2.0, tháng 7 dùng ngày 8 và 29. Thọ Tử được nâng từ cảnh báo lên điểm loại theo lựa chọn của ứng dụng.</p>
 <p>Quy ước riêng của Lịch Việt yêu cầu hoàng đạo, đúng nhóm trực của việc, không phạm 5 nhóm ngày kỵ, không bị Hiệp Kỷ xếp kiêng và không xung trực tiếp với tuổi đã nhập. Một điểm loại là đủ. Tú và quan hệ giữa hai người chỉ để tham khảo.</p>
 <p>Kim Lâu xét tuổi mụ của cô dâu khi cưới. Làm nhà xét thêm sáu cung Hoang Ốc (đếm từ mốc chục, không rút gọn tổng chữ số) và Tam Tai. Các quy tắc dân gian không dự báo kết quả thực tế.</p></details>`;
@@ -181,10 +221,13 @@ export function dayPanel(r) {
   const { i, tests, spirits, mansion } = r;
   const names = (arr) => arr.map((t) => t.name).join(", ") || "Không có";
   const example = ngocExamples[i.s];
-  return `<h3>Nhị thập bát tú</h3><p>${mansion.fullName} · ${mansion.lucky ? "Cát" : "Hung"}</p>
-<h3>Ngày kỵ · ${i.l.day}/${i.l.month} âm</h3>
-${tests.map(([name, bad, why]) => `<p><b class="${bad ? "red" : ""}">${bad ? "Phạm" : "Không phạm"} ${name}</b><br>${why}</p>`).join("")}
-<details><summary>Sao tốt và xấu · Hiệp Kỷ</summary><p>Cát thần · ${names(spirits.lucky)}</p><p>Hung sát · ${names(spirits.unlucky)}</p></details>
+  const flags = tests.filter(([, bad]) => bad).map(([name]) => name);
+  return `<div class="star-row"><span>Sao trực</span><strong>${mansion.fullName} (${mansion.lucky ? "Cát" : "Hung"})</strong></div>
+<div class="star-row"><span>Sao tốt</span><strong class="positive">${names(spirits.lucky)}</strong></div>
+<div class="star-row"><span>Sao xấu</span><strong class="red">${names(spirits.unlucky)}</strong></div>
+<div class="star-row"><span>Ngày kỵ</span><strong>${flags.length ? flags.join(", ") : "Không phạm ngày kỵ"}</strong></div>
+<details><summary>Ngày kỵ · ${i.l.day}/${i.l.month}${i.l.leap ? " nhuận" : ""} âm</summary>
+${tests.map(([name, bad, why]) => `<p><b class="${bad ? "red" : ""}">${bad ? "Phạm" : "Không phạm"} ${name}</b><br>${why}</p>`).join("")}</details>
 <details><summary>Ngọc Hạp · Bảng rút gọn</summary>${variant(r)}${example ? `<b>Đối chiếu với XemLichAm</b><p>Sao tốt · ${example[0]}</p><p>Sao xấu · ${example[1]}</p>` : ""}
 <p>Hệ này có thể khác Hiệp Kỷ. App dùng Hiệp Kỷ để lọc việc, không cộng điểm từ bảng đối chiếu. 2 ngày 17–18/2/2026 có bản đối chiếu ngoại tuyến.</p></details>
 

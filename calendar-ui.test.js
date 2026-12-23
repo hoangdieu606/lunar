@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { add, info, lunar, min, max } from "./src/calendar.js";
+import { dayDetail } from "./src/day-detail.js";
 import { dayContent, dayNotices, weekday } from "./src/day-view.js";
 import { changeMonth, convertDate, monthContent } from "./src/month-view.js";
 import { quoteForDay, sayings } from "./src/quotes.js";
@@ -151,4 +152,32 @@ test("Đổi lịch từ ba ô ngày, tháng, năm và tùy chọn tháng nhuậ
   assert.throws(() =>
     convertDate({ year: 2025, month: 6, day: 30, leap: true }, true),
   );
+});
+
+test("Chi tiết ngày đổi theo lịch thật, kể cả tháng nhuận và hai đầu phạm vi", () => {
+  const detail = dayDetail("2026-12-23");
+  assert.match(detail, /23\/12\/2026/);
+  assert.match(detail, /15\/11 ÂL/);
+  assert.match(detail, /Tân Mùi/);
+  assert.match(detail, /Đông chí/);
+  assert.match(detail, /Hắc đạo · Câu Trận/);
+  assert.match(detail, /Trực Nguy/);
+  assert.match(detail, /Xung tuổi Sửu/);
+  assert.match(detail, /Lộ Bàng Thổ/);
+  assert.match(detail, /Bích Thủy Du \(Cát\)/);
+  assert.equal(detail.match(/class="hour-cell"/g)?.length, 6);
+  assert.match(dayDetail("2026-12-24"), /Hoàng đạo · Thanh Long/);
+  assert.match(dayDetail("2025-07-25"), /1\/6 nhuận ÂL/);
+  assert.match(dayDetail(min), /data-step="-1" disabled/);
+  assert.match(dayDetail(max), /data-step="1" disabled/);
+});
+
+test("Lịch tháng dành đúng số hàng cho các tháng có 4, 5 và 6 tuần", () => {
+  for (const [date, weeks] of [
+    ["2021-02-01", 4],
+    ["2026-12-23", 5],
+    ["2026-08-27", 6],
+  ]) {
+    assert.ok(monthContent(date, []).includes("--weeks:" + weeks));
+  }
 });

@@ -21,7 +21,11 @@ export function monthContent(date, events) {
   const selected = lunar(date);
   const items = holidays(y);
   const start = month + "-01";
-  let cells = "<div></div>".repeat((new Date(start).getUTCDay() + 6) % 7);
+  const offset = (new Date(start).getUTCDay() + 6) % 7;
+  const weeks = Math.ceil(
+    (offset + new Date(Date.UTC(+y, +m, 0)).getUTCDate()) / 7,
+  );
+  let cells = "<div></div>".repeat(offset);
   for (let s = start; s.startsWith(month); s = add(s, 1)) {
     const { l, good } = info(s);
     const mark =
@@ -34,7 +38,7 @@ export function monthContent(date, events) {
     cells += `<button ${s === date ? "data-day" : "data-select"}="${s}" aria-label="${fmt(s)}, âm lịch ${lunarText(l)}" aria-pressed="${s === date}" ${s === now ? 'aria-current="date"' : ""}>
       ${+s.slice(-2)}<span>${label}</span><span class="dots">${good ? '<span class="dot"></span>' : ""}${mark ? '<span class="dot special"></span>' : ""}</span></button>`;
   }
-  return `<div class="surface month-card">
+  return `<div class="surface month-card" style="--weeks:${weeks}">
     <div class="row month-title">
       <button class="arrow" data-step="-1" aria-label="Tháng trước" ${month === min.slice(0, 7) ? "disabled" : ""}>‹</button>
       <h2>Tháng ${+m}, ${y}</h2>
@@ -95,15 +99,13 @@ export function renderConverter(root, date, fromLunar = false) {
         ].join("-")
       : date,
     leap = l.leap;
-  root.innerHTML = `<div class="row"><b>Đổi ngày</b>
-    <div class="switch">
+  root.innerHTML = `<div class="row"><b>Đổi ngày</b><span>1900 – 2099</span></div>
+    <div class="switch" role="group" aria-label="Chiều đổi ngày">
       <button aria-pressed="${!fromLunar}">Dương → Âm</button>
       <button aria-pressed="${fromLunar}">Âm → Dương</button>
     </div>
-  </div>
-  <div class="conversion-pair">${tapRow(kind, label)}
-    <div id="conversion" aria-live="polite"></div>
-  </div>`;
+  ${tapRow(kind, "Chọn ngày " + label)}
+  <div id="conversion" aria-live="polite"></div>`;
   const button = root.querySelector("[data-field]");
   const output = root.querySelector("#conversion");
   let lastValid = date;
@@ -128,10 +130,13 @@ export function renderConverter(root, date, fromLunar = false) {
       fmt(value) + (fromLunar && leap ? " nhuận" : "");
     lastValid = s;
     const result = lunar(s);
-    output.innerHTML = `<div><b class="eyebrow">${fromLunar ? "Dương lịch" : "Âm lịch"}</b>
-      <b class="serif">${fromLunar ? fmt(s) : lunarText(result)}</b>
-      ${weekday(s).name} · Ngày ${result.getDayName()} · Năm ${result.getYearName()}</div>
-      <button type="button" data-day="${s}">Mở</button>`;
+    const lunarDate = [result.day, result.month, result.year]
+      .map((n) => String(n).padStart(2, "0"))
+      .join("/");
+    output.innerHTML = `<b class="eyebrow">${fromLunar ? "Dương lịch" : "Âm lịch"}</b>
+      <b class="serif">${fromLunar ? fmt(s) : lunarDate + (result.leap ? " nhuận" : "")}</b>
+      <div>${weekday(s).name} · <span>Ngày ${result.getDayName()}</span> · <span>Năm ${result.getYearName()}</span></div>
+      <button type="button" data-day="${s}">Mở ngày</button>`;
   }
   show(selected, leap);
 }

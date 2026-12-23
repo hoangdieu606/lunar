@@ -1,3 +1,4 @@
+import { yearName } from "./house.js";
 import { daysInMonth, leapMonth } from "@pockrew/vannien";
 import { min, max, today } from "./calendar.js";
 
@@ -25,7 +26,7 @@ export function sheet(host, title, content) {
   return dialog;
 }
 const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => i + lo);
-function wheel(container, label, options, value, change) {
+function wheel(container, label, options, value, change, format = pad) {
   container.insertAdjacentHTML(
     "beforeend",
     `<div class="drum" role="spinbutton" tabindex="0" aria-label="${label}"></div>`,
@@ -48,7 +49,7 @@ function wheel(container, label, options, value, change) {
   function set(values, n) {
     list = values;
     reel.innerHTML = list
-      .map((v, i) => `<div data-at="${i}">${pad(v)}</div>`)
+      .map((v, i) => `<div data-at="${i}">${format(v)}</div>`)
       .join("");
     reel.setAttribute("aria-valuemin", list[0]);
     reel.setAttribute("aria-valuemax", list.at(-1));
@@ -91,6 +92,7 @@ const headings = {
   lunarDate: "Chọn ngày âm lịch",
   dob: "Chọn ngày sinh",
   time: "Chọn giờ sinh",
+  birthYear: "Năm sinh âm lịch",
   alarm: "Chọn giờ nhắc",
   solar: "Chọn ngày dương lịch",
   lunar: "Chọn ngày âm lịch",
@@ -114,7 +116,9 @@ export function openWheels(
       ? "Không rõ giờ sinh"
       : kind === "dob"
         ? "Xóa ngày sinh"
-        : "";
+        : kind === "birthYear"
+          ? "Bỏ chọn năm sinh"
+          : "";
   const dlg = sheet(
     host,
     title,
@@ -133,7 +137,17 @@ export function openWheels(
       dlg.close();
     };
   let read;
-  if (clock) {
+  if (kind === "birthYear") {
+    const year = wheel(
+      wheels,
+      "Năm sinh",
+      range(1800, +max.slice(0, 4)),
+      +value || 1990,
+      undefined,
+      (y) => y + " · " + yearName(y),
+    );
+    read = () => String(year.read());
+  } else if (clock) {
     const [h, m] = (value || "12:00").split(":").map(Number);
     const hour = wheel(wheels, "Giờ", range(0, 23), h),
       minute = wheel(wheels, "Phút", range(0, 59), m);

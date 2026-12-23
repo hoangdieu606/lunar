@@ -5,18 +5,25 @@ import { clearDaily } from "./destiny.js";
 import { today, lunar } from "./calendar.js";
 import { fmt, lunarText } from "./month-view.js";
 import { articles } from "./sign-articles.js";
-import { sources } from "./almanac.js";
 
 export function showProfile(view, data, save) {
   view.innerHTML = `<div class="pageStack">
  <form class="bioForm surface" id="ownProfile">
-   <div class="userBanner"><span class="avatar"></span><div><h2></h2><small></small></div></div>
-   <div class="fields"></div>
+   <div class="userBanner">
+     <span class="avatar"></span>
+     <div><h2></h2><small></small></div>
+     <button type="button" id="editProfile" aria-label="Chỉnh sửa hồ sơ" aria-controls="profileFields" hidden>
+       <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M15 5l4 4M4 20l4.5-1 12-12a2.83 2.83 0 0 0-4-4l-12 12z"/>
+       </svg>
+     </button>
+   </div>
+   <div id="profileFields" class="fields"></div>
    <button class="action">Lưu hồ sơ cá nhân</button>
  </form>
  <div class="facts"></div>
  <div class="surface"><div class="row"><h3>Danh sách tra hộ</h3><button class="textAction" id="addRelative">＋ Thêm</button></div><div class="relatives"></div></div>
- <button class="textAction" id="clearDaily">Xóa bộ nhớ đệm tử vi</button>${sources}</div>`;
+ <button class="textAction" id="clearDaily">Xóa bộ nhớ đệm tử vi</button></div>`;
   const q = (s) => view.querySelector(s);
   const form = q("#ownProfile");
   const read = birthFields(q(".fields"), {
@@ -27,7 +34,6 @@ export function showProfile(view, data, save) {
         d.name?.split(/\s+/).at(-1)?.[0]?.toUpperCase() || "?";
       q("h2").textContent = d.name || "Chưa nhập tên";
       const sub = q(".userBanner small");
-      form.querySelector(".action").textContent = "Lưu hồ sơ cá nhân";
       const facts = q(".facts");
       facts.hidden = !d.dob;
       sub.textContent = d.dob ? "" : "Hồ sơ của tôi";
@@ -52,13 +58,25 @@ export function showProfile(view, data, save) {
         .join("");
     },
   });
+  const edit = q("#editProfile");
+  function editing(active) {
+    q("#profileFields").hidden = form.querySelector(".action").hidden = !active;
+    edit.hidden = active;
+  }
+  editing(!data.profile);
+  edit.onclick = () => editing(true);
   form.onsubmit = (e) => {
     e.preventDefault();
     const { name, dob, gender, time, city } = read();
+    const previous = { profile: data.profile, year: data.year };
     if (dob || data.profile?.dob)
       data.year = dob ? String(lunar(dob).year) : "";
     data.profile = { name, dob, gender, time, city };
-    if (save()) form.querySelector(".action").textContent = "Đã lưu hồ sơ";
+    if (save()) {
+      editing(false);
+      view.scrollTop = 0;
+      edit.focus({ preventScroll: true });
+    } else Object.assign(data, previous);
   };
   const relatives = (data.relatives ??= []);
   function renderRelatives() {

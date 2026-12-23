@@ -14,7 +14,7 @@ const houses = [
   ["Lục Hoang Ốc", "kiêng vì nhà cửa dễ thiếu sinh khí"],
 ];
 const chi = (y) => (y + 8) % 12;
-const yearName = (y) =>
+export const yearName = (y) =>
   "Giáp Ất Bính Đinh Mậu Kỷ Canh Tân Nhâm Quý".split(" ")[(y + 6) % 10] +
   " " +
   branches[chi(y)];

@@ -304,7 +304,7 @@ body[data-calendar] #calendar-theme::before {
 .pageStack h2,
 .pageStack h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: clamp(15px, 4.5cqw, 17px);
 }
 .bioForm:not(.surface-card) {
   padding: 16px;
@@ -411,7 +411,7 @@ body[data-calendar] main .pageStack small {
 }
 .facts .surface {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: clamp(11px, 3.2cqw, 12px);
 }
 .facts strong {
   display: block;
@@ -456,13 +456,52 @@ body[data-calendar] main .pageStack small {
   border: 1px solid var(--jade-border);
   font: 700 20px/1.5 var(--font-sans);
 }
-body[data-calendar] .pageStack .sources {
-  margin: 0;
-  font-size: 12px;
-}
+
 .relatives button {
   flex: none;
 }
 body[data-calendar] .template .bioName input {
   background: var(--bg-card-soft);
+}
+
+/* Chia sẻ thanh đầu trang, chỉ thay nhãn khi mở một mục Tử vi. */
+body[data-calendar] header.tool-header {
+  --tool-pad: clamp(6px, 1.4cqh, 12px);
+  padding-block: calc(var(--safe-top) + var(--tool-pad)) var(--tool-pad);
+  box-shadow: inset 0 -1px var(--border-soft);
+}
+.tool-header .brand {
+  min-width: 0;
+  gap: 10px;
+}
+.tool-header [data-back] {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.brand-group {
+  color: var(--gold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: clamp(9px, 2.5cqw, 10px);
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+.tool-header h1 {
+  font-size: clamp(15px, 4.6cqw, 18px);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+#editProfile {
+  color: var(--day-accent);
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 44px;
+  margin-left: auto;
+  flex: none;
 }

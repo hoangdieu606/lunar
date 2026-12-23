@@ -379,11 +379,19 @@ export function showDestiny(view, data = {}) {
   const brand = document.querySelector(".brand");
   const back = brand.querySelector("[data-back]"),
     title = brand.querySelector("h1"),
+    category = brand.querySelector(".brand-group"),
     logo = brand.querySelector("span");
   const todayButton = document.querySelector("#today");
   const originalTitle = title.textContent;
   let dispose, backHandler;
-  function header(text) {
+  function header(group, id) {
+    const text =
+      id === "numbers"
+        ? "Thần số học cá nhân"
+        : id && groups[group].entries[id];
+    brand.closest("header").classList.toggle("tool-header", !!text);
+    category.hidden = !text;
+    category.textContent = text ? groups[group].title : "";
     title.textContent = text || originalTitle;
     back.hidden = !text;
     logo.hidden = todayButton.hidden = !!text;
@@ -392,7 +400,7 @@ export function showDestiny(view, data = {}) {
     dispose?.();
     dispose = undefined;
     backHandler = undefined;
-    header(id && groups[group].entries[id]);
+    header(group, id);
     view.innerHTML = `<div class="destiny tool-${id || "home"}"></div>`;
     const root = view.firstElementChild;
     if (!id) {

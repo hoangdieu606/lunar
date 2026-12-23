@@ -123,18 +123,6 @@ small {
   color: #99632d;
   font-size: 10px;
 }
-.hours {
-  display: grid;
-  margin: 18px 0;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.hours div {
-  background: #eef5ed;
-  padding: 8px;
-  border-radius: 12px;
-  font-size: 14px;
-}
 input,
 select {
   display: block;
@@ -221,17 +209,12 @@ summary span {
   font-weight: 400;
 }
 .sources,
-.reject,
-.picks:not(:empty) {
+.reject {
   margin: 14px 0;
   padding: 5px 15px;
   background: white;
   border: 1px solid #dfe6dd;
   border-radius: 18px;
-}
-#tools,
-#house {
-  margin: 5px 2px 12px;
 }
 .reject > summary {
   color: #9c3927;
