@@ -130,12 +130,6 @@ async function updateFeed() {
   await loading;
 }
 
-export function clearDaily() {
-  feed = undefined;
-  expires = 0;
-  for (const key of Object.keys(localStorage))
-    if (key.startsWith("lv_daily_")) localStorage.removeItem(key);
-}
 const iconSvg = (item) =>
   `<svg class="s-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${item.svg}</svg>`;
 const periods = [

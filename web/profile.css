@@ -1,6 +1,7 @@
 /* Cá nhân */
 .pageStack .supportCard {
-  padding: 13px 14px 10px;
+  margin-top: auto;
+  padding: var(--pad) 14px calc(var(--pad) * 0.7);
 }
 .pageStack .supportCard h3 {
   color: var(--text-muted);
@@ -13,11 +14,11 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 48px;
+  min-height: clamp(36px, 7.4cqh, 58px);
   gap: clamp(8px, 3cqw, 14px);
   font: 700 clamp(13px, 3.7cqw, 16px)/1.4 var(--font-sans);
   text-align: left;
-  padding: 8px 2px;
+  padding: clamp(2px, calc(2cqh - 7px), 9px) 2px;
 }
 .profileRow::after {
   content: "";
@@ -42,7 +43,7 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: clamp(32px, 9.3cqw, 40px);
+  width: clamp(26px, min(9.3cqw, 5.5cqh), 40px);
   aspect-ratio: 1;
   border-radius: 32%;
   background: var(--bg-card-soft);
@@ -67,7 +68,7 @@
   white-space: nowrap;
 }
 #openRelatives {
-  padding: 10px 16px;
+  padding-inline: 16px;
 }
 #openRelatives :is(.profilePill, .profileIcon) {
   background: var(--jade-soft);
@@ -132,4 +133,200 @@ body[data-calendar] main .profileSheet .relatives small {
 .guideTopics p {
   font-size: clamp(13px, 3.4vw, 14px);
   margin: 0 0 10px;
+}
+
+/* A saved profile shows the four results. During editing that space belongs
+   to the form. Keep the support card next to the bottom navigation. */
+.pageStack {
+  --space: clamp(4px, calc(2.8cqh - 11px), 12px);
+  --pad: clamp(5px, calc(3cqh - 9px), 14px);
+  --control: clamp(32px, 6cqh, 45px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  min-height: 100cqh;
+}
+.pageStack > * {
+  flex-shrink: 0;
+}
+#ownProfile {
+  padding-block: var(--pad);
+  gap: var(--space);
+}
+.userBanner h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.userBanner .avatar {
+  width: clamp(34px, 7cqh, 48px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#ownProfile:has(#profileFields:not([hidden])) + .facts {
+  display: none;
+}
+#profileFields {
+  gap: var(--space);
+}
+#ownProfile :is(.bioRow > button, .bioName input, .pills) {
+  min-height: var(--control);
+  padding-block: 2px;
+  margin-top: clamp(2px, calc(1cqh - 3px), 5px);
+}
+#ownProfile .pills button {
+  min-height: 0;
+  padding-block: 1px;
+}
+#ownProfile .action {
+  min-height: var(--control);
+  padding-block: 4px;
+}
+.facts {
+  gap: var(--space);
+}
+.facts .surface {
+  padding-block: var(--pad);
+}
+
+@container phone-tab (max-height: 865px) {
+  #profileFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #profileFields > :is(.bioName, :has(> [data-field="dob"]), :has(.pills)) {
+    grid-column: 1 / -1;
+  }
+  #profileFields :is(.bioRow > button, .bioName input) {
+    padding-inline: 8px;
+  }
+  #profileFields .bioRow > button {
+    font-size: clamp(11.5px, 3.55cqw, 14px);
+  }
+  #profileFields .bioRow strong {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #profileFields :is(.bioName, .bioRow > span) {
+    font-size: clamp(10px, 3.25cqw, 12px);
+    line-height: 1.35;
+  }
+}
+@container phone-tab (max-height: 565px) {
+  .pageStack {
+    --control: clamp(32px, calc(10cqh - 13px), 42px);
+    --space: clamp(4px, calc(4cqh - 14px), 8px);
+  }
+  #profileFields > .bioName,
+  #profileFields > .bioRow:has(> [data-field="dob"]) {
+    grid-column: auto;
+  }
+  #profileFields > :is(.bioRow, .bioName) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  #profileFields :is(.bioName, .bioRow > span) {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  #profileFields :is(.bioName input, .bioRow > button) {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .facts strong {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .facts .surface,
+  .pageStack small {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .pageStack .supportCard h3 {
+    margin-bottom: 0;
+    font-size: 10px;
+  }
+}
+@container phone-tab (max-height: 445px) {
+  .pageStack {
+    --control: 30px;
+    --space: 3px;
+    --pad: 4px;
+  }
+  .profileRow {
+    min-height: 32px;
+    padding-block: 1px;
+  }
+  #profileFields .bioRow:has(.pills) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 5px;
+  }
+  #gender-label .fieldHint {
+    display: block;
+  }
+  #profileFields .pills {
+    margin: 0;
+    padding: 2px;
+  }
+  #profileFields .pills button {
+    font-size: 10.5px;
+  }
+  #profileFields .pills button:first-child {
+    flex-grow: 1.6;
+  }
+}
+@container phone-tab (max-height: 400px) {
+  .pageStack {
+    --control: 29px;
+  }
+  .userBanner .avatar {
+    width: 29px;
+    font-size: 16px;
+  }
+  .userBanner small {
+    margin-top: 0;
+  }
+  .pageStack .userBanner h2 {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  #ownProfile .action {
+    padding-block: 2px;
+  }
+}
+@container phone-tab (min-width:490px) and (orientation:landscape) {
+  .pageStack {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto 1fr;
+    grid-auto-flow: column;
+  }
+  #ownProfile:has(#profileFields:not([hidden])),
+  #ownProfile:has(+ .facts[hidden]) {
+    grid-row: span 2;
+    align-self: start;
+  }
+  .facts {
+    align-self: start;
+  }
+  .pageStack .userBanner h2 {
+    font-size: 14px;
+  }
+  #ownProfile {
+    padding-inline: 9px;
+  }
+  .pageStack .profileRow {
+    font-size: 12px;
+  }
+  #openRelatives {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .profilePill {
+    font-size: 10.5px;
+  }
 }

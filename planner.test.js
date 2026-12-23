@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   holidays,
+  holidayEvents,
   tet,
   upcoming,
   memorial,
@@ -43,6 +44,26 @@ test("Lịch lễ và nghỉ Tết đúng năm", () => {
   assert.ok(holidays(2026).get("2026-04-26").includes("Giỗ Tổ Hùng Vương"));
   assert.ok(holidays(2026).get("2026-02-10").includes("Ông Công Ông Táo"));
   assert.ok(holidays(2027).get("2027-02-05").includes("Giao thừa"));
+});
+test("Giao thừa là ngày cuối năm âm, Ngày của Mẹ và Cha theo Chủ nhật mỗi năm", () => {
+  const find = (id) => holidayEvents.find((e) => e.id === id);
+  const eve = find("giao_thua");
+  const dates = upcoming(eve, "1900-01-01");
+  for (let y = 1900; y <= 2099; y++) {
+    const date = add(tet(y).d, -1);
+    assert.equal(dates[y - 1900], date);
+    assert.ok(holidays(y).get(date).includes(eve.title));
+    assert.ok(occurs(eve, date));
+  }
+  assert.deepEqual(upcoming(find("ngay_cua_me"), "2026-05-11", 1), [
+    "2027-05-09",
+  ]);
+  assert.deepEqual(upcoming(find("ngay_cua_cha"), "2026-06-22", 1), [
+    "2027-06-20",
+  ]);
+  assert.deepEqual(upcoming(find("van_hoa"), "2025-01-01", 1), ["2026-11-24"]);
+  assert.equal(occurs(find("van_hoa"), "2025-11-24"), false);
+  assert.deepEqual(upcoming(find("valentine"), "2099-02-15"), []);
 });
 test("Tệp lịch có ngày cụ thể, nhắc trước và không lặp theo dương lịch", () => {
   const file = ics("Giỗ, ông", upcoming(e, "2098-01-01"), 1);

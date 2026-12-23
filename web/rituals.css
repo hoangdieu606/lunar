@@ -1,7 +1,22 @@
-/* Realistic Shuffle Stage */
+/* Every card moves relative to the same point in the available viewport. */
+body[data-calendar] main > section:has(.tarot-shuffle) {
+  container: shuffle / size;
+  padding-bottom: 6px;
+}
+.tool-tarot .template:has(.tarot-shuffle) {
+  margin-block: 0;
+}
+.tarot-shuffle {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 95cqh;
+  gap: clamp(4px, 2cqh, 16px);
+}
 .shuffle-stage {
   position: relative;
-  height: 224px;
+  width: 100%;
+  height: clamp(120px, 56cqh, 300px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -32,8 +47,11 @@
 }
 .deck-card {
   position: absolute;
-  width: 102px;
-  aspect-ratio: 2 / 3.28;
+  inset: 0;
+  margin: auto;
+  --card-width: min(110px, 31cqw, 23cqh);
+  width: var(--card-width);
+  height: calc(var(--card-width) * 1.64);
   border-radius: 13px;
   background: radial-gradient(
     circle at 50% 42%,
@@ -50,6 +68,15 @@
     opacity 0.3s ease,
     box-shadow 0.3s ease;
   will-change: transform;
+}
+@container shuffle (max-height: 335px) {
+  .tarot-shuffle #shuffle-status {
+    font-size: 15px;
+  }
+  .shuffle-halo {
+    width: 48cqh;
+    height: 48cqh;
+  }
 }
 .deck-spark {
   position: absolute;

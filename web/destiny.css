@@ -40,39 +40,45 @@
   width: 100%;
   text-align: left;
 }
+/* The two groups contain six and four rows including their headers. */
 .destinyGroups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 18px;
+  height: 100cqh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 3fr 2fr;
+  gap: clamp(7px, 2.2cqh, 20px);
 }
 .destinyGroup {
-  border-radius: 21px;
+  display: grid;
+  grid-template-rows: 1.1fr 1.12fr;
+  grid-auto-rows: 1fr;
+  border-radius: clamp(14px, 3.6cqh, 21px);
   background: var(--bg-panel);
   border: 1px solid var(--border-cell);
   box-shadow: var(--shadow-panel);
-  overflow: hidden;
+  overflow: clip;
 }
 .groupTitle {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 26px 20px;
+  padding: 0 clamp(12px, 4.6cqw, 20px);
   display: flex;
   align-items: center;
   background: var(--day-bg);
 }
 
 .destiny .groupTitle h2 {
-  font-size: clamp(17px, 4.8cqw, 20px);
+  font-size: clamp(15px, min(5cqw, 3.2cqh), 20px);
   color: #fff2d8;
   letter-spacing: 0;
 }
 .directoryArt {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 135px;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(32cqw, 19cqh, 140px);
   color: #ffda90;
   z-index: -1;
 }
@@ -81,20 +87,21 @@
   width: 100%;
   border-radius: 0;
   display: grid;
-  grid-template-columns: 32px 1fr 16px;
-  gap: 10px;
+  grid-template-columns: auto 1fr 15px;
+  gap: clamp(9px, 3.6cqw, 16px);
   align-items: center;
   text-align: left;
-  min-height: 59px;
-  font-size: 15px;
-  padding: 10px 20px;
+  min-height: 35px;
+  font-size: clamp(12.5px, min(4cqw, 2.6cqh), 16px);
+  line-height: 1.35;
+  padding: 1px clamp(12px, 4.6cqw, 20px);
 }
 .destinyGroup button + button {
   border-top: 1px solid var(--border-divider);
 }
 .destinyGroup button svg {
-  width: 23px;
-  height: 23px;
+  width: 1.6em;
+  height: 1.6em;
   fill: none;
   stroke: var(--day-accent);
   stroke-width: 1.45;
@@ -102,7 +109,7 @@
   stroke-linejoin: round;
 }
 .destinyGroup button span:last-child {
-  font-size: 22px;
+  font-size: 1.5em;
   color: var(--text-muted);
   font-weight: 400;
   text-align: right;
@@ -111,31 +118,23 @@
   text-transform: none;
   letter-spacing: normal;
   display: block;
-  font: 400 12px/1.6 var(--font-sans);
+  font: 400 clamp(10px, min(3.3cqw, 2cqh), 12px)/1.45 var(--font-sans);
   color: var(--text-muted);
 }
-@container calendar (max-width: 639px) {
+@container phone-tab (min-width: 490px) and (orientation: landscape) {
   .destinyGroups {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-rows: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .groupTitle {
-    padding: 14px 16px;
-  }
-  .directoryArt {
-    width: 103px;
-    right: 4px;
-    bottom: -7px;
+  .groupTitle,
+  .destinyGroup button {
+    padding-inline: clamp(8px, 2cqw, 16px);
+    gap: 8px;
   }
   .destinyGroup button {
-    padding: 7px 16px;
-    grid-template-columns: 25px 1fr 15px;
-    min-height: 49px;
-    font-size: 14px;
+    min-height: 30px;
   }
-}
-@container calendar (max-width:380px) {
   .directoryArt {
-    width: 82px;
+    width: min(13cqw, 30cqh);
   }
 }

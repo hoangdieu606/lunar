@@ -1,7 +1,6 @@
 import { birthFields } from "./birth-fields.js";
 import { sheet } from "./pickers.js";
 import { profileSigns, numerology } from "./profiles.js";
-import { clearDaily } from "./destiny.js";
 import { today, lunar } from "./calendar.js";
 import { fmt, lunarText } from "./month-view.js";
 import { articles } from "./sign-articles.js";
@@ -23,8 +22,7 @@ export function showProfile(view, data, save) {
    <button class="action">Lưu hồ sơ cá nhân</button>
  </form>
  <div class="facts"></div>
- ${profileActions()}
- <button class="textAction" id="clearDaily">Xóa bộ nhớ đệm tử vi</button></div>`;
+ ${profileActions()}</div>`;
   const q = (s) => view.querySelector(s);
   const form = q("#ownProfile");
   const read = birthFields(q(".fields"), {
@@ -84,10 +82,6 @@ export function showProfile(view, data, save) {
   const count = q("#relativeCount");
   count.textContent = data.relatives.length + " hồ sơ";
   q("#openRelatives").onclick = () => showRelatives(view, data, save, count);
-  q("#clearDaily").onclick = (e) => {
-    clearDaily();
-    e.currentTarget.textContent = "Đã xóa bộ nhớ đệm tử vi";
-  };
 }
 
 function showRelatives(view, data, save, count) {

@@ -195,13 +195,13 @@ export function showTarot(app) {
         cards.forEach((el, i) => {
           const isLeft = i < 4;
           const stackIdx = i % 4;
-          const tx = isLeft ? -62 - stackIdx * 4 : 62 + stackIdx * 4;
+          const tx = (isLeft ? -1 : 1) * (61 + stackIdx * 4);
           const ty = -6 + stackIdx * 2;
           const rot = isLeft ? -11 - stackIdx * 1.6 : 11 + stackIdx * 1.6;
           el.style.zIndex = String(10 + i);
           el.style.transition =
             "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
-          el.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg)`;
+          el.style.transform = `translate3d(${tx}%, ${ty}px, 0) rotate(${rot}deg)`;
         });
       }, 60),
     );
@@ -209,7 +209,7 @@ export function showTarot(app) {
     // Beat 2: Riffle interlace — alternating cards arc into center stack
     shuffleTimers.push(
       setTimeout(() => {
-        if (statusEl) statusEl.textContent = "Đang xào trộn năng lượng...";
+        if (statusEl) statusEl.textContent = "Đang xáo bài...";
         if (halo) halo.classList.add("active");
         const order = [0, 7, 1, 6, 2, 5, 3, 4];
         order.forEach((cardIdx, step) => {
@@ -287,7 +287,7 @@ export function showTarot(app) {
         [-22, -62],
       ];
       app.innerHTML = `
-          <div class="space-y-4 pt-4">
+          <div class="tarot-shuffle">
             <div class="text-center px-2">
               <h2 id="shuffle-status" class="text-[19px] font-bold" style="color: var(--text-primary);">
                 Đang chuẩn bị bộ bài...
@@ -297,14 +297,14 @@ export function showTarot(app) {
               </p>
             </div>
 
-            <div class="shuffle-stage">
+            <div class="shuffle-stage" aria-hidden="true">
               <div id="shuffle-halo" class="shuffle-halo"></div>
               ${Array.from({ length: 8 })
                 .map(
                   (_, i) => `
                 <div class="deck-card" style="z-index:${10 + i}; transform:translate3d(0, ${-i * 1.2}px, 0) rotate(0deg);">
                   ${cardBackSvg()}
-                </button>
+                </div>
               `,
                 )
                 .join("")}
@@ -321,7 +321,7 @@ export function showTarot(app) {
               <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold"
                     style="background: var(--accent-soft); color: var(--accent);">
                 <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--accent);"></span>
-                Vui lòng chờ bộ bài xào xong
+                Vui lòng chờ xáo bài xong
               </span>
             </div>
           </div>`;

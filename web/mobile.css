@@ -386,7 +386,6 @@ body[data-calendar] #calendar-theme::before {
   color: var(--day-accent);
   box-shadow: var(--shadow-card);
 }
-.textAction,
 .clearChoice {
   color: var(--day-accent);
   font-weight: 600;
@@ -737,4 +736,10 @@ body[data-calendar]
     font-size: 11px;
     padding: 0;
   }
+}
+
+/* Measure the space between the header and bottom tabs, excluding safe areas. */
+body[data-calendar] main > section:is([data-page="4"], :has(> .tool-home)) {
+  container: phone-tab / size;
+  padding-bottom: clamp(4px, 1dvh, 9px);
 }

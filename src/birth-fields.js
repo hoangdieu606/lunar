@@ -36,8 +36,12 @@ export function birthFields(
   function paint() {
     const values = {
       profile: names[selected],
-      dob: draft.dob ? fmt(draft.dob) : "Chọn ngày / tháng / năm",
-      time: draft.time || (sky ? "Chọn giờ sinh" : "Không rõ giờ sinh"),
+      dob: draft.dob
+        ? fmt(draft.dob)
+        : personal
+          ? "Chọn ngày sinh"
+          : "Chọn ngày / tháng / năm",
+      time: draft.time || (sky ? "Chọn giờ sinh" : "Không rõ giờ"),
       city: draft.city || "Chọn nơi sinh",
     };
     for (const b of host.querySelectorAll("[data-field]")) {

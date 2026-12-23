@@ -16,7 +16,7 @@ import {
   refreshAlarms,
   reminderRows,
 } from "./src/reminders.js";
-import { upcoming, occurs } from "./src/planner.js";
+import { holidayEvents, holidays, upcoming, occurs } from "./src/planner.js";
 import { lunar, add } from "./src/calendar.js";
 import { articles } from "./src/sign-articles.js";
 
@@ -142,8 +142,47 @@ test("Vận ngày và tuần có đủ 24 biểu tượng, điểm và lời gi�
     }
 });
 
+test("Nhắc và lịch dùng chung ngày lễ, giữ mã chuông cũ và các ngày trùng nhau", () => {
+  const ids = new Set(defaults.map((e) => e.id));
+  assert.equal(ids.size, defaults.length);
+  assert.equal(defaults.length, holidayEvents.length + 2);
+  for (const id of [
+    "ram_next",
+    "mung1_next",
+    "noel",
+    "tet_dl",
+    "ong_tao",
+    "tet_al",
+    "gio_to",
+    "30_4",
+    "vu_lan",
+    "trung_thu",
+  ])
+    assert.ok(ids.has(id), id);
+  const data = { events: [] };
+  const rows = reminderRows(data, "2026-01-01");
+  for (const { e, dates } of rows.filter((r) => r.e.cat === "holiday")) {
+    assert.ok(holidays(2026).get(dates[0])?.includes(e.title), e.title);
+    assert.ok(occurs(e, dates[0]), e.title);
+  }
+  const names = (d) =>
+    rows.filter((r) => r.dates[0] === d).map((r) => r.e.title);
+  assert.deepEqual(names("2026-02-14"), ["Lễ Tình nhân (Valentine)"]);
+  assert.deepEqual(names("2026-03-08"), ["Quốc tế Phụ nữ"]);
+  assert.deepEqual(names("2026-05-10"), ["Ngày của Mẹ"]);
+  assert.deepEqual(names("2026-06-21"), [
+    "Ngày của Cha",
+    "Ngày Báo chí Cách mạng Việt Nam",
+  ]);
+  assert.deepEqual(notificationPlan(data, "2026-02-13").events, []);
+  data.bells = { valentine: true, "8_3": true };
+  assert.deepEqual(notificationPlan(data, "2026-02-13").events.slice(0, 2), [
+    { date: "2026-02-13", title: "Lễ Tình nhân (Valentine)" },
+    { date: "2026-03-07", title: "Quốc tế Phụ nữ" },
+  ]);
+});
+
 test("Các ngày nhắc hằng tháng bao gồm tháng nhuận, ngày 29/2 chỉ lặp khi hợp lệ", () => {
-  assert.equal(defaults.length, 10);
   for (const e of defaults.filter((e) => e.monthly)) {
     const dates = upcoming(e, "2025-06-01");
     assert.equal(dates.length, 12);

@@ -6,7 +6,7 @@ import { signs, birthInstant, natalSky } from "./src/birth-sky.js";
 import { animals, numerology } from "./src/profiles.js";
 import { skyReport } from "./src/sky-reading.js";
 import { articles, article } from "./src/sign-articles.js";
-import { deck, draw, spread } from "./src/cards.js";
+import { deck, draw, spread, showTarot } from "./src/cards.js";
 import { oracle, oracleResult } from "./src/oracle.js";
 test("Tách thư viện 24 bài viết khỏi hai mục tử vi hằng ngày", () => {
   const menu = directory();
@@ -119,6 +119,36 @@ test("Tarot có 78 lá khác nhau, rút không trùng và có hai chiều giải
   }
   assert.equal(draw(1, false).length, 1);
   assert.throws(() => draw(0, true));
+});
+
+test("Xáo Tarot tạo tám mặt lưng riêng biệt rồi trở về màn rút bài", (t) => {
+  const shuffle = {};
+  const app = {
+    closest: () => ({}),
+    querySelector(s) {
+      if (s === "#btn-toggle-rev") return {};
+      if (s.includes("#btn-reshuffle")) return shuffle;
+      return null;
+    },
+    querySelectorAll: () => [],
+  };
+  const original = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: false });
+  t.after(() => {
+    if (original) globalThis.matchMedia = original;
+    else delete globalThis.matchMedia;
+  });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const cleanup = showTarot(app);
+  shuffle.onclick();
+  assert.match(app.innerHTML, /class="shuffle-stage"/);
+  const cards = app.innerHTML.match(
+    /<div class="deck-card"[^>]*>\s*<svg.*?<\/svg>\s*<\/div>/gs,
+  );
+  assert.equal(cards?.length, 8);
+  t.mock.timers.tick(2000);
+  assert.match(app.innerHTML, /class="fan-stage/);
+  cleanup();
 });
 
 test("384 quẻ có đủ 64 quẻ gốc, mỗi quẻ chỉ đổi đúng một hào", () => {

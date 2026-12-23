@@ -1,5 +1,5 @@
 import { today, lunar, add } from "./calendar.js";
-import { upcoming, ics, holidays, tet } from "./planner.js";
+import { upcoming, ics, holidays, holidayEvents, tet } from "./planner.js";
 import { sheet, openWheels } from "./pickers.js";
 import { fmt, lunarText } from "./month-view.js";
 
@@ -8,12 +8,12 @@ const BELL_SVG_ON =
 const BELL_SVG_OFF =
   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><line x1="3" y1="3" x2="21" y2="21" opacity="0.65"/></svg>';
 
-const BUILTIN_EVENTS = [
+export const defaults = [
   {
     id: "ram_next",
     title: "Rằm tháng Âm lịch",
     cat: "lunar",
-    type: "lunar_monthly",
+    monthly: true,
     day: 15,
     note: "Ngày tốt lễ bái, chay tịnh",
   },
@@ -21,90 +21,12 @@ const BUILTIN_EVENTS = [
     id: "mung1_next",
     title: "Mùng 1 đầu tháng Âm",
     cat: "lunar",
-    type: "lunar_monthly",
+    monthly: true,
     day: 1,
     note: "Khởi đầu tháng mới hanh thông",
   },
-  {
-    id: "noel",
-    title: "Lễ Giáng sinh (Noel)",
-    cat: "holiday",
-    type: "solar",
-    day: 25,
-    month: 12,
-    note: "Ngày lễ quốc tế",
-  },
-  {
-    id: "tet_dl",
-    title: "Tết Dương lịch",
-    cat: "holiday",
-    type: "solar",
-    day: 1,
-    month: 1,
-    note: "Nghỉ lễ năm mới",
-  },
-  {
-    id: "ong_tao",
-    title: "Cúng Ông Công Ông Táo",
-    cat: "lunar",
-    type: "lunar",
-    day: 23,
-    month: 12,
-    note: "23 tháng Chạp Âm lịch",
-  },
-  {
-    id: "tet_al",
-    title: "Tết Nguyên Đán (Mùng 1)",
-    cat: "holiday",
-    type: "lunar",
-    day: 1,
-    month: 1,
-    note: "Tết cổ truyền Việt Nam",
-  },
-  {
-    id: "gio_to",
-    title: "Giỗ Tổ Hùng Vương",
-    cat: "holiday",
-    type: "lunar",
-    day: 10,
-    month: 3,
-    note: "Mùng 10/3 Âm lịch",
-  },
-  {
-    id: "30_4",
-    title: "Ngày Giải phóng miền Nam",
-    cat: "holiday",
-    type: "solar",
-    day: 30,
-    month: 4,
-    note: "Nghỉ lễ toàn quốc",
-  },
-  {
-    id: "vu_lan",
-    title: "Lễ Vu Lan",
-    cat: "lunar",
-    type: "lunar",
-    day: 15,
-    month: 7,
-    note: "Rằm tháng 7 Âm lịch",
-  },
-  {
-    id: "trung_thu",
-    title: "Tết Trung thu",
-    cat: "holiday",
-    type: "lunar",
-    day: 15,
-    month: 8,
-    note: "Rằm tháng 8 Âm lịch",
-  },
+  ...holidayEvents.map((e) => ({ ...e, cat: "holiday" })),
 ];
-
-export const defaults = BUILTIN_EVENTS.map((e) => ({
-  ...e,
-  monthly: e.type === "lunar_monthly",
-  annual: e.type === "lunar",
-  solarAnnual: e.type === "solar",
-}));
 const all = (data) => [
   ...defaults,
   ...data.events.map((e) => ({ ...e, cat: "personal" })),
@@ -260,7 +182,7 @@ const count = (n) =>
 export function reminderRows(data, now) {
   return all(data)
     .map((e) => {
-      const dates = upcoming(e, now);
+      const dates = upcoming(e, now, e.cat === "personal" ? Infinity : 1);
       return {
         e,
         dates,
@@ -427,8 +349,8 @@ export function showReminders(view, data, save, date) {
     .map(([cat, t]) => `<button data-cat="${cat}">${t}</button>`)
     .join("")}</div>
   <button class="btn-add" id="holidays" hidden>Ngày lễ và lịch nghỉ Tết ›</button>
-  <div id="items"></div>
   <button id="addReminder" class="btn-add">+ Thêm ngày kỷ niệm / giỗ chạp</button>
+  <div id="items"></div>
   <div role="status" hidden></div>
  </div>`;
   const status = q("[role=status]");
@@ -470,15 +392,22 @@ export function showReminders(view, data, save, date) {
     }
   }
   function render() {
-    const rows = reminderRows(data, today());
+    const rows = reminderRows(data, today()).filter(
+      ({ e }) =>
+        filter === "all" ||
+        filter === e.cat ||
+        (filter === "lunar" && e.cat === "holiday" && e.annual),
+    );
     highlight(q(".next-card"), rows);
     for (const b of view.querySelectorAll("[data-cat]"))
       b.setAttribute("aria-pressed", b.dataset.cat === filter);
     q("#holidays").hidden = filter !== "holiday";
     const list = q("#items");
+    const addButton = q("#addReminder");
+    if (filter === "all" || filter === "personal") list.before(addButton);
+    else list.after(addButton);
     list.replaceChildren();
     for (const { e, dates, n } of rows) {
-      if (filter !== "all" && e.cat !== filter) continue;
       const s = dates[0],
         own = e.cat === "personal",
         enabled = !!data.bells[e.id];
@@ -487,7 +416,7 @@ export function showReminders(view, data, save, date) {
       const note =
         e.note ||
         (e.annual
-          ? "Lặp Âm lịch" + (e.preferLeap ? " · Ưu tiên nhuận" : "")
+          ? "Lặp Âm lịch" + (own && e.preferLeap ? " · Ưu tiên nhuận" : "")
           : e.solarAnnual
             ? "Lặp Dương lịch"
             : "Một lần");

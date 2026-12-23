@@ -57,7 +57,9 @@ Trong **Cá nhân**, nút **Danh sách tra hộ** hiển thị số hồ sơ ng�
 
 Phần **Ứng dụng & hỗ trợ** có hướng dẫn đọc được khi ngoại tuyến. **App cùng tác giả** mở trang nhà phát triển trên Google Play. **Góp ý & Báo lỗi** mở ứng dụng email để bạn soạn và tự gửi thư. Lịch Việt chỉ điền sẵn địa chỉ nhận và tiêu đề thư.
 
-Trong **Nhắc**, có thể lọc ngày lễ, lịch âm hoặc ngày cá nhân. Thêm ngày lặp hằng năm theo âm hoặc dương lịch, hoặc nhắc một lần theo dương lịch. Ngày 29/2 dương chỉ lặp vào năm nhuận. Lời nhắc âm ngày 30 chuyển về 29 nếu tháng thiếu. Mặc định dùng tháng thường, có thể ưu tiên tháng nhuận. Rằm và mùng 1 tính cả tháng nhuận.
+Trong **Nhắc → Lễ Tết**, mỗi dịp lễ và ngày kỷ niệm trong lịch đều có chuông riêng, mặc định tắt. Ngày của Mẹ là Chủ nhật thứ hai của tháng 5, Ngày của Cha là Chủ nhật thứ ba của tháng 6. Bộ lọc **Âm lịch** gồm các lễ theo âm lịch, rằm và mùng 1 hằng tháng.
+
+Trong **Tất cả** hoặc **Cá nhân**, thêm ngày lặp hằng năm theo âm hoặc dương lịch, hoặc nhắc một lần theo dương lịch. Ngày 29/2 dương chỉ lặp vào năm nhuận. Lời nhắc âm ngày 30 chuyển về 29 nếu tháng thiếu. Mặc định dùng tháng thường, có thể ưu tiên tháng nhuận. Rằm và mùng 1 tính cả tháng nhuận.
 
 - Trên điện thoại, bật chuông để nhận thông báo cục bộ vào 7 giờ sáng hôm trước theo giờ thiết bị. Hãy cấp quyền thông báo khi bật lần đầu. Ứng dụng đặt tối đa 60 kỳ sự kiện sắp tới và cập nhật khi mở lại hoặc thay đổi cài đặt. Giờ nhận thực tế phụ thuộc hệ điều hành.
 - Expo Go trên Android hỗ trợ thông báo cục bộ. Ứng dụng ưu tiên kênh **Lịch Việt**. Nếu Expo báo `ERR_UNEXPECTED` khi tạo kênh, ứng dụng kiểm tra lại kênh vừa tạo rồi dùng kênh mặc định của Expo khi cần. Nếu máy không hỏi quyền, vào **Cài đặt → Ứng dụng → Expo Go → Thông báo** để kiểm tra quyền và kênh đang sử dụng. Android 12 trở xuống không có hộp thoại xin quyền thông báo như Android 13 trở lên. Với bản cài riêng, chọn **Lịch Việt** thay cho **Expo Go**. Nếu quyền hoặc kênh bị chặn, dùng nút **Mở cài đặt** trong ứng dụng rồi quay lại và bật chuông lần nữa.
