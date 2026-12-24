@@ -257,8 +257,9 @@ test("Chỉ lưu văn bản hợp lệ, nhánh lỗi hoặc bản tin sai kỳ d
   assert.ok(forecast(cleanFeed(legacy), "west", 0, date, false).generated);
 });
 
-test("GitHub Actions dùng nhánh riêng và giữ giới hạn hai lượt khi chạy lại trên máy mới", async (t) => {
-  const { opts, calls } = await fixture(t);
+async function githubFixture(t, mutate) {
+  const { opts, calls, logs } = await fixture(t, mutate);
+  const waits = [];
   const git = (args, cwd = opts.dir) =>
     execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   git(["init", "--bare", "--quiet", "origin.git"]);
@@ -275,7 +276,16 @@ test("GitHub Actions dùng nhánh riêng và giữ giới hạn hai lượt khi 
     key: opts.key,
     request: opts.request,
     log: opts.log,
+    wait: async (ms) => waits.push(ms),
   };
+  const bare = join(opts.dir, "origin.git");
+  const read = () => JSON.parse(git(["show", "tu-vi:van.json"], bare));
+  return { opts, calls, logs, waits, params, git, checkout, bare, read };
+}
+
+test("GitHub Actions chỉ tạo hai nhóm một lần khi đã đủ bản tin", async (t) => {
+  const { opts, calls, params, git, checkout, bare, read, waits } =
+    await githubFixture(t);
   assert.equal(await publish({ ...params, key: "" }), "disabled");
   assert.equal(await publish(params), "published");
   assert.equal(
@@ -284,12 +294,10 @@ test("GitHub Actions dùng nhánh riêng và giữ giới hạn hai lượt khi 
   );
   assert.equal(calls.length, 2);
   assert.ok(calls[0].url.endsWith("/gemini-3.5-flash-lite:generateContent"));
-  const bare = join(opts.dir, "origin.git");
   assert.equal(
     git(["ls-tree", "--name-only", "tu-vi"], bare),
     "last-run.txt\nvan.json",
   );
-  const read = () => JSON.parse(git(["show", "tu-vi:van.json"], bare));
   const first = read();
   assert.doesNotMatch(JSON.stringify(first), /mock-key|GEMINI_API_KEY|1993/);
   const next = { ...params, cwd: checkout("runner3"), now: now + 86400000 };
@@ -328,6 +336,57 @@ test("GitHub Actions dùng nhánh riêng và giữ giới hạn hai lượt khi 
   assert.equal(await publish(partial), "published");
   assert.equal(calls.length, 10);
   assert.ok(calls.at(-1).prompt.includes("Bạch Dương"));
+  assert.deepEqual(waits, []);
+});
+
+test("HTTP 503 chỉ thử lại nhóm lỗi và tôn trọng Retry-After của Gemini", async (t) => {
+  const { params, calls, logs, waits, read } = await githubFixture(t, (_, n) => {
+    if (n === 2)
+      return new Response("mock-key", {
+        status: 503,
+        headers: { "Retry-After": "15" },
+      });
+    if (n === 3) return new Response("mock-key", { status: 502 });
+  });
+  assert.equal(await publish(params), "published");
+  assert.deepEqual(waits, [15000, 30000]);
+  assert.equal(calls.length, 4);
+  assert.match(calls[0].prompt, /Bạch Dương/);
+  assert.match(calls[1].prompt, /12 con giáp/);
+  assert.deepEqual(calls[1], calls[2]);
+  assert.deepEqual(calls[1], calls[3]);
+  assert.equal(read().east.day.sections.length, 12);
+  assert.equal(read().west.day.sections.length, 12);
+  assert.match(logs.join(" "), /HTTP 503.*24\/24/);
+  assert.doesNotMatch(logs.join(" "), /mock-key/);
+});
+
+test("Hết hai lần thử lại vẫn giữ kết quả tốt, chạy bù chỉ lấy kỳ còn thiếu", async (t) => {
+  const { params, calls, waits, read, checkout } = await githubFixture(t, (_, n) => {
+    if (n >= 4 && n <= 6) return new Response("", { status: 503 });
+  });
+  await publish(params);
+  const original = read();
+  const tomorrow = { ...params, now: now + 86400000 };
+  await assert.rejects(
+    publish(tomorrow),
+    /Thiếu bản tin 12 con giáp · ngày 2026-02-18\./,
+  );
+  assert.equal(calls.length, 6);
+  assert.deepEqual(waits, [10000, 30000]);
+  const partial = read();
+  assert.deepEqual(partial.east, original.east);
+  assert.equal(partial.west.next.date, "2026-02-18");
+  const retry = { ...tomorrow, retryMissing: true, cwd: checkout("retry") };
+  assert.equal(await publish(retry), "published");
+  assert.equal(calls.length, 7);
+  assert.match(calls[6].prompt, /12 con giáp/);
+  assert.deepEqual(calls[6].fields, ["name", "next"]);
+  assert.deepEqual(read().west, partial.west);
+  assert.deepEqual(read().east.day, original.east.next);
+  assert.deepEqual(read().east.week, original.east.week);
+  assert.equal(await publish(retry), "skipped");
+  assert.equal(calls.length, 7);
 });
 
 test("Expo và máy chủ đọc cùng tệp công khai, không gửi khóa và gộp lượt tải", async (t) => {

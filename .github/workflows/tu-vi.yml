@@ -35,7 +35,8 @@ jobs:
       - name: Tạo bản tin cho 12 cung và 12 con giáp
         env:
           CHECK_ONLY: ${{ inputs.check_only || false }}
-          RETRY_MISSING: ${{ github.event_name != 'schedule' }}
+          # Re-running a failed scheduled job should recover only missing periods.
+          RETRY_MISSING: ${{ github.event_name != 'schedule' || github.run_attempt != '1' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: node scripts/publish-forecast.js

@@ -83,8 +83,9 @@ export async function checkModel(key, model, request = fetch) {
     throw Error("Mô hình không hỗ trợ generateContent.");
 }
 
-async function generate({ key, model, request }, group, date, previous) {
-  const names = categories[group];
+// The publisher and generator must agree on what is missing, including
+// yesterday's "next" reading which can already cover today.
+export function forecastPlan(previous, date) {
   const ranges = { day: date, next: plus(date, 1), week: monday(date) };
   const result = {};
   const yesterday = dailyBlock(previous, plus(date, -1));
@@ -96,6 +97,12 @@ async function generate({ key, model, request }, group, date, previous) {
     if (saved?.date === start && saved.sections) result[range] = saved;
   }
   const fields = Object.keys(ranges).filter((range) => !result[range]);
+  return { ranges, result, fields };
+}
+
+async function generate({ key, model, request }, group, date, previous) {
+  const names = categories[group];
+  const { ranges, result, fields } = forecastPlan(previous, date);
   if (!fields.length) return result;
   // Gemini expands bounded arrays and enums into a much larger grammar.
   // Validate the 12 distinct names in code after decoding instead.
@@ -162,7 +169,7 @@ Cho từng tên một tình huống đời thường khác nhau và một hành 
 }
 
 // One writer per persistent directory. Claim the day before contacting Gemini.
-// No retries, including after a restart or an incomplete provider response.
+// Never start a second job for the same day after a restart.
 export function createForecast({
   key,
   model,
