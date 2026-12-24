@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { transformSync } from "esbuild";
 
 // Expo's WebView receives one document. The optional public feed is fetched by the native app.
 const read = (name, encoding = "utf8") =>
@@ -16,7 +17,7 @@ const html = read("index.html")
     () => "<template id=third-party-notices>" + notices + "</template></body>",
   )
   .replace(/<link rel="stylesheet" href="([\w-]+\.css)"\s*\/>/g, (_, file) => {
-    const css = read(file).replace(
+    const css = transformSync(read(file), { loader: "css", minify: true, charset: "utf8" }).code.replace(
       /url\(\.\/([\w-]+\.woff2)\)/g,
       (_, font) => "url(data:font/woff2;base64," + read(font, "base64") + ")",
     );

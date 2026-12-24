@@ -26,6 +26,29 @@ npm run expo
 - Khi đổi mã, chạy lại `npm run build` ở thư mục gốc. Tệp sinh tự động được bỏ qua trong Git. Build trước khi xuất ứng dụng từ thư mục `mobile`.
 - Bản di động dùng địa chỉ nội bộ cố định `https://lich-viet.invalid/` cho kho lưu trữ của WebView, không kết nối đến địa chỉ này. Lời nhắc và cài đặt đã lưu ở địa chỉ LAN trước đây có thể không hiện trong bản nhúng. Kho cũ không bị xóa.
 
+## Xuất Android App Bundle cho Google Play
+
+Ứng dụng **Lịch Việt** dùng mã gói `com.hoquocdieu.lichviet`. Trước mỗi lần tải bản mới lên Google Play, tăng `expo.android.versionCode` trong `mobile/app.json`. Bản 1.0.0 dùng mã 1. Giữ khóa tải lên và mật khẩu bên ngoài repo, sao lưu riêng từng tệp.
+
+Dùng JDK 21 và Android SDK có nền tảng 37.0. Từ thư mục gốc, sau khi chạy `npm ci` và `npm ci --prefix mobile`, thực hiện các lệnh sau. Trên Windows dùng `.\gradlew.bat` thay cho `./gradlew`.
+
+```sh
+npm run build
+cd mobile
+npx expo prebuild --platform android --no-install
+cd android
+./gradlew :app:bundleRelease
+```
+
+Bản release dùng R8 để tối ưu mã và loại tài nguyên thừa. Gradle tạo AAB chưa ký để tránh dùng khóa thử nghiệm của Expo. Vẫn trong thư mục `mobile/android`, thay đường dẫn đến khóa của bạn rồi nhập mật khẩu khi được hỏi.
+
+```sh
+jarsigner -keystore "/duong-dan-rieng/lich-viet-upload.p12" -storetype PKCS12 -signedjar Lich-Viet.aab app/build/outputs/bundle/release/app-release.aab lichviet-upload
+jarsigner -verify Lich-Viet.aab
+```
+
+Tải `Lich-Viet.aab` đã ký lên kênh thử nghiệm nội bộ trong Play Console. Các lần cập nhật tiếp theo dùng lại khóa tải lên này.
+
 ## Thử trên web
 
 ```sh

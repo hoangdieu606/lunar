@@ -12,3 +12,12 @@ web/templates.css
 mobile/.expo/
 mobile/dist/
 mobile/calendar.generated.js
+mobile/android/
+mobile/ios/
+*.aab
+*.apk
+*.jks
+*.keystore
+*.p12
+keystore.properties
+upload-password.txt

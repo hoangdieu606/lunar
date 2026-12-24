@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tailwindcss -i src/templates.css -o web/templates.css --minify && esbuild src/app.js --bundle --outfile=web/app.js && node scripts/embed-web.js",
+    "build": "tailwindcss -i src/templates.css -o web/templates.css --minify && esbuild src/app.js --bundle --minify --charset=utf8 --legal-comments=eof --outfile=web/app.js && node scripts/embed-web.js",
     "test": "node --test",
     "start": "node --env-file-if-exists=.env server.js",
     "expo": "npm run build && npm --prefix mobile start --"

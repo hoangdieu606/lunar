@@ -4,8 +4,23 @@
     "slug": "lich-viet",
     "version": "1.0.0",
     "userInterfaceStyle": "automatic",
-    "android": { "package": "com.hoquocdieu.lichviet" },
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.hoquocdieu.lichviet",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-foreground.png",
+        "backgroundImage": "./assets/android-background.png",
+        "backgroundColor": "#482C5F"
+      },
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "com.google.android.gms.permission.AD_ID"
+      ]
+    },
     "ios": { "bundleIdentifier": "com.hoquocdieu.lichviet" },
-    "plugins": ["expo-notifications"]
+    "plugins": ["expo-notifications", "./with-android-release"]
   }
 }
