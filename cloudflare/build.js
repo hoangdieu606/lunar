@@ -21,6 +21,14 @@ const shared = {
 };
 try {
   await mkdir(assets, { recursive: true });
+  await copyFile(
+    "cloudflare/favicon.svg",
+    join(root, "public/lich-am/favicon.svg"),
+  );
+  await copyFile(
+    "mobile/assets/icon.png",
+    join(root, "public/lich-am/apple-touch-icon.png"),
+  );
   let html = await readFile("web/index.html", "utf8");
   const styles = Array.from(
     html.matchAll(/<link rel="stylesheet" href="([\w-]+\.css)" \/>/g),

@@ -11,6 +11,7 @@ import { dayDetail } from "./src/day-detail.js";
 import { info } from "./src/calendar.js";
 import { vnDay, plus } from "./src/forecast.js";
 import { places, validWeather, weatherFor } from "./src/weather.js";
+import { weatherDisplay } from "./src/weather-ui.js";
 import { loadWeather } from "./mobile/feed.mjs";
 import { getWeather, publishWeather } from "./scripts/publish-weather.js";
 
@@ -127,4 +128,26 @@ test("Expo và web chỉ đọc bản tin công khai, không gửi lựa chọn 
     `http://127.0.0.1:${server.address().port}/weather.json`,
   );
   assert.deepEqual(await res.json(), feed);
+});
+
+test("Chọn địa điểm lần đầu và xem ngày ngoài dự báo vẫn thấy thời tiết hôm nay", async () => {
+  const feed = await getWeather(now, response());
+  for (const date of [plus(today, -1), plus(today, 8)]) {
+    assert.equal(
+      weatherDisplay(null, "An Giang", date, true, now).label,
+      "Đang tải…",
+    );
+    const result = weatherDisplay(feed, "An Giang", date, false, now);
+    assert.equal(result.displayDate, today);
+    assert.equal(result.sub, "Hôm nay");
+    assert.equal(result.label, "0–31°C");
+  }
+  const tomorrow = plus(today, 1);
+  const result = weatherDisplay(feed, "An Giang", tomorrow, false, now);
+  assert.equal(result.displayDate, tomorrow);
+  assert.equal(result.sub, "Mưa rào");
+  assert.equal(
+    weatherDisplay(feed, "An Giang", today, false, now + 37 * 3600000).label,
+    "Chưa có tin",
+  );
 });

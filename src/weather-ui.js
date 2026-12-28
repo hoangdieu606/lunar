@@ -34,12 +34,16 @@ function load() {
   });
 }
 
-export async function refreshWeather() {
+export async function refreshWeather(retryOnce = false) {
   if (!paint || pending || Date.now() < nextRead) return;
   pending = true;
   paint();
   try {
-    const result = await load();
+    let result = await load().catch(() => null);
+    if (retryOnce && !validWeather(result) && !validWeather(feed)) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      result = await load();
+    }
     if (!validWeather(result)) return;
     nextRead = Date.now() + 3600000;
     if (!validWeather(feed) || result.updated >= feed.updated) {
@@ -123,6 +127,18 @@ function forecastList(place, selectedDay) {
     <p>Open-Meteo · CC BY 4.0 · Nhiệt độ đã làm tròn</p>`;
 }
 
+export function weatherDisplay(feed, name, date, pending, now = Date.now()) {
+  const selected = weatherFor(feed, name, date, now);
+  const displayDate = selected ? date : vnDay(now);
+  const values = selected ?? weatherFor(feed, name, displayDate, now);
+  return {
+    values,
+    displayDate,
+    label: values ? temperature(values) : pending ? "Đang tải…" : "Chưa có tin",
+    sub: selected ? conditions[selected[0]] : values ? "Hôm nay" : "Thời tiết",
+  };
+}
+
 export function showWeather(view, date, data, save) {
   const card = view.querySelector("#weather");
   let place = places.find(([name]) => name === data.weatherPlace);
@@ -141,21 +157,12 @@ export function showWeather(view, date, data, save) {
   function render() {
     if (!card.isConnected || !place) return;
     const [name] = place;
-    const values = weatherFor(feed, name, date);
-    const outside =
-      date < vnDay() || (validWeather(feed) && date > feed.dates.at(-1));
-    const label = values
-      ? temperature(values)
-      : outside
-        ? "Ngoài dự báo"
-        : pending
-          ? "Đang tải…"
-          : "Chưa có tin";
-    const sub = values
-      ? conditions[values[0]]
-      : outside
-        ? "Xem dự báo"
-        : "Thời tiết";
+    const { values, displayDate, label, sub } = weatherDisplay(
+      feed,
+      name,
+      date,
+      pending,
+    );
     card.innerHTML = `${icon(values?.[0])}<span><span class="eyebrow">${name} ▾</span><b>${label}</b>${sub}</span>`;
     card.setAttribute(
       "aria-label",
@@ -164,7 +171,7 @@ export function showWeather(view, date, data, save) {
     if (dialog?.open)
       dialog.querySelector(".weather-list").innerHTML = forecastList(
         name,
-        date,
+        displayDate,
       );
   }
   function select() {
@@ -173,8 +180,10 @@ export function showWeather(view, date, data, save) {
       save();
       place = places.find(([n]) => n === name);
       paint = render;
+      // A user's choice must not be delayed by a failed background refresh.
+      if (!validWeather(feed)) nextRead = 0;
+      refreshWeather(true);
       render();
-      refreshWeather();
     });
   }
   card.onclick = () => {

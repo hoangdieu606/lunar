@@ -28,6 +28,8 @@ test("HTML trước JavaScript hiển thị đúng ngày Tết, Can Chi, giờ h
     "1 tháng Giêng",
     "Bính Ngọ",
     "Giờ hoàng đạo",
+    'href="/lich-am/favicon.svg"',
+    'href="/lich-am/apple-touch-icon.png"',
     'rel="canonical" href="https://iqviet.net/lich-am"',
     'name="description"',
   ])

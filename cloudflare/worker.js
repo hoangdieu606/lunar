@@ -11,6 +11,8 @@ export function render(template, date) {
   const description = `${theme.name}, ${solar} là ngày ${l.getDayName()}, tháng ${l.getMonthName()}, tiết ${term}. Tra giờ hoàng đạo, xem lịch tháng và đổi ngày âm dương Việt Nam.`;
   const head = `<title>${title}</title>
     <meta name="description" content="${description}">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/lich-am/favicon.svg">
+    <link rel="apple-touch-icon" href="/lich-am/apple-touch-icon.png">
     <link rel="canonical" href="${url}">
     <meta property="og:locale" content="vi_VN">
     <meta property="og:type" content="website">
