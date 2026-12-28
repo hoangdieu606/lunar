@@ -116,12 +116,17 @@ async function updateFeed() {
   if (!["https:", "http:"].includes(location.protocol) || !navigator.onLine)
     return;
   if (!loading)
-    loading = fetch("/van.json", {
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      redirect: "error",
-      signal: AbortSignal.timeout?.(12000),
-    })
+    loading = fetch(
+      typeof LUNAR_PUBLIC_FEEDS !== "undefined" && LUNAR_PUBLIC_FEEDS
+        ? "https://raw.githubusercontent.com/hoangdieu606/lunar/tu-vi/van.json"
+        : "/van.json",
+      {
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        redirect: "error",
+        signal: AbortSignal.timeout?.(12000),
+      },
+    )
       .then(async (r) => {
         if (r.status === 200) acceptFeed(await r.json());
       })

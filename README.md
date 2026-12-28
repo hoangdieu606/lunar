@@ -148,3 +148,13 @@ Lần đầu tạo nội dung cho hôm nay, ngày mai và tuần hiện tại. C
 ## Tra ngày
 
 - Lịch ngày → Chi tiết ngày & tìm ngày tốt mở chung một màn hình, mặc định xét ngày đang hiển thị. Chọn khoảng ngày để so sánh hoặc vuốt sang ngày bên cạnh.
+
+## Web tại iqviet.net/lich-am
+
+Worker `lunar` độc lập với website IQViet. Hai **Workers Routes** trong `wrangler.jsonc` chỉ áp dụng cho `iqviet.net/lich-am` và `iqviet.net/lich-am/*`. Giữ nguyên DNS đang bật proxy và Worker của trang chủ. Không đặt `iqviet.net` làm Custom Domain của Lunar. Cloudflare so khớp cả chuỗi truy vấn, nên dùng URL chuẩn không kèm tham số khi chia sẻ.
+
+Trong tài khoản Cloudflare quản lý tên miền, vào **Workers & Pages → Create application → Import a repository**. Chọn `hoangdieu606/lunar`, nhánh `main`, tên Worker `lunar`, thư mục gốc repo. Để trống Build command và đặt Deploy command là `npx wrangler deploy`. Wrangler tự gọi `npm run build:cloudflare`. Token triển khai cần quyền sửa Workers Scripts và Workers Routes cho vùng iqviet.net. Sau khi triển khai, kiểm tra hai Routes ở **Settings → Domains & Routes**, mở trang lịch và kiểm tra trang chủ vẫn hiện bài test IQ.
+
+Chạy thử với Node 24, `npm ci`, `npx wrangler dev`, mở `http://localhost:8787/lich-am`. Kiểm tra gói bằng `npx wrangler deploy --dry-run`. HTML ngày theo UTC+7 được tạo tại Worker. Các tệp giao diện được đặt tên theo nội dung và phục vụ bằng Static Assets. Dữ liệu tử vi và thời tiết lấy từ hai nhánh công khai của Lunar. Không cần khóa Gemini trong Worker.
+
+Để Google tìm thấy trang mới khi chưa liên kết từ website chính, có thể gửi URL `https://iqviet.net/lich-am` trong mục kiểm tra URL của Google Search Console.

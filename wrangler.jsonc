@@ -1,0 +1,18 @@
+{
+  "name": "lunar",
+  "main": ".lunar-build/worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "iqviet.net/lich-am", "zone_name": "iqviet.net" },
+    { "pattern": "iqviet.net/lich-am/*", "zone_name": "iqviet.net" }
+  ],
+  "build": {
+    "command": "npm run build:cloudflare",
+    "watch_dir": ["cloudflare", "src"]
+  },
+  "assets": {
+    "directory": ".lunar-build/public"
+  }
+}

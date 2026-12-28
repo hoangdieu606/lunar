@@ -12,11 +12,16 @@ const temperature = ([, low, high]) => `${low}–${high}°C`;
 
 function load() {
   if (!window.ReactNativeWebView)
-    return fetch("/weather.json", {
-      credentials: "omit",
-      redirect: "error",
-      signal: AbortSignal.timeout?.(12000),
-    }).then((r) => (r.status === 200 ? r.json() : null));
+    return fetch(
+      typeof LUNAR_PUBLIC_FEEDS !== "undefined" && LUNAR_PUBLIC_FEEDS
+        ? "https://raw.githubusercontent.com/hoangdieu606/lunar/thoi-tiet/weather.json"
+        : "/weather.json",
+      {
+        credentials: "omit",
+        redirect: "error",
+        signal: AbortSignal.timeout?.(12000),
+      },
+    ).then((r) => (r.status === 200 ? r.json() : null));
   return new Promise((resolve) => {
     const timer = setTimeout(done, 12000);
     function done(event) {

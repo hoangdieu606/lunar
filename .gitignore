@@ -21,3 +21,7 @@ mobile/ios/
 *.p12
 keystore.properties
 upload-password.txt
+
+.wrangler/
+.lunar-build/
+.lunar-stage-*/
